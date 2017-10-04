@@ -50,13 +50,24 @@ class Controller
      * @param  mixed $data 
      * @return void       
      */
-    public function view($view)
+    public function view($view, $context = "app")
     {
         foreach ($this->variables as $key => $value) {
             ${$key} = $value;
         }
 
-        require_once APPPATH."/views/".$view.".php";
+        switch ($context) {
+            case "app":
+                $path = APPPATH."/views/".$view.".php";
+                break;
+
+            case "site":
+                $path = active_theme_path() . "/" . $view .".php";
+                break;
+        }
+
+
+        require_once $path;
     }
 
 

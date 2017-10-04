@@ -65,12 +65,13 @@
 	    {
 	    	$defaults = array(
 	    		"user_id" => 0,
+	    		"data" => "{}",
 	    		"status" => "",
-	    		"txn_id" => "",
+	    		"payment_gateway" => "",
+	    		"payment_id" => "",
 	    		"total" => 0.00,
 	    		"paid" => 0.00,
 	    		"currency" => "",
-	    		"package_id" => 0,
 	    		"date" => date("Y-m-d H:i:s")
 	    	);
 
@@ -94,14 +95,15 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_ORDERS)
 		    	->insert(array(
-		    		"id" => "",
+		    		"id" => null,
 		    		"user_id" => $this->get("user_id"),
+		    		"data" => $this->get("data"),
 		    		"status" => $this->get("status"),
-		    		"txn_id" => $this->get("txn_id"),
+		    		"payment_gateway" => $this->get("payment_gateway"),
+		    		"payment_id" => $this->get("payment_id"),
 		    		"total" => $this->get("total"),
 		    		"paid" => $this->get("paid"),
 		    		"currency" => $this->get("currency"),
-		    		"package_id" => $this->get("package_id"),
 		    		"date" => $this->get("date")
 		    	));
 
@@ -125,12 +127,13 @@
 	    		->where("id", "=", $this->get("id"))
 		    	->update(array(
 		    		"user_id" => $this->get("user_id"),
+		    		"data" => $this->get("data"),
 		    		"status" => $this->get("status"),
-		    		"txn_id" => $this->get("txn_id"),
+		    		"payment_gateway" => $this->get("payment_gateway"),
+		    		"payment_id" => $this->get("payment_id"),
 		    		"total" => $this->get("total"),
 		    		"paid" => $this->get("paid"),
 		    		"currency" => $this->get("currency"),
-		    		"package_id" => $this->get("package_id"),
 		    		"date" => $this->get("date")
 		    	));
 

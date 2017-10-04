@@ -99,7 +99,7 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_POSTS)
 		    	->insert(array(
-		    		"id" => "",
+		    		"id" => null,
 		    		"status" => $this->get("status"),
 		    		"user_id" => $this->get("user_id"),
 		    		"type" => $this->get("type"),

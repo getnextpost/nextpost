@@ -10,7 +10,7 @@ class PostController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser")){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");
@@ -38,9 +38,10 @@ class PostController extends Controller
             $Accounts->where("user_id", "=", $this->getVariable("AuthUser")->get("id"))
                      ->orderBy("username","DESC")
                      ->fetchData();
-        $this->setVariable("Accounts", $Accounts);
+        $this->setVariable("Accounts", $Accounts)
+             ->setVariable("FFMPEG", isFFMPEGInstalled());
 
-        $this->setVariable("Settings", Controller::model("GeneralData", "general-settings"));
+        $this->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
 
         if (in_array(Input::post("action"), array("post", "schedule", "save"))) {
             $this->post();
@@ -158,15 +159,15 @@ class PostController extends Controller
             }
 
 
-            // EmojiOne Client
-            $EmojiOne = new \EmojiOne\Client(new \EmojiOne\Ruleset());
+            // Emojione Client
+            $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
 
             // Save post
             $Post->set("status", $status)
                  ->set("user_id", $this->getVariable("AuthUser")->get("id"))
                  ->set("type", $type)
                  ->set("title", Input::post("title"))
-                 ->set("caption", $EmojiOne->toShort(Input::post("caption")))
+                 ->set("caption", $Emojione->toShort(Input::post("caption")))
                  ->set("media_url", Input::post("media_url"))
                  ->set("accounts", implode(",", $account_ids))
                  ->set("is_scheduled", Input::post("is_scheduled") ? 1 : 0)

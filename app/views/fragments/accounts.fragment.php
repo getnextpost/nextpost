@@ -2,15 +2,15 @@
             <div class="container-1200">
                 <div class="row clearfix">
                     <header class="clearfix">
-                        <h1 class="title title-theme-1"><?= $Lang->headers->savedAccounts; ?></h1>
+                        <h1 class="title title-theme-1"><?= __("Saved Accounts") ?></h1>
                     </header>
 
                     <div class="list-theme-1 clearfix">
-                        <?php if ($Package->get("settings.max_accounts") == -1 || $Package->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
+                        <?php if ($AuthUser->get("settings.max_accounts") == -1 || $AuthUser->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
                             <div class="item btn">
                                 <div>
                                     <span class="icon mdi mdi-plus-circle"></span>
-                                    <?= $Lang->labels->newAccount ?>
+                                    <?= __('New Account') ?>
 
                                     <a href="javascript:void(0)" class="full-link add-new open-modal" data-modal=".new-account-modal"></a>
                                 </div>
@@ -36,7 +36,7 @@
                                                            class="delete-account" 
                                                            data-id="<?= $a->get("id") ?>" 
                                                            data-url="<?= APPURL."/accounts" ?>">
-                                                            <?= $Lang->labels->deleteAccount ?>
+                                                            <?= __("Delete Account") ?>
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -63,7 +63,7 @@
                                 ?>
                                 <div>
                                     <span class="icon mdi mdi-reload"></span>
-                                    <?= $Lang->labels->loadMore ?>
+                                    <?= __("Load More") ?>
 
                                     <a href="<?= $url.($Accounts->getPage()+1) ?>" class="full-link load-more"></a>
                                 </div>
@@ -72,32 +72,32 @@
                     </div>
 
 
-                    <?php if ($Package->get("settings.max_accounts") || $Package->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
+                    <?php if ($AuthUser->get("settings.max_accounts") || $AuthUser->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
                         <div class="modal new-account-modal none">
                             <a href="javascript:void(0)" class="mdi mdi-close close-modal"></a>
 
                             <div class="wrapper">
                                 <form action="<?= APPURL."/accounts" ?>" class="new-account-form" autocomplete="off">
-                                    <div class="title"><?= $Lang->labels->newAccount ?></div>
+                                    <div class="title"><?= __("New Account") ?></div>
                                     <div class="sub">
                                         <?= 
-                                            $Lang->paragraphs->addNewInstagramAccount." ".
-                                            $Lang->paragraphs->allFieldsAreRequired 
+                                            __('Add new Instagram account.') ." ".
+                                            __('All fields are required')
                                         ?>    
                                     </div>
 
                                     <div class="form-result mb-10"></div>
 
                                     <div class="mb-10">
-                                        <input type="text" name="username" class="input required" value="" placeholder="<?= $Lang->labels->username ?>">
+                                        <input type="text" name="username" class="input required" value="" placeholder="<?= __('Username') ?>">
                                     </div>
 
                                     <div class="mb-10">
-                                        <input type="password" name="password" class="input required" value="" placeholder="<?= $Lang->labels->password ?>">
+                                        <input type="password" name="password" class="input required" value="" placeholder="<?= __('Password') ?>">
                                     </div>
 
                                     <div>
-                                        <input type="submit" class="fluid button" value="<?= $Lang->labels->addAccount ?>">
+                                        <input type="submit" class="fluid button" value="<?= __('Add Account') ?>">
                                     </div>
                                 </form>
                             </div>

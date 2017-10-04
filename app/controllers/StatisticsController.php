@@ -10,7 +10,7 @@ class StatisticsController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser")){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");

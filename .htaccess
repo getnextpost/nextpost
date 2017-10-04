@@ -64,7 +64,3 @@ RewriteRule . index.php [L,QSA]
   </filesMatch>
 </ifModule>
 # END Cache-Control Headers
-
-
-# Force PDF's to download
-AddType application/octet-stream .pdf

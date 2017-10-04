@@ -10,7 +10,7 @@ class FileManagerController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser")){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");
@@ -36,7 +36,7 @@ class FileManagerController extends Controller
          */
         function elfinder_access_control($attr, $path, $data, $volume)
         {
-            return strpos(basename($path), '.') === 0       // if file/folder begins with '.' (dot)
+            return strpos(basename($path), '.') === 0 || strtolower(pathinfo($path, PATHINFO_EXTENSION)) == "php"       // if file/folder begins with '.' (dot)
                 ? !($attr == 'read' || $attr == 'write')    // set read+write to false, other (locked+hidden) set to true
                 :  null;                                    // else elFinder decide it itself
         }

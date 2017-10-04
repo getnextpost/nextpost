@@ -1,9 +1,9 @@
-        <div id="expired">
+        <div id="expired" class="mini-page">
             <div class="inner">
                 <span class="mdi mdi-update icon"></span>
-                <h1 class="title-theme-2"><?= $Lang->headers->accountExpired ?></h1>
-                <p><?= $Lang->paragraphs->accountExpired ?></p>
+                <h1 class="title-theme-2"><?= __('Account Expired') ?></h1>
+                <p><?= __('Your account has been expired! Please renew your account to use the app.') ?></p>
 
-                <a href="/renew" class="small oval button"><?= $Lang->labels->renewAccount ?></a>
+                <a href="<?= APPURL."/renew" ?>" class="small oval button"><?= __('Renew Account') ?></a>
             </div>
         </div>

@@ -5,6 +5,59 @@
 
             <div class="inner-wrapper">
                 <div class="subsection">
+                    <div class="section-title">License:</div>
+                    
+                    <div class="clearfix mb-20">
+                        <div class="col s12 m6 l6 mb-10">
+                            <label class="form-label">Purchase Code</label>
+                            <div class="input-tip">
+                                Please include your purchase code.
+                            </div>
+                        </div>
+
+                        <div class="col s12 m6 m-last l6 l-last">
+                            <input type="text" class="input required" name="key" value="">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
+                    <div class="section-title">Upgrade:</div>
+                    
+                    <div class="clearfix mb-10">
+                        <div class="col s12 m6 l6 mb-10">
+                            <label class="form-label">Are you upgrading the app?</label>
+                            <div class="input-tip">
+                                If you're upgrading the app, please select the current installed version
+                                from the dropdown list. <br><br>
+                                Please read <a href="https://codecanyon.net/item/nextpost-auto-post-schedule-manage-your-instagram-multi-accounts-php-script/19456996" target="_blank">release notes</a> 
+                                and <a href="http://docs.thepostcode.co/nextpost" target="_blank">upgrade instruction</a> before upgrading!
+                            </div>
+                        </div>
+
+                        <div class="col s12 m6 m-last l6 l-last">
+                            <select name="upgrade" class="input">
+                                <option value="">No, I'm not upgrading</option>
+                                <option value="1.0">Yes, uprade from version 1.0</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="clearfix mb-20 none upgrade-only">
+                        <div class="col s12 m6 l6 mb-10">
+                            <label class="form-label">Current Crypto Key</label>
+                            <div class="input-tip">
+                                Include crypto key value from /app/config.php in your backup
+                            </div>
+                        </div>
+
+                        <div class="col s12 m6 m-last l6 l-last">
+                            <input type="text" class="input required" name="crypto-key" value="" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subsection">
                     <div class="section-title">Database connection details:</div>
                     
                     <div class="clearfix mb-20">
@@ -75,7 +128,7 @@
                     </div>
                 </div>
                 
-                <div class="subsection mb-0">
+                <div class="subsection mb-0 install-only">
                     <div class="section-title">Administrative account details:</div>
                     
                     <div class="clearfix">

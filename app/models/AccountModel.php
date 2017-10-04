@@ -91,7 +91,7 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_ACCOUNTS)
 		    	->insert(array(
-		    		"id" => "",
+		    		"id" => null,
 		    		"user_id" => $this->get("user_id"),
 		    		"instagram_id" => $this->get("instagram_id"),
 		    		"username" => $this->get("username"),

@@ -6,26 +6,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0"/>
         <meta name="theme-color" content="#fff">
 
-        <meta name="description" content="<?= htmlchars(Config::get("appdesc")) ?>">
-        <meta name="keywords" content="<?=  htmlchars(Config::get("appkeywords")) ?>">
+        <meta name="description" content="<?= site_settings("site_description") ?>">
+        <meta name="keywords" content="<?= site_settings("site_keywords") ?>">
 
-        <meta property="og:title" content="<?= $Lang->pageTitles->newPost ?>" />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="<?= APPURL."/".ACTIVE_LANG."/post" ?>" />
-        <meta property="og:image" content="<?= APPURL."/assets/media/images/main/og-image.jpg" ?>" />
-        <meta property="og:site_name" content="<?= htmlchars(Config::get("appname")); ?>" />
-        <meta property="og:description" content='<?= htmlchars(Config::get("appdesc")) ?>'/>
-        <meta property="fb:admins" content="1458133070" />
-
-        <link rel="icon" href="<?= APPURL."/assets/img/favicon.png" ?>" type="image/x-icon">
-        <link rel="shortcut icon" href="<?= APPURL."/assets/img/favicon.png" ?>" type="image/x-icon">
-
-        <link rel="canonical" href="<?= APPURL."/".ACTIVE_LANG."/post"; ?>" />
+        <link rel="icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
+        <link rel="shortcut icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
 
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
 
-        <title><?= $Lang->pageTitles->newPost ?></title>
+        <title><?= __("New Post") ?></title>
     </head>
 
     <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
@@ -40,11 +30,11 @@
             <?php require_once(APPPATH.'/views/fragments/post.fragment.php'); ?>
         </div>
         
-        <?php if ($Settings->get("data.dropbox_api_key")): ?>
-            <script type="text/javascript" src="https://www.dropbox.com/static/api/2/dropins.js" id="dropboxjs" data-app-key="<?= htmlchars($Settings->get("data.dropbox_api_key")) ?>"></script>
+        <?php if ($Integrations->get("data.dropbox.api_key")): ?>
+            <script type="text/javascript" src="https://www.dropbox.com/static/api/2/dropins.js" id="dropboxjs" data-app-key="<?= htmlchars($Integrations->get("data.dropbox.api_key")) ?>"></script>
         <?php endif; ?>
 
-        <?php if ($Settings->get("data.onedrive_api_id")): ?>
+        <?php if (SSL_ENABLED && $Integrations->get("data.onedrive.client_id")): ?>
             <script type="text/javascript" src="https://js.live.net/v7.0/OneDrive.js"></script>
         <?php endif; ?>
 
@@ -55,12 +45,11 @@
                 NextPost.Post();
             })
         </script>
-        <?php if ($Settings->get("data.google_api_key") && $Settings->get("data.google_client_id")): ?>
-            <script src="https://www.google.com/jsapi?key=AIzaSyCi6hEojxb6Y-HlQG02PIl1vbk1kfD4oos"></script>
-            <script src="https://apis.google.com/js/client.js?onload=initGooglePicker"></script>
+        <?php if ($Integrations->get("data.google.api_key") && $Integrations->get("data.google.client_id")): ?>
+            <script src="https://www.google.com/jsapi?key=<?= htmlchars($Integrations->get("data.google.api_key")) ?>"></script>
+            <script src="https://apis.google.com/js/client.js?onload=GoogleDrivePickerInitializer"></script>
         <?php endif; ?>
 
-        <!-- GOOGLE ANALYTICS -->
         <?php require_once(APPPATH.'/views/fragments/google-analytics.fragment.php'); ?>
     </body>
 </html>

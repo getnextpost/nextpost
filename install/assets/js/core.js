@@ -42,13 +42,31 @@ var App = {};
 
         $(":input", form).on("focus", function() {
             $(this).removeClass('error');
-        })
+        });
+
+
+        $(":input[name='upgrade']").on("change", function() {
+            if ($(this).val()) {
+                $(".upgrade-only :input", form).prop("disabled", false);
+                $(".upgrade-only", form).removeClass("none");
+
+                $(".install-only :input", form).prop("disabled", true);
+                $(".install-only", form).addClass("none");
+            } else {
+                $(".upgrade-only :input", form).prop("disabled", true);
+                $(".upgrade-only", form).addClass("none");
+
+                $(".install-only :input", form).prop("disabled", false);
+                $(".install-only", form).removeClass("none");
+            }
+        });
+
 
         form.on("submit", function() {
             var submitable = true;
             var errors = [];
 
-            $(":input.required", form).each(function() {
+            $(":input.required", form).not(":disabled").each(function() {
                 if (!$(this).val()) {
                     $(this).addClass("error");
                     submitable = false;
@@ -93,6 +111,9 @@ var App = {};
                     dataType: 'json',
                     data: {
                         action: "install",
+                        key: $(":input[name='key']").val(),
+                        upgrade: $(":input[name='upgrade']").val(),
+                        crypto_key: $(":input[name='crypto-key']").val(),
                         db_host: $(":input[name='db-host']").val(),
                         db_name: $(":input[name='db-name']").val(),
                         db_username: $(":input[name='db-username']").val(),

@@ -64,10 +64,9 @@
 	    public function extendDefaults()
 	    {
 	    	$defaults = array(
-	    		"type" => 2,
 	    		"title" => "",
-	    		"size" => "-1",
-	    		"price" => 0.00,
+	    		"monthly_price" => 0.00,
+	    		"annual_price" => 0.00,
 	    		"settings" => "{}",
 	    		"date" => date("Y-m-d H:i:s"),
 	    	);
@@ -92,11 +91,10 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_PACKAGES)
 		    	->insert(array(
-		    		"id" => "",
-		    		"type" => $this->get("type"),
+		    		"id" => null,
 		    		"title" => $this->get("title"),
-		    		"size" => $this->get("size"),
-		    		"price" => $this->get("price"),
+		    		"monthly_price" => $this->get("monthly_price"),
+		    		"annual_price" => $this->get("annual_price"),
 		    		"settings" => $this->get("settings"),
 		    		"date" => $this->get("date")
 		    	));
@@ -120,10 +118,9 @@
 	    	$id = DB::table(TABLE_PREFIX.TABLE_PACKAGES)
 	    		->where("id", "=", $this->get("id"))
 		    	->update(array(
-		    		"type" => $this->get("type"),
 		    		"title" => $this->get("title"),
-		    		"size" => $this->get("size"),
-		    		"price" => $this->get("price"),
+		    		"monthly_price" => $this->get("monthly_price"),
+		    		"annual_price" => $this->get("annual_price"),
 		    		"settings" => $this->get("settings"),
 		    		"date" => $this->get("date")
 		    	));
@@ -143,23 +140,6 @@
 	    	DB::table(TABLE_PREFIX.TABLE_PACKAGES)->where("id", "=", $this->get("id"))->delete();
 	    	$this->is_available = false;
 	    	return true;
-	    }
-
-
-	    /**
-	     * Check if package is payable
-	     */
-	    public function isPayable()
-	    {
-	    	if ($this->isAvailable()) {
-	    		if (
-	    			($this->get("size") == -1 || $this->get("size") > 0) &&
-	    			($this->get("settings.max_accounts") == -1 || $this->get("settings.max_accounts") > 0)
-	    		) {
-	    			return true;	
-	    		}
-	    	}
-	    	return false;
 	    }
 	}
 ?>

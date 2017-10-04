@@ -2,7 +2,7 @@
             <div class="container-1200">
                 <div class="row clearfix">
                     <header class="clearfix">
-                        <h1 class="title title-theme-1"><?= $Lang->headers->statistics; ?></h1>
+                        <h1 class="title title-theme-1"><?= __('Statistics') ?></h1>
                         <div class="actions clearfix">
                             <div class="right">
                                 <form accept="<?= APPURL."/statistics" ?>" class="range-form" method="GET">
@@ -30,22 +30,22 @@
                     <div class="clearfix">
                         <div class="box">
                             <div class="number"><?= $Total->getTotalCount(); ?></div>
-                            <div class="lable"><?= $Lang->labels->posts ?></div>
+                            <div class="lable"><?= __('Posts') ?></div>
                         </div>
 
                         <div class="box">
                             <div class="number"><?= $InProgress->getTotalCount(); ?></div>
-                            <div class="lable"><?= $Lang->labels->inProgress ?></div>
+                            <div class="lable"><?= __('In Progress') ?></div>
                         </div>
 
                         <div class="box">
                             <div class="number"><?= $Completed->getTotalCount(); ?></div>
-                            <div class="lable"><?= $Lang->labels->completed ?></div>
+                            <div class="lable"><?= __('Completed') ?></div>
                         </div>
 
                         <div class="box">
                             <div class="number"><?= $Saved->getTotalCount(); ?></div>
-                            <div class="lable"><?= $Lang->labels->saved ?></div>
+                            <div class="lable"><?= __('Saved') ?></div>
                         </div>
                     </div>
                 </div>

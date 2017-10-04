@@ -9,35 +9,38 @@ class RenewController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser") || !$this->getVariable("AuthUser")->isExpired()) {
-            header("Location: ".APPURL);
+        if (!$this->getVariable("AuthUser")) {
+            header("Location: ".APPURL."/login");
             exit;
         }
 
-        $this->setVariable(
-            "PaymentSettings", 
-            Controller::model("GeneralData", "payment-settings")
-        );
-
-
-        $Route = $this->getVariable("Route");
-        if (isset($Route["params"]["id"]) && $Route["params"]["id"] > 0) {
-            $Package = Controller::model("Package", $Route["params"]["id"]);
-
-            if ($Package->isAvailable()) {
-                $this->pay($Package);
-            } else {
-                header("Location: ".APPURL."/renew");
-                exit;
-            }
-        }
 
         $Packages = Controller::model("Packages");
-            $Packages->orderBy("price","ASC")
+            $Packages->orderBy("id","ASC")
                      ->fetchData();
-        $this->setVariable("Packages", $Packages);
 
-        $this->view("renew");
+        $ActivePackage = Controller::model("Package", 
+                                           $this->getVariable("AuthUser")
+                                                ->get("package_id"));
+
+        if ($ActivePackage->isAvailable()) {
+            $SelectedPackage = $ActivePackage;
+        } else {
+            $SelectedPackage = Controller::model("Package", Input::get("package"));
+        }
+
+        $this->setVariable("Packages", $Packages)
+             ->setVariable("ActivePackage", $ActivePackage)
+             ->setVariable("SelectedPackage", $SelectedPackage)
+             ->setVariable("Settings", 
+                           Controller::model("GeneralData", "site-settings"));
+
+        $Route = $this->getVariable("Route");
+        if (isset($Route["params"]["id"])) {
+            $this->pay();   
+        } else {
+            $this->view("renew");
+        }
     }
 
 
@@ -45,45 +48,68 @@ class RenewController extends Controller
     /**
      * Go to payment gateway
      */
-    public function pay($Package)
+    public function pay()
     {
-        if ($Package->isPayable()) {
+        $Route = $this->getVariable("Route");
+        $AuthUser = $this->getVariable("AuthUser");
+        $ActivePackage = $this->getVariable("ActivePackage");
+
+        if ($ActivePackage->isAvailable()) {
+            $SelectedPackage = $ActivePackage;
+        } else {
+            $SelectedPackage = Controller::model("Package", $Route["params"]["id"]);
+        }
+
+
+
+        if ($SelectedPackage->isAvailable() && 
+            $SelectedPackage->get("id") == $Route["params"]["id"] &&
+            in_array(Input::get("l"), array("m","y"))) 
+        {
+            $data = new stdClass;
+            $data->package_id = $SelectedPackage->get("id");
+            $data->package_title = $SelectedPackage->get("title");
+            $data->subscription_length = Input::get("l");
+
+            if ($this->getVariable("AuthUser")->get("package_id") == $SelectedPackage->get("id")) {
+                // User is not in neither trial mode or invalid/deleted package so user settings shouldn't be changed
+                // updating with new package settings could have side effects like downgrading
+                $data->package_settings = json_decode($this->getVariable("AuthUser")->get("settings"));
+            } else {
+                $data->package_settings = json_decode($SelectedPackage->get("settings"));
+            }
+
+
+            switch (Input::get("l")) {
+                case "m":
+                    $total = $SelectedPackage->get("monthly_price");
+                    break;
+
+                case "y":
+                    $total = $SelectedPackage->get("annual_price");
+                    break;
+                
+                default:
+                    $total = 0;
+                    break;
+            }
+
             $Order = Controller::model("Order");
             $Order->set("user_id", $this->getVariable("AuthUser")->get("id"))
-                  ->set("status", "Created")
-                  ->set("total", $Package->get("price"))
-                  ->set("currency", $this->getVariable("PaymentSettings")
+                  ->set("data", json_encode($data))
+                  ->set("status", "PaymentProcessing")
+                  ->set("payment_gateway", "paypal")
+                  ->set("total", $total)
+                  ->set("currency", $this->getVariable("Settings")
                                          ->get("data.currency"))
-                  ->set("package_id", $Package->get("id"))
+                  ->set("package_id", $SelectedPackage->get("id"))
                   ->save();
 
-            // Configure PayPal
-            $config = new stdClass;
-            $config->business = $this->getVariable("PaymentSettings")
-                                     ->get("data.paypal_email");
-            $config->cmd = "_xclick";
-            $config->currency_code = $this->getVariable("PaymentSettings")
-                                          ->get("data.currency");
-            $config->no_note = 1;
-            $config->lc = "EN";
-            $config->return = APPURL . "/renew/success/";
-            $config->cancel_return = APPURL . "/renew/failure";
-            $config->invoice = uniqid();
-            $config->item_name = $Package->get("title")." Package";
-            $config->amount = $Package->get("price");
-            $config->quantity = 1;
-            $config->disp_tot = 'Y';
-            $config->rm = 2;
-            $config->notify_url = APPURL
-                            . "/paypal-callback/"
-                            . $Order->get("id") . "."
-                            . sha1(SALT . $Order->get("id"));
-
-            $url = "https://www.paypal.com/cgi-bin/webscr?"
-            /*$url = "https://www.sandbox.paypal.com/cgi-bin/webscr?"*/
-                 . http_build_query($config);
-
-            header("Location: ".$url);
+            $PaymentGateway = PaymentGateway\PaymentGateway::gateway($Order->get("payment_gateway"));
+            $PaymentGateway->setOrder($Order)
+                           ->makeOrder();
+        } else {
+            header("Location: ".APPURL."/renew");
             exit;
         }
     }

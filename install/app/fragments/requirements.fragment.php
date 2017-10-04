@@ -19,7 +19,7 @@
                             <td>5.6.0+</td>
                             <td><?= PHP_VERSION ?></td>
                             <td class="status">
-                                <?php if (version_compare(PHP_VERSION, '5.6.0')): ?>
+                                <?php if (version_compare(PHP_VERSION, '5.6.0') >= 0): ?>
                                     <span class="mdi mdi-check-circle color-green"></span>
                                 <?php else: ?>
                                     <span class="mdi mdi-close-circle color-red"></span>

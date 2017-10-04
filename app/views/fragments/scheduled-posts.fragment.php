@@ -4,7 +4,7 @@
                     <div class="col s12 m6 l4">
                         <header class="clearfix">
                             <h1 class="title title-theme-1">
-                                <?= $Lang->labels->inProgress; ?>
+                                <?= __('In Progress') ?>
                                 <span class="faded-text">(<?= $PostsInProgress->getTotalCount(); ?>)</span>    
                             </h1>
                         </header>
@@ -58,7 +58,7 @@
                                                                class="delete-post"
                                                                data-id="<?= $p->get("id") ?>" 
                                                                data-url="<?= APPURL."/scheduled-posts" ?>">
-                                                                <?= $Lang->labels->detelePostInProgress ?>
+                                                                <?= __('Cancel and remove from queue') ?>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -86,7 +86,7 @@
                                         ?>
                                         <div>
                                             <span class="icon mdi mdi-reload"></span>
-                                            <?= $Lang->labels->loadMore ?>
+                                            <?= __('Load More') ?>
 
                                             <a href="<?= $url.($PostsInProgress->getPage()+1) ?>" class="full-link load-more"></a>
                                         </div>
@@ -99,7 +99,7 @@
                     <div class="col s12 m6 m-last l4">
                         <header class="clearfix">
                             <h1 class="title title-theme-1">
-                                <?= $Lang->labels->completed; ?>
+                                <?= __('Completed') ?>
                                 <span class="faded-text">(<?= $CompletedPosts->getTotalCount(); ?>)</span>    
                             </h1>
                         </header>
@@ -166,7 +166,7 @@
                                                                class="hide-post"
                                                                data-id="<?= $p->get("id") ?>" 
                                                                data-url="<?= APPURL."/scheduled-posts" ?>">
-                                                                <?= $Lang->labels->deteleCompletedPost ?>
+                                                                <?= __('Clear from list') ?>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -194,7 +194,7 @@
                                         ?>
                                         <div>
                                             <span class="icon mdi mdi-reload"></span>
-                                            <?= $Lang->labels->loadMore ?>
+                                            <?= __('Load More') ?>
 
                                             <a href="<?= $url.($CompletedPosts->getPage()+1) ?>" class="full-link load-more"></a>
                                         </div>

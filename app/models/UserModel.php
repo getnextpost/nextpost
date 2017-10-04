@@ -73,6 +73,7 @@
 	    		"firstname" => "",
 	    		"lastname" => "",
 	    		"package_id" => "0",
+	    		"settings" => "{}",
 	    		"time_zone" => "UTC",
 	    		"is_active" => "0",
 	    		"expire_date" => date("Y-m-d H:i:s"),
@@ -99,7 +100,7 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_USERS)
 		    	->insert(array(
-		    		"id" => "",
+		    		"id" => null,
 		    		"account_type" => $this->get("account_type"),
 		    		"email" => $this->get("email"),
 		    		"username" => $this->get("username"),
@@ -107,6 +108,7 @@
 		    		"firstname" => $this->get("firstname"),
 		    		"lastname" => $this->get("lastname"),
 		    		"package_id" => $this->get("package_id"),
+		    		"settings" => $this->get("settings"),
 		    		"time_zone" => $this->get("time_zone"),
 		    		"is_active" => $this->get("is_active"),
 		    		"expire_date" => $this->get("expire_date"),
@@ -139,6 +141,7 @@
 		    		"firstname" => $this->get("firstname"),
 		    		"lastname" => $this->get("lastname"),
 		    		"package_id" => $this->get("package_id"),
+		    		"settings" => $this->get("settings"),
 		    		"time_zone" => $this->get("time_zone"),
 		    		"is_active" => $this->get("is_active"),
 		    		"expire_date" => $this->get("expire_date"),
@@ -193,7 +196,7 @@
     				$this->get("account_type") == "admin" && 
     				(
 	    				in_array($User->get("account_type"), array("member", "admin")) ||
-	    				!$User->isAvailable()
+	    				!$User->isAvailable() // New User
     				)
     			) {
     				return true;    				

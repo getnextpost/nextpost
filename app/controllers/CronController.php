@@ -19,8 +19,8 @@ class CronController extends Controller
                  ->where(TABLE_PREFIX.TABLE_POSTS.".schedule_date", "<=", date("Y-m-d H:i").":59")
                  ->fetchData();
 
-        // EmojiOne Client
-        $EmojiOne = new \EmojiOne\Client(new \EmojiOne\Ruleset());
+        // Emojione Client
+        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
 
         if ($Posts->getTotalCount() > 0) {
             foreach ($Posts->getDataAs("Post") as $Post) {

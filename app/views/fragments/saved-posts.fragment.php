@@ -2,13 +2,13 @@
             <div class="container-1200">
                 <div class="row clearfix">
                     <header class="clearfix">
-                        <h1 class="title title-theme-1"><?= $Lang->headers->savedPosts; ?></h1>
+                        <h1 class="title title-theme-1"><?= __('Saved Posts') ?></h1>
 
                         <div class="actions clearfix">
                             <div class="right">
                                 <a href="<?= APPURL."/post" ?>" class="small oval grey button">
                                     <span class="mdi mdi-plus"></span>
-                                    <?= $Lang->labels->newPost ?>
+                                    <?= __('New Post') ?>
                                 </a>
                             </div>
                         </div>
@@ -18,10 +18,10 @@
                         <table class="table-theme-1">
                             <thead>
                                 <tr>
-                                    <th class="text-l"><?= $Lang->labels->name ?></th>
-                                    <th class="small-col"><?= $Lang->labels->type ?></th>
-                                    <th class="small-col"><?= $Lang->labels->accounts ?></th>
-                                    <th class="small-col"><?= $Lang->labels->date ?></th>
+                                    <th class="text-l"><?= __('Name') ?></th>
+                                    <th class="small-col"><?= __('Type') ?></th>
+                                    <th class="small-col"><?= __('Accounts') ?></th>
+                                    <th class="small-col"><?= __('Date') ?></th>
                                     <th class="mini-col">&nbsp;</th>
                                 </tr>
                             </thead>
@@ -30,7 +30,7 @@
                                     <tr>
                                         <td class="text-l">
                                             <div class="primary"><?= htmlchars($p->get("title")) ?></div>
-                                            <div class="secondary"><?= $EmojiOne->shortnameToImage($p->get("caption")) ?></div>
+                                            <div class="secondary"><?= $Emojione->shortnameToImage($p->get("caption")) ?></div>
                                         </td>
                                         <td class="fz-12 fw-500"><?= ucfirst($p->get("type")) ?></td>
                                         <td class='fz-12 fw-500'>
@@ -74,7 +74,7 @@
 
                         <?php if($Posts->getPageCount() > 1): ?>
                             <div class="pagination">
-                                <div class="label"><?= $Lang->labels->pages ?></div>
+                                <div class="label"><?= __('Pages') ?></div>
                                 <ul class="pages clearfix" 
                                     data-pages="<?= $Posts->getPageCount(); ?>" 
                                     data-current-page="<?= $Posts->getPage(); ?>"

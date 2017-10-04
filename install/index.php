@@ -11,8 +11,8 @@
         <link rel="shortcut icon" href="./assets/img/favicon.png" type="image/x-icon">
 
 
-        <link rel="stylesheet" type="text/css" href="./assets/css/plugins.css">
-        <link rel="stylesheet" type="text/css" href="./assets/css/core.css">
+        <link rel="stylesheet" type="text/css" href="./assets/css/plugins.css?v=2.0">
+        <link rel="stylesheet" type="text/css" href="./assets/css/core.css?v=2.0">
 
         <title>Installation</title>
     </head>
@@ -25,7 +25,7 @@
         <?php require_once 'app/fragments/controls.fragment.php'; ?>
     	<?php require_once 'app/fragments/success.fragment.php'; ?>
     
-        <script type="text/javascript" src="./assets/js/plugins.js"></script>
-        <script type="text/javascript" src="./assets/js/core.js"></script>
+        <script type="text/javascript" src="./assets/js/plugins.js?v=2.0"></script>
+        <script type="text/javascript" src="./assets/js/core.js?v=2.0"></script>
     </body>
 </html>

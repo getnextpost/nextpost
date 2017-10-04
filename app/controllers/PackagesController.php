@@ -18,18 +18,13 @@ class PackagesController extends Controller
         }
 
         $Packages = Controller::model("Packages");
-            $Packages->setPageSize(20)
-                     ->setPage(Input::get("page"))
-                     ->orderBy("id","ASC")
+            $Packages->orderBy("id","ASC")
                      ->fetchData();
         $this->setVariable("Packages", $Packages)
-             ->setVariable("PaymentSettings", Controller::model("GeneralData", "payment-settings"));
+             ->setVariable("Settings", Controller::model("GeneralData", "site-settings"));
 
-
-        if (Input::post("action") == "remove") {
-            $this->removePackage();
-        }
         
+        $this->removePackage();
         $this->view("packages");
     }
 
@@ -37,17 +32,19 @@ class PackagesController extends Controller
 
     public function removePackage()
     {
-        $Response = new stdClass;
-        $Package = Controller::model("Package", Input::post("id"));
+        if (Input::post("action") == "remove") {
+            $Response = new stdClass;
+            $Package = Controller::model("Package", Input::post("id"));
 
-        if ($Package->isAvailable() && $Package->get("type") != 1) {
-            $Package->delete();
-            $Response->result = 1;
+            if ($Package->isAvailable() && $Package->get("type") != 1) {
+                $Package->delete();
+                $Response->result = 1;
+            }
+
+            echo Input::get("callback") ? 
+                    Input::get("callback")."(".json_encode($Response).")" : 
+                        json_encode($Response);
+            exit;
         }
-
-        echo Input::get("callback") ? 
-                Input::get("callback")."(".json_encode($Response).")" : 
-                    json_encode($Response);
-        exit;
     }
 }

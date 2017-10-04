@@ -1,0 +1,717 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2017-03-26T00:23:23+01:00\n"
+"PO-Revision-Date: 2017-03-26T00:23:23+01:00\n"
+"Language: en-us\n"
+
+#: 
+msgid "Saved Accounts"
+msgstr "Saved Accounts"
+
+#: 
+msgid "Checkout result"
+msgstr "Checkout result"
+
+#: 
+msgid "Account Expired"
+msgstr "Account Expired"
+
+#: 
+msgid "New Account"
+msgstr "New Account"
+
+#: 
+msgid "Delete Account"
+msgstr "Delete Account"
+
+#: 
+msgid "Load More"
+msgstr "Load More"
+
+#: 
+msgid "Add new Instagram account."
+msgstr "Add new Instagram account."
+
+#: 
+msgid "All fields are required"
+msgstr "All fields are required"
+
+#: 
+msgid "Username"
+msgstr "Username"
+
+#: 
+msgid "Password"
+msgstr "Password"
+
+#: 
+msgid "Add Account"
+msgstr "Add Account"
+
+#: 
+msgid "Error!"
+msgstr "Error!"
+
+#: 
+msgid "Oops! An error occured during the payment process! Please try again later!"
+msgstr "Oops! An error occured during the payment process! Please try again later!"
+
+#: 
+msgid "Try Again"
+msgstr "Try Again"
+
+#: 
+msgid "Success!"
+msgstr "Success!"
+
+#: 
+msgid "Payment accepted successfully! Your account will be active until %s"
+msgstr "Payment accepted successfully! Your account will be active until %s"
+
+#: 
+msgid "Go to Account"
+msgstr "Go to Account"
+
+#: 
+msgid "Your account has been expired! Please renew your account to use the app."
+msgstr "Your account has been expired! Please renew your account to use the app."
+
+#: 
+msgid "Renew Account"
+msgstr "Renew Account"
+
+#: 
+msgid "Integrations"
+msgstr "Integrations"
+
+#: 
+msgid "Settings"
+msgstr "Settings"
+
+#: 
+msgid "Changes Saved!"
+msgstr "Changes Saved!"
+
+#: 
+msgid "Google Analytics"
+msgstr "Google Analytics"
+
+#: 
+msgid "If you don't want to integrate Google Analytics then leave this field empty"
+msgstr "If you don't want to integrate Google Analytics then leave this field empty"
+
+#: 
+msgid "Google Analytics Property ID"
+msgstr "Google Analytics Property ID"
+
+#: 
+msgid "PayPal Integration"
+msgstr "PayPal Integration"
+
+#: 
+msgid "Include PayPal Client ID and Secret to accept payments."
+msgstr "Include PayPal Client ID and Secret to accept payments."
+
+#: 
+msgid "PayPal Client ID"
+msgstr "PayPal Client ID"
+
+#: 
+msgid "PayPal Client Secret"
+msgstr "PayPal Client Secret"
+
+#: 
+msgid "Google Drive File Picker"
+msgstr "Google Drive File Picker"
+
+#: 
+msgid "Leave both of these fields empty if you don't want to enable Google Drive file picker."
+msgstr "Leave both of these fields empty if you don't want to enable Google Drive file picker."
+
+#: 
+msgid "Google API Key"
+msgstr "Google API Key"
+
+#: 
+msgid "Google Client ID"
+msgstr "Google Client ID"
+
+#: 
+msgid "Dropbox Chooser"
+msgstr "Dropbox Chooser"
+
+#: 
+msgid "Leave this field empty if you don't want to enable Dropbox chooser."
+msgstr "Leave this field empty if you don't want to enable Dropbox chooser."
+
+#: 
+msgid "Dropbox API Key"
+msgstr "Dropbox API Key"
+
+#: 
+msgid "OneDrive File Picker"
+msgstr "OneDrive File Picker"
+
+#: 
+msgid "Leave this field empty if you don't want to enable OneDrive file picker."
+msgstr "Leave this field empty if you don't want to enable OneDrive file picker."
+
+#: 
+msgid "SSL certificate is required for OneDrive interation"
+msgstr "SSL certificate is required for OneDrive interation"
+
+#: 
+msgid "OneDrive Client ID"
+msgstr "OneDrive Client ID"
+
+#: 
+msgid "Save"
+msgstr "Save"
+
+#: 
+msgid "Accounts"
+msgstr "Accounts"
+
+#: 
+msgid "Add Post"
+msgstr "Add Post"
+
+#: 
+msgid "Saved Posts"
+msgstr "Saved Posts"
+
+#: 
+msgid "Scheduled Posts"
+msgstr "Scheduled Posts"
+
+#: 
+msgid "Statistics"
+msgstr "Statistics"
+
+#: 
+msgid "Users"
+msgstr "Users"
+
+#: 
+msgid "Packages"
+msgstr "Packages"
+
+#: 
+msgid "View All Packages"
+msgstr "View All Packages"
+
+#: 
+msgid "Package Name"
+msgstr "Package Name"
+
+#: 
+msgid "Monthly Price"
+msgstr "Monthly Price"
+
+#: 
+msgid "Annual Price"
+msgstr "Annual Price"
+
+#: 
+msgid "Max. Number of Accounts"
+msgstr "Max. Number of Accounts"
+
+#: 
+msgid "Unlimited"
+msgstr "Unlimited"
+
+#: 
+msgid "File Pickers"
+msgstr "File Pickers"
+
+#: 
+msgid "Dropbox"
+msgstr "Dropbox"
+
+#: 
+msgid "OneDrive"
+msgstr "OneDrive"
+
+#: 
+msgid "Post Types"
+msgstr "Post Types"
+
+#: 
+msgid "Photo Post"
+msgstr "Photo Post"
+
+#: 
+msgid "Story Photo"
+msgstr "Story Photo"
+
+#: 
+msgid "Video Post"
+msgstr "Video Post"
+
+#: 
+msgid "New Package"
+msgstr "New Package"
+
+#: 
+msgid "Free Trial"
+msgstr "Free Trial"
+
+#: 
+msgid "Package"
+msgstr "Package"
+
+#: 
+msgid "Photo"
+msgstr "Photo"
+
+#: 
+msgid "Video"
+msgstr "Video"
+
+#: 
+msgid "Write a caption"
+msgstr "Write a caption"
+
+#: 
+msgid "Image/Video URL"
+msgstr "Image/Video URL"
+
+#: 
+msgid "Browse"
+msgstr "Browse"
+
+#: 
+msgid "Please wait, validating media..."
+msgstr "Please wait, validating media..."
+
+#: 
+msgid "Choose Accounts"
+msgstr "Choose Accounts"
+
+#: 
+msgid "Schedule"
+msgstr "Schedule"
+
+#: 
+msgid "Post Now"
+msgstr "Post Now"
+
+#: 
+msgid "Schedule Post"
+msgstr "Schedule Post"
+
+#: 
+msgid "Save for later"
+msgstr "Save for later"
+
+#: 
+msgid "Close"
+msgstr "Close"
+
+#: 
+msgid "Your account has been reactivated success!"
+msgstr "Your account has been reactivated success!"
+
+#: 
+msgid "We couldn't accept your payment. Please try again later!"
+msgstr "We couldn't accept your payment. Please try again later!"
+
+#: 
+msgid "You've already subscribed to %s. <br> Please select subscription length to renew your account!"
+msgstr "You've already subscribed to %s. <br> Please select subscription length to renew your account!"
+
+#: 
+msgid "Great! You've selected %s. <br> Now please select subscription length before going to payment page!"
+msgstr "Great! You've selected %s. <br> Now please select subscription length before going to payment page!"
+
+#: 
+msgid "Price"
+msgstr "Price"
+
+#: 
+msgid "Duration"
+msgstr "Duration"
+
+#: 
+msgid "%s Monthly"
+msgstr "%s Monthly"
+
+#: 
+msgid "Purchase"
+msgstr "Purchase"
+
+#: 
+msgid "%s Annual"
+msgstr "%s Annual"
+
+#: 
+msgid "Please select one of the packages listed below to subscribe!"
+msgstr "Please select one of the packages listed below to subscribe!"
+
+#: 
+msgid "per month"
+msgstr "per month"
+
+#: 
+msgid "You save %s"
+msgstr "You save %s"
+
+#: 
+msgid "Up to %s accounts"
+msgstr "Up to %s accounts"
+
+#: 
+msgid "Story Photo Post"
+msgstr "Story Photo Post"
+
+#: 
+msgid "Select"
+msgstr "Select"
+
+#: 
+msgid "New Post"
+msgstr "New Post"
+
+#: 
+msgid "Name"
+msgstr "Name"
+
+#: 
+msgid "Type"
+msgstr "Type"
+
+#: 
+msgid "Date"
+msgstr "Date"
+
+#: 
+msgid "Pages"
+msgstr "Pages"
+
+#: 
+msgid "In Progress"
+msgstr "In Progress"
+
+#: 
+msgid "Cancel and remove from queue"
+msgstr "Cancel and remove from queue"
+
+#: 
+msgid "Completed"
+msgstr "Completed"
+
+#: 
+msgid "Clear from list"
+msgstr "Clear from list"
+
+#: 
+msgid "Site Settings"
+msgstr "Site Settings"
+
+#: 
+msgid "Site Name"
+msgstr "Site Name"
+
+#: 
+msgid "Site Description"
+msgstr "Site Description"
+
+#: 
+msgid "Recommended length of description is 150-160 characters"
+msgstr "Recommended length of description is 150-160 characters"
+
+#: 
+msgid "Keywords"
+msgstr "Keywords"
+
+#: 
+msgid "Logotype"
+msgstr "Logotype"
+
+#: 
+msgid "Original Logo"
+msgstr "Original Logo"
+
+#: 
+msgid "White Logo"
+msgstr "White Logo"
+
+#: 
+msgid "Logomark"
+msgstr "Logomark"
+
+#: 
+msgid "Will be used as minimized menu and favicon."
+msgstr "Will be used as minimized menu and favicon."
+
+#: 
+msgid "128px * 128px PNG image is recomended"
+msgstr "128px * 128px PNG image is recomended"
+
+#: 
+msgid "Other Settings"
+msgstr "Other Settings"
+
+#: 
+msgid "Default Currency"
+msgstr "Default Currency"
+
+#: 
+msgid "Posts"
+msgstr "Posts"
+
+#: 
+msgid "Saved"
+msgstr "Saved"
+
+#: 
+msgid "Profile"
+msgstr "Profile"
+
+#: 
+msgid "Logout"
+msgstr "Logout"
+
+#: 
+msgid "Trial Package"
+msgstr "Trial Package"
+
+#: 
+msgid "Size (days)"
+msgstr "Size (days)"
+
+#: 
+msgid "My Account"
+msgstr "My Account"
+
+#: 
+msgid "Firstname"
+msgstr "Firstname"
+
+#: 
+msgid "Lastname"
+msgstr "Lastname"
+
+#: 
+msgid "Email"
+msgstr "Email"
+
+#: 
+msgid "Time Zone"
+msgstr "Time Zone"
+
+#: 
+msgid "If you don't want to change password then leave these password fields empty!"
+msgstr "If you don't want to change password then leave these password fields empty!"
+
+#: 
+msgid "Password (repeat)"
+msgstr "Password (repeat)"
+
+#: 
+msgid "Account Type"
+msgstr "Account Type"
+
+#: 
+msgid "Member"
+msgstr "Member"
+
+#: 
+msgid "Admin"
+msgstr "Admin"
+
+#: 
+msgid "Free Trial Package"
+msgstr "Free Trial Package"
+
+#: 
+msgid "Status"
+msgstr "Status"
+
+#: 
+msgid "Active"
+msgstr "Active"
+
+#: 
+msgid "Deactive"
+msgstr "Deactive"
+
+#: 
+msgid "Expire Date"
+msgstr "Expire Date"
+
+#: 
+msgid "Subscription"
+msgstr "Subscription"
+
+#: 
+msgid "Your account is in trial mode and will be expired on %s at %s"
+msgstr "Your account is in trial mode and will be expired on %s at %s"
+
+#: 
+msgid "Upgrade Account"
+msgstr "Upgrade Account"
+
+#: 
+msgid "Unknown Pack"
+msgstr "Unknown Pack"
+
+#: 
+msgid "Your account is subscribed to %s and will be expired on %s at %s"
+msgstr "Your account is subscribed to %s and will be expired on %s at %s"
+
+#: 
+msgid "New User"
+msgstr "New User"
+
+#: 
+msgid "API Settings"
+msgstr "API Settings"
+
+#: 
+msgid "Login credentials didn't match!"
+msgstr "Login credentials didn't match!"
+
+#: 
+msgid "Account is already exists!"
+msgstr "Account is already exists!"
+
+#: 
+msgid "Account doesn't exists!"
+msgstr "Account doesn't exists!"
+
+#: 
+msgid "Email is not valid!"
+msgstr "Email is not valid!"
+
+#: 
+msgid "Email is not available!"
+msgstr "Email is not available!"
+
+#: 
+msgid "Password must be at least 6 character length!"
+msgstr "Password must be at least 6 character length!"
+
+#: 
+msgid "Password confirmation didn't match!"
+msgstr "Password confirmation didn't match!"
+
+#: 
+msgid "Please, fill required fields!"
+msgstr "Please, fill required fields!"
+
+#: 
+msgid "About"
+msgstr "About"
+
+#: 
+msgid "Features"
+msgstr "Features"
+
+#: 
+msgid "Prices"
+msgstr "Prices"
+
+#: 
+msgid "Login"
+msgstr "Login"
+
+#: 
+msgid "Sign up"
+msgstr "Sign up"
+
+#: 
+msgid "A Smarter way to <span>Auto Post</span> on <span>Instagram</span>"
+msgstr "A Smarter way to <span>Auto Post</span> on <span>Instagram</span>"
+
+#: 
+msgid "Save time managing your Instagram accounts,  publish and analyze all your posts in one panel."
+msgstr "Save time managing your Instagram accounts,  publish and analyze all your posts in one panel."
+
+#: 
+msgid "Get started for free"
+msgstr "Get started for free"
+
+#: 
+msgid "*%s days free trial"
+msgstr "*%s days free trial"
+
+#: 
+msgid "Here is <span>features</span> for you"
+msgstr "Here is <span>features</span> for you"
+
+#: 
+msgid "Unique Design"
+msgstr "Unique Design"
+
+#: 
+msgid "Multi Accounts"
+msgstr "Multi Accounts"
+
+#: 
+msgid "Auto Post Content"
+msgstr "Auto Post Content"
+
+#: 
+msgid "Schedule Posts"
+msgstr "Schedule Posts"
+
+#: 
+msgid "Safe to use"
+msgstr "Safe to use"
+
+#: 
+msgid "Mobile Responsive"
+msgstr "Mobile Responsive"
+
+#: 
+msgid "Cloud Import"
+msgstr "Cloud Import"
+
+#: 
+msgid "Relevant <span>prices</span> for you"
+msgstr "Relevant <span>prices</span> for you"
+
+#: 
+msgid "pre month"
+msgstr "pre month"
+
+#: 
+msgid "Copyright"
+msgstr "Copyright"
+
+#: 
+msgid "Save time managing <br> your social media"
+msgstr "Save time managing <br> your social media"
+
+#: 
+msgid "Email or Username"
+msgstr "Email or Username"
+
+#: 
+msgid "Create New Account"
+msgstr "Create New Account"
+
+#: 
+msgid "Signup"
+msgstr "Signup"
+
+#: 
+msgid "Start managing, auto posting your <br> multiple Instagram accounts."
+msgstr "Start managing, auto posting your <br> multiple Instagram accounts."
+
+#: 
+msgid "Get Started"
+msgstr "Get Started"
+
+#: 
+msgid "Already have an account?"
+msgstr "Already have an account?"
+

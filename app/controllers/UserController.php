@@ -12,46 +12,37 @@ class UserController extends Controller
         $Route = $this->getVariable("Route");
         $AuthUser = $this->getVariable("AuthUser");
 
-        $access = false;
-        if (
-            $AuthUser &&
-            (
-                $AuthUser->isAdmin() || 
-                (isset($Route["params"]["id"]) && $AuthUser->get("id") == $Route["params"]["id"])
-            )
-        ) {
-            $access = true;
-        }
-        if (!$access){
-            header("Location: ".APPURL."/users");
+
+        if (!$AuthUser){
+            header("Location: ".APPURL."/login");
             exit;
-        } else if ($this->getVariable("AuthUser")->isExpired()) {
+        } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;
         }
 
+
         $User = Controller::model("User");
         if (isset($Route["params"]["id"])) {
             $User->select($Route["params"]["id"]);
-
-            if (!$User->isAvailable() || !$AuthUser->canEdit($User)) {
-                header("Location: ".APPURL."/users");
-                exit;
-            }
         }
 
-        $TimeZones = getTimezones();
 
-        $this->setVariable("User", $User)
-             ->setVariable("TimeZones", $TimeZones);
-
-        if (Input::post("action") == "save") {
-            $this->save();
+        if (!$AuthUser->canEdit($User)) {
+            header("Location: ".APPURL."/users");
+            exit;
         }
-        
+
+
         $Packages = Controller::model("Packages");
             $Packages->fetchData();
-        $this->setVariable("Packages", $Packages);
+
+        $this->setVariable("User", $User)
+             ->setVariable("TimeZones", getTimezones())
+             ->setVariable("Packages", $Packages);
+
+        
+        $this->save();
         $this->view("user");
     }
 
@@ -59,117 +50,121 @@ class UserController extends Controller
 
     public function save()
     {
-        $AuthUser = $this->getVariable("AuthUser");
-        $User = $this->getVariable("User");
+        if (Input::post("action") == "save") {
+            $errors = [];
+            $AuthUser = $this->getVariable("AuthUser");
+            $User = $this->getVariable("User");
 
-        $required_fields = array(
-            "email", "firstname", "lastname", "timezone"
-        );
+            $required_fields = array(
+                "email", "firstname", "lastname", "timezone"
+            );
 
-        if (!$User->isAvailable()) {
-            $required_fields[] = "password";
-            $required_fields[] = "password-repeat";
-        }
-
-        $required_ok = true;
-        foreach ($required_fields as $f) {
-            if (!Input::post($f)) {
-                $required_ok = false;
-            }
-        }
-
-
-        $errors = array();
-
-        if ($required_ok) {
-            if (!filter_var(Input::post("email"), FILTER_VALIDATE_EMAIL)) {
-                $errors[] = array("error", $this->getVariable("Lang")->paragraphs->invalidEmail);
-            } else {
-                $u = Controller::model("User", Input::post("email"));
-                if ($u->isAvailable() && $u->get("id") != $User->get("id")) {
-                    $errors[] = array("error", $this->getVariable("Lang")->paragraphs->emailNotExist);
-                }
+            if (!$User->isAvailable()) {
+                $required_fields[] = "password";
+                $required_fields[] = "password-repeat";
             }
 
-            if (!$User->isAvailable() || mb_strlen(Input::post("password")) > 0) {
-                if (mb_strlen(Input::post("password")) < 6) {
-                    $errors[] = array("error", $this->getVariable("Lang")->paragraphs->invalidPassword);
-                } else if (Input::post("password-repeat") != Input::post("password")) {
-                    $errors[] = array("error", $this->getVariable("Lang")->paragraphs->repeatPasswordDidNotMatch);
+            $required_ok = true;
+            foreach ($required_fields as $f) {
+                if (!Input::post($f)) {
+                    $required_ok = false;
                 }
             }
 
 
-            if (!$AuthUser->canEdit($User) || !$AuthUser->isAdmin()) {
-                $package_id = $User->get("package_id");
-            } else {
-                $Package = Controller::model("Package", Input::post("package"));
-                if (!$Package->isAvailable()) {
-                    $errors[] = array("error", $this->getVariable("Lang")->paragraphs->invalidPackage);
+            if (empty($errors)) {
+                if (!filter_var(Input::post("email"), FILTER_VALIDATE_EMAIL)) {
+                    $errors[] = array("error", __("Email is not valid!"));
                 } else {
-                    $package_id = $Package->get("id");
-                }
-            }
-
-
-            if (count($errors) < 1) {
-                if (
-                    $AuthUser->get("id") == $User->get("id") || 
-                    !$AuthUser->canEdit($User) || 
-                    !$AuthUser->isAdmin()
-                ) {
-                    $account_type = $User->get("account_type");
-                } else {
-                    $account_type = Input::post("account-type");
+                    $u = Controller::model("User", Input::post("email"));
+                    if ($u->isAvailable() && $u->get("id") != $User->get("id")) {
+                        $errors[] = array("error", __("Email is not available!"));
+                    }
                 }
 
-                if (!in_array($account_type, array("member", "admin", "developer"))) {
-                    $account_type = "member"; 
+                if (mb_strlen(Input::post("password")) > 0) {
+                    if (mb_strlen(Input::post("password")) < 6) {
+                        $errors[] = array("error", __("Password must be at least 6 character length!"));
+                    } else if (Input::post("password-repeat") != Input::post("password")) {
+                        $errors[] = array("error", __("Password confirmation didn't match!"));
+                    }
                 }
 
-                if ($AuthUser->isAdmin() && $AuthUser->canEdit($User)) {
-                    $d = new DateTime(Input::post("expire-date"), new DateTimeZone($AuthUser->get("time_zone")));
-                    $d->setTimezone(new DateTimeZone(date_default_timezone_get()));
-                    $User->set("expire_date", $d->format("Y-m-d H:i:s"));
-                }
+                if (empty($errors)) {
+                    $User->set("firstname", Input::post("firstname"))
+                         ->set("lastname", Input::post("lastname"))
+                         ->set("email", Input::post("email"))
+                         ->set("time_zone", 
+                               in_array(Input::post("timezone"), DateTimeZone::listIdentifiers()) ? 
+                                   Input::post("timezone") : "UTC");
 
-                $User->set("account_type", $account_type)
-                     ->set("email", Input::post("email"))
-                     ->set("firstname", Input::post("firstname"))
-                     ->set("lastname", Input::post("lastname"))
-                     ->set("package_id", $package_id)
-                     ->set(
-                        "time_zone", 
-                        in_array(Input::post("timezone"), DateTimeZone::listIdentifiers()) ? 
-                            Input::post("timezone") : "UTC"
-                        )
-                     ->set("is_active", Input::post("status") == 1 ? 1 : 0);
 
-                if (!$User->isAvailable() || mb_strlen(Input::post("password")) > 0) {
-                    $User->set("password", password_hash(Input::post("password"), PASSWORD_DEFAULT));
-                }
+                    if (mb_strlen(Input::post("password")) > 0) {
+                        $User->set("password", 
+                                   password_hash(Input::post("password"), PASSWORD_DEFAULT));
+                    }
+
+
+                    if ($AuthUser->isAdmin()) {
+                        if ($AuthUser->get("id") != $User->get("id")) {
+                            // no one can change his/her account type and status
+                            
+                            // set account type
+                            $account_type = Input::post("account-type");
+                            if (!in_array($account_type, array("member", "admin", "developer"))) {
+                                $account_type = "member"; 
+                            }
+
+                            $User->set("account_type", $account_type)
+                                 ->set("is_active", Input::post("status") == 1 ? 1 : 0);
+                        }
+
+
+                        // Set/Change Package
+                        $Package = Controller::model("Package", Input::post("package"));
+                        if ($Package->isAvailable()) {
+                            $User->set("package_id", $Package->get("id"))
+                                 ->set("settings", $Package->get("settings"));
+                        } else {
+                            $TrialPackage = Controller::model("GeneralData", "free-trial");
+                            $User->set("package_id", 0)
+                                 ->set("settings", $TrialPackage->get("data"));
+                        }
+
+
+                        // Set/Change expire date
+                        $d = new DateTime(Input::post("expire-date"), 
+                                          new DateTimeZone($AuthUser->get("time_zone")));
+                        $d->setTimezone(new DateTimeZone(date_default_timezone_get()));
+                        $User->set("expire_date", $d->format("Y-m-d H:i:s"));
+                    }
                 
-                $User->save();
+                    $User->save();
 
-                $Route = $this->getVariable("Route");
-                if (isset($Route["params"]["id"])) {
+                    // update cookies
                     if ($User->get("id") == $AuthUser->get("id")) {
                         setcookie("nplh", $AuthUser->get("id").".".md5($User->get("password")), 0, "/");
                     }
 
-                    $this->setVariable("FormResult", array(
-                        array("success", $this->getVariable("Lang")->paragraphs->changesSaved)
-                    ));
-                } else {
-                    header("Location: ".APPURL."/users");
-                    exit;
-                }
+
+                    $Route = $this->getVariable("Route");
+                    if (isset($Route["params"]["id"])) {
+                        $this->setVariable("FormResult", array(
+                            array("success", __("Changes Saved!"))
+                        ));
+                    } else {
+                        header("Location: ".APPURL."/users");
+                        exit;
+                    }
+                } 
             } else {
-                $this->setVariable("FormResult", $errors);    
+                $errors[] = array("error", __("Please, fill required fields!"));
             }
-        } else {
-            $errors[] = array("error", $this->getVariable("Lang")->paragraphs->fillRequiredFields);
-            $this->setVariable("FormResult", $errors);
+
+
+            if (!empty($errors)) {
+                $this->setVariable("FormResult", $errors);
+            }
         }
     }
 }

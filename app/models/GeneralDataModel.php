@@ -88,7 +88,7 @@
 
 	    	$id = DB::table(TABLE_PREFIX.TABLE_GENERAL_DATA)
 		    	->insert(array(
-		    		"id" => "",
+		    		"id" => null,
 		    		"name" => $this->get("name"),
 		    		"data" => $this->get("data")
 		    	));

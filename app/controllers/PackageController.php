@@ -28,14 +28,10 @@ class PackageController extends Controller
             }
         }
 
-        $this->setVariable("PaymentSettings", Controller::model("GeneralData", "payment-settings"))
+        $this->setVariable("Settings", Controller::model("GeneralData", "site-settings"))
              ->setVariable("Package", $Package);
-
-
-        if (Input::post("action") == "save") {
-            $this->save();
-        }
         
+        $this->save();
         $this->view("package");
     }
 
@@ -43,38 +39,51 @@ class PackageController extends Controller
 
     public function save()
     {
-        if (Input::post("title") && Input::post("price") >= 0) {
-            $size = Input::post("size");
-            if (Input::post("size-unlimited")) {
-                $size = -1;
-            } else if ($size == "" || is_null($size) || $size < 0) {
-                $size = null;
+        if (Input::post("action") == "save" && Input::post("title")) {
+            $monthly_price = (double)Input::post("monthly-price");
+            if ($monthly_price < 0) {
+                $monthly_price = 0;
             }
 
-            $accounts = Input::post("accounts");
+            $annual_price = (double)Input::post("annual-price");
+            if ($annual_price < 0) {
+                $annual_price = 0;
+            }
+
             if (Input::post("accounts-unlimited")) {
                 $accounts = -1;
-            } else if ($accounts == "" || is_null($accounts) || $accounts < 0) {
-                $accounts = null;
+            } else {
+                $accounts = (int)Input::post("accounts");
+                if ($accounts < 0) {
+                    $accounts = 0;
+                }
             }
 
+            $Package = $this->getVariable("Package");
+            $Package->set("title", Input::post("title"))
+                    ->set("monthly_price", $monthly_price)
+                    ->set("annual_price", $annual_price)
+                    ->set("settings", json_encode([
+                        "max_accounts" => $accounts,
+                        "file_pickers" => [
+                            "dropbox" => (boolean)Input::post("dropbox"),
+                            "onedrive" => (boolean)Input::post("onedrive"),
+                        ],
+                        "post_types" => [
+                            "timeline_photo" => (boolean)Input::post("timeline-photo"),
+                            "timeline_video" => (boolean)Input::post("timeline-video"),
+                            "story_photo" => (boolean)Input::post("story-photo")
+                        ]
+                    ]))->save();
 
-            if (!is_null($size) && !is_null($accounts)) {
-                $Route = $this->getVariable("Route");
 
-                $Package = $this->getVariable("Package");
-                $Package->set("title", Input::post("title"))
-                        ->set("price", Input::post("price"))
-                        ->set("size", Input::post("size-unlimited") ? -1 : (int)Input::post("size"))
-                        ->set("settings.max_accounts", Input::post("accounts-unlimited") ? -1 : (int)Input::post("accounts"))
-                        ->save();
 
-                if (isset($Route["params"]["id"])) {
-                    $this->setVariable("FormSuccess", true);
-                } else {
-                    header("Location: ".APPURL."/packages");
-                    exit;
-                }
+            $Route = $this->getVariable("Route");
+            if (isset($Route["params"]["id"])) {
+                $this->setVariable("FormSuccess", true);
+            } else {
+                header("Location: ".APPURL."/packages");
+                exit;
             }
         }
     }

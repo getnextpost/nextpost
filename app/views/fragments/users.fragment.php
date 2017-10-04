@@ -2,13 +2,13 @@
             <div class="container-1200">
                 <div class="row clearfix">
                     <header class="clearfix">
-                        <h1 class="title title-theme-1"><?= $Lang->headers->users; ?></h1>
+                        <h1 class="title title-theme-1"><?= __('Users') ?></h1>
 
                         <div class="actions clearfix">
                             <div class="right">
                                 <a href="<?= APPURL."/users/new" ?>" class="small oval grey button">
                                     <span class="mdi mdi-plus"></span>
-                                    <?= $Lang->labels->newUser ?>
+                                    <?= __('New User') ?>
                                 </a>
                             </div>
                         </div>
@@ -18,10 +18,10 @@
                         <table class="table-theme-1">
                             <thead>
                                 <tr>
-                                    <th class="text-l"><?= $Lang->labels->name ?></th>
-                                    <th class="small-col"><?= $Lang->labels->package ?></th>
-                                    <th class="small-col"><?= $Lang->labels->status ?></th>
-                                    <th class="small-col"><?= $Lang->labels->expireDate ?></th>
+                                    <th class="text-l"><?= __('Name') ?></th>
+                                    <th class="small-col"><?= __('Package') ?></th>
+                                    <th class="small-col"><?= __('Status') ?></th>
+                                    <th class="small-col"><?= __('Expire Date') ?></th>
                                     <th class="mini-col">&nbsp;</th>
                                 </tr>
                             </thead>
@@ -35,9 +35,9 @@
                                         <td><?= htmlchars($u->get("title")) ?></td>
                                         <td>
                                             <?php if($u->get("is_active") == 1): ?>
-                                                <span class="color-green fz-10 tt-upper fw-700"><?= $Lang->labels->active ?></span>
+                                                <span class="color-green fz-10 tt-upper fw-700"><?= __('Active') ?></span>
                                             <?php else: ?>
-                                                <span class="color-red fz-10 tt-upper fw-700"><?= $Lang->labels->deactive ?></span>
+                                                <span class="color-red fz-10 tt-upper fw-700"><?= __('Deactive') ?></span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="fz-13">
@@ -67,7 +67,7 @@
 
                         <?php if($Users->getPageCount() > 1): ?>
                             <div class="pagination">
-                                <div class="label"><?= $Lang->labels->pages ?></div>
+                                <div class="label"><?= __('Pages') ?></div>
                                 <ul class="pages clearfix" 
                                     data-pages="<?= $Users->getPageCount(); ?>" 
                                     data-current-page="<?= $Users->getPage(); ?>"

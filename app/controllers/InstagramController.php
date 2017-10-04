@@ -16,11 +16,11 @@ class InstagramController extends Controller
                     $Accounts->whereIn("id", explode(",", $Post->get("accounts")))
                              ->fetchData();
 
-                    // EmojiOne Client
-                    $EmojiOne = new \EmojiOne\Client(new \EmojiOne\Ruleset());
+                    // Emojione Client
+                    $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
 
                     // Instagram Client
-                    $Instagram = new Instagram($Post->get("user_id"));
+                    $Instagram = new \InstagramAPI\Instagram($Post->get("user_id"));
 
                     $individual_responses = array();
                     foreach ($Accounts->getDataAs("Account") as $Account) {
@@ -32,22 +32,30 @@ class InstagramController extends Controller
                             )
                         );
 
+                        /*$Instagram->verifyPeer(true);
+                        $Instagram->verifyHost(2);*/
+
                         try {
+                            $caption = $Emojione->shortnameToUnicode($Post->get("caption"));
+                            $media_url = $Post->get("media_url");
+
                             if ($Post->get("type") == "photo") {
-                                $response = $Instagram->uploadPhoto(
-                                    $Post->get("media_url"),
-                                    $EmojiOne->shortnameToUnicode($Post->get("caption"))
-                                );
+                                if (strpos($media_url, APPURL) === 0) {
+                                    $img = new ImageAutoResizer(str_replace(APPURL, ROOTPATH, $media_url));
+                                    $media_url = $img->getFile();
+                                }
+
+                                $response = $Instagram->uploadPhoto($media_url, $caption);
                             } else if ($Post->get("type") == "story") {
-                                $response = $Instagram->uploadPhotoStory(
-                                    $Post->get("media_url"),
-                                    $EmojiOne->shortnameToUnicode($Post->get("caption"))
-                                );
+                                $media_url = $Post->get("media_url");
+                                if (strpos($media_url, APPURL) === 0) {
+                                    $img = new ImageAutoResizer(str_replace(APPURL, ROOTPATH, $media_url));
+                                    $media_url = $img->getFile();
+                                }
+
+                                $response = $Instagram->uploadPhotoStory($media_url, $caption);
                             } else if ($Post->get("type") == "video") {
-                                $response = $Instagram->uploadVideo(
-                                    $Post->get("media_url"),
-                                    $EmojiOne->shortnameToUnicode($Post->get("caption"))
-                                );
+                                $response = $Instagram->uploadVideo($media_url, $caption);
                             }
                         } catch (Exception $e){
                             $response = $e->getMessage();

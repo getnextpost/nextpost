@@ -14,7 +14,7 @@ class App
      */
     public function __construct()
     {
-        $this->setRouter(new \AltoRouter\AltoRouter);
+        $this->setRouter(new AltoRouter);
     }
 
 
@@ -22,7 +22,7 @@ class App
      * Set router
      * @param AltoRouter $router
      */
-    public function setRouter(\AltoRouter\AltoRouter $router)
+    public function setRouter(AltoRouter $router)
     {
         $this->router = $router;
         return $this;
@@ -39,12 +39,13 @@ class App
 
 
     /**
-     * Define ACTIVE_LANG contant
-     * Include languge data
-     * Define $Lang variable
+     * Define ACTIVE_LANG constant
+     * Include languge strings
      */
     private function i18n()
     {   
+        $Translator = new Gettext\Translator;
+
         $active_lang = Config::get("default_applang");
         if (isset($this->url_params["lang"])) {
             $active_lang = $this->url_params["lang"];
@@ -58,10 +59,16 @@ class App
 
         define("ACTIVE_LANG", $active_lang);
         @setcookie("lang", ACTIVE_LANG, time()+30 * 86400,"/");
-        require_once APPPATH."/i18n/".ACTIVE_LANG.".php";
 
-        // $Lang variable is defined in i18n file
-        return json_decode(json_encode($Lang));
+        $applangs = Config::get("applangs");
+        $code = $applangs[ACTIVE_LANG]["code"];
+        $path = APPPATH."/locale/".$code."/messages.po";
+        if (file_exists($path)) {
+            $translations = Gettext\Translations::fromPoFile($path);
+            $Translator->loadTranslations($translations);
+        }
+
+        $Translator->register(); // Register global funstions
     }
 
 
@@ -92,6 +99,10 @@ class App
     }
 
 
+    /**
+     * Create database connection
+     * @return App 
+     */
     public function db()
     {
         $config = array(
@@ -116,9 +127,20 @@ class App
      */
     public function process()
     {
-        // Connect to databse
+        /**
+         * Create database connection
+         */
         $this->db();
 
+        /**
+         * Init. locales
+         */
+        $this->i18n();
+
+        /**
+         * Get/match route
+         * @var array
+         */
         $route = $this->router->match();
 
         if ($route) {
@@ -128,10 +150,10 @@ class App
             $controller = "IndexController";
         }
 
+
         $this->controller = new $controller;
         $this->controller
             ->setVariable("Route", $route)
-            ->setVariable("Lang", $this->i18n())
             ->setVariable("AuthUser", $this->auth())
             ->process();
     }

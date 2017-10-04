@@ -8,7 +8,7 @@
                 <div class="actions clearfix">
                     <a href="<?= APPURL."/post" ?>" class="small button">
                         <span class="mdi mdi-plus mr-5"></span>
-                        <?= $Lang->labels->addPost ?>    
+                        <?= __('Add Post') ?>    
                     </a>
 
                     <div class="user clearfix context-menu-wrapper">
@@ -23,8 +23,8 @@
 
                         <div class="context-menu">
                             <ul>
-                                <li><a href="<?= APPURL."/users/".$AuthUser->get("id") ?>"><?= $Lang->navigation->profile ?></a></li>
-                                <li><a href="<?= APPURL."/logout" ?>"><?= $Lang->navigation->logout ?></a></li>
+                                <li><a href="<?= APPURL."/users/".$AuthUser->get("id") ?>"><?= __('Profile') ?></a></li>
+                                <li><a href="<?= APPURL."/logout" ?>"><?= __('Logout') ?></a></li>
                             </ul>
                         </div>
                     </div>

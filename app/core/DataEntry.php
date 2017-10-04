@@ -54,24 +54,36 @@
 		public function set($field, $value, $parse=true)
 		{	
 			if (is_string($field) && $field) {
-				if($parse)
+				if($parse) {
 					$fields = explode(".", $field);
+				}
 
 				if (!empty($fields) && count($fields) > 1) {
 					$field = $fields[0];
 
 					array_shift($fields);
 					$total = count($fields);
-					$val = array();
+					$val = new stdClass;
 					$ref = &$val;
+					$tree = $field;
+
 
 					for ($i = 0; $i < $total; $i++) {
-						$ref[$fields[$i]] = ($i+1 == $total) ? $value : array();
-						$ref = &$val[$fields[$i]];
+						$current_field = $fields[$i];
+						$tree .= "." . $current_field;
+
+						if ($i+1 == $total) {
+							$ref->$current_field = $value;	
+						} else if ($this->get($tree)) {
+							$ref->$current_field = $this->get($tree);
+						} else {
+							$ref->$current_field = new stdClass;
+						}
+						$ref = &$val->{$fields[$i]};
 					}
 
 					if($this->get($field) && json_decode($this->get($field), true)) {
-						$this->data[$field] = json_encode(array_merge(json_decode($this->get($field), true), $val));
+						$this->data[$field] = json_encode(array_merge(json_decode($this->get($field), true), (array)$val));
 					} else {
 						$this->data[$field] = json_encode($val);
 					}
@@ -194,6 +206,16 @@
 		public function remove()
 		{
 			return $this->delete();
+		}
+
+
+		/**
+		 * Refresh user data
+		 */
+		public function refresh()
+		{
+			$this->select($this->get("id"));
+			return $this;
 		}
 	}
 ?>

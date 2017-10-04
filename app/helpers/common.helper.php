@@ -164,3 +164,99 @@ function isValidDate($date, $format = 'Y-m-d H:i:s')
     $d = DateTime::createFromFormat($format, $date);
     return $d && $d->format($format) == $date;
 }
+
+
+/**
+ * Check if FFMPEG extension is installed
+ * @return boolean 
+ */
+function isFFMPEGInstalled()
+{
+    @exec('ffmpeg -version 2>&1', $output, $returnvalue);
+    if ($returnvalue === 0) {
+        return 'ffmpeg';
+    }
+    @exec('avconv -version 2>&1', $output, $returnvalue);
+    if ($returnvalue === 0) {
+        return 'avconv';
+    }
+
+    return false;
+}
+
+
+/**
+ * Get data from general data
+ * @param  string $name  data identifier
+ * @param  string $field 
+ * @return string        
+ */
+function general_data($name, $field = null)
+{
+    if (!is_string($name)) {
+        return null;
+    }
+
+
+    if (!isset($GLOBALS["General_Data"]) || !is_array($GLOBALS["General_Data"])) {
+        $GLOBALS["General_Data"] = array();
+    }
+
+    if (isset($GLOBALS["General_Data"][$name])) {
+        $settings = $GLOBALS["General_Data"][$name];
+    } else {
+        $settings = Controller::model("GeneralData", $name);
+        $GLOBALS["General_Data"][$name] = $settings;
+    }
+
+
+    if (is_string($field)) {
+        return htmlchars($settings->get("data.".$field));
+    } 
+
+    return $settings;
+}
+
+
+/**
+ * Get settings 
+ * @return string
+ */
+function site_settings($field = null)
+{
+    return general_data("site-settings", $field);
+}
+
+
+/**
+ * Get integrations settings 
+ * @return string
+ */
+function integrations($field = null)
+{
+    return general_data("integrations", $field);
+}
+
+
+/**
+ * Get active theme path
+ * @return string 
+ */
+function active_theme_path()
+{
+    return ROOTPATH . "/themes/"
+                    . (site_settings("theme") ? site_settings("theme") 
+                                              : "default");
+}
+
+
+/**
+ * Get active theme url
+ * @return string 
+ */
+function active_theme_url()
+{
+    return APPURL . "/themes/"
+                  . (site_settings("theme") ? site_settings("theme") 
+                                            : "default");
+}

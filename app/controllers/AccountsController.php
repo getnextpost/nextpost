@@ -10,17 +10,13 @@ class AccountsController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser")){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;
         }
 
-        $Package = Controller::model(
-            "Package", 
-            $this->getVariable("AuthUser")->get("package_id")
-        );
 
         $Accounts = Controller::model("Accounts");
             $Accounts->setPageSize(6)
@@ -30,8 +26,6 @@ class AccountsController extends Controller
                      ->fetchData();
 
         $this->setVariable("Accounts", $Accounts);
-        $this->setVariable("Package", $Package);
-
         
         if (Input::post("action") == "new") {
             $this->newAccount();
@@ -54,8 +48,8 @@ class AccountsController extends Controller
             Input::post("password") &&
 
             (
-                $this->getVariable("Package")->get("settings.max_accounts") == -1 ||
-                $this->getVariable("Accounts")->getTotalCount() < $this->getVariable("Package")->get("settings.max_accounts")
+                $this->getVariable("AuthUser")->get("settings.max_accounts") == -1 ||
+                $this->getVariable("AuthUser")->get("settings.max_accounts") > $this->getVariable("Accounts")->getTotalCount()
             )
         ) {
             $Response = new stdClass;
@@ -69,12 +63,19 @@ class AccountsController extends Controller
             }
 
             if (!$username_is_exists) {
-                $Instagram = new Instagram($this->getVariable("AuthUser")->get("id"));
+                $Instagram = new \InstagramAPI\Instagram($this->getVariable("AuthUser")->get("id"));
                 $Instagram->setUser(Input::post("username"), Input::post("password"));
 
                 try {
                     $Instagram->login();
+                } catch (Exception $e) {
+                    $Response->result = 102;
+                    $Response->msg = __("Login credentials didn't match!");
+                    $login_failed = true;
+                }
 
+
+                if (empty($login_failed)) {
                     $Account = Controller::model("Account");
                     $Account
                         ->set("user_id", $this->getVariable("AuthUser")->get("id"))
@@ -82,19 +83,16 @@ class AccountsController extends Controller
                         ->set("username", Input::post("username"))
                         ->set(
                             "password", 
-                            \Defuse\Crypto\Crypto::encrypt(
+                            Defuse\Crypto\Crypto::encrypt(
                                 Input::post("password"), 
-                                \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY)
+                                Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY)
                             )
                         )->save();
                     $Response->result = 1;
-                } catch (Exception $e) {
-                    $Response->result = 102;
-                    $Response->msg = $this->getVariable("Lang")->paragraphs->invalidLoginCredentials;
                 }
             } else {
                 $Response->result = 101;
-                $Response->msg = $this->getVariable("Lang")->paragraphs->accountIsAlreadyExists;
+                $Response->msg = __("Account is already exists!");
             }
 
 
@@ -135,7 +133,7 @@ class AccountsController extends Controller
                 $Response->result = 1;
             } else {
                 $Response->result = 101;
-                $Response->msg = $this->getVariable("Lang")->paragraphs->accountIsAlreadyExists;
+                $Response->msg = __("Account doesn't exists!");
             }
 
             echo Input::get("callback") ? 

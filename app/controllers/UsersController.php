@@ -10,7 +10,7 @@ class UsersController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser") || !$this->getVariable("AuthUser")->isAdmin()){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");

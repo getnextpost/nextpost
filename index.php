@@ -1,6 +1,6 @@
 <?php
-define("VERSION", "1.0.02");
-define("APP_VERSION", "1.0.01");
+define("VERSION", "2.0.01");
+define("APP_VERSION", "2.0");
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 
 // Path to root directory of app.
@@ -10,13 +10,18 @@ define("ROOTPATH", dirname(__FILE__));
 define("APPPATH", ROOTPATH."/app");
 
 
+// Check if SSL enabled
+$ssl = isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] && $_SERVER["HTTPS"] != "off" 
+     ? true 
+     : false;
+define("SSL_ENABLED", $ssl);
+
 // Define APPURL
-$app_url = "http"
-          . (isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] && $_SERVER["HTTPS"] != "off" ? "s" : "")
-          . "://"
-          . $_SERVER["SERVER_NAME"]
-          . (dirname($_SERVER["SCRIPT_NAME"]) == DIRECTORY_SEPARATOR ? "" : "/")
-          . trim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
+$app_url = (SSL_ENABLED ? "https" : "http")
+         . "://"
+         . $_SERVER["SERVER_NAME"]
+         . (dirname($_SERVER["SCRIPT_NAME"]) == DIRECTORY_SEPARATOR ? "" : "/")
+         . trim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
 define("APPURL", $app_url);
 
 
@@ -29,7 +34,6 @@ if (ENVIRONMENT == "installation") {
     exit;
 } else if (ENVIRONMENT == "development") {
     ini_set('display_errors', 1);
-    require_once APPPATH."/vendor/Kint/Kint.class.php";
 } else if (ENVIRONMENT == "production") {
     ini_set('display_errors', 0);
 } else {
@@ -39,22 +43,33 @@ if (ENVIRONMENT == "installation") {
 }
 
 
-require_once APPPATH.'/vendor/autoload.php';
+
+require_once APPPATH.'/autoload.php';
 require_once APPPATH.'/config/config.php';
 require_once APPPATH."/helpers/common.helper.php";
 require_once APPPATH."/helpers/password.helper.php";
-require_once APPPATH."/vendor/RandomCompat/random.php";
 
-// Start routung.
-$Router = new \AltoRouter\AltoRouter();
+
+// Start routing.
+$Router = new AltoRouter();
     $bp = trim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
     $Router->setBasePath($bp ? "/".$bp : "");
     
-    // Index (login)
+    // Index (Landing Page)
     $Router->map("GET|POST", "/", "Index");
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/?", "Index");
+
+    // Login
+    $Router->map("GET|POST", "/["
+           . implode("|", array_keys(Config::get("applangs")))
+           . ":lang]?/login/?", "Login");
+
+    // Signup
+    $Router->map("GET|POST", "/["
+           . implode("|", array_keys(Config::get("applangs")))
+           . ":lang]?/signup/?", "Signup");
 
     // Logout
     $Router->map("GET", "/["
@@ -81,25 +96,31 @@ $Router = new \AltoRouter\AltoRouter();
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/accounts/?", "Accounts");
 
-    // Payment Settings
+    // General Settings
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/payment-settings/?", "PaymentSettings");
+           . ":lang]?/settings/?", "Settings");
 
     // API keys
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/apis/?", "Apis");
+           . ":lang]?/integrations/?", "Integrations");
 
     // Packages
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/packages/?", "Packages");
 
+    // Free Trial Package
+    $Router->map("GET|POST", "/["
+           . implode("|", array_keys(Config::get("applangs")))
+           . ":lang]?/packages/trial/?", "TrialPackage");
+
     // New Package
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/packages/new/?", "Package");
+
     // Edit Package
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
@@ -114,6 +135,7 @@ $Router = new \AltoRouter\AltoRouter();
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/users/new/?", "User");
+
     // Edit User
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
@@ -134,6 +156,7 @@ $Router = new \AltoRouter\AltoRouter();
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/expired/?", "Expired");
 
+
     // Renew
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
@@ -141,17 +164,21 @@ $Router = new \AltoRouter\AltoRouter();
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
            . ":lang]?/renew/pay/[i:id]/?", "Renew");
+
+    
+    # Checkout Results
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/renew/[success|failure:result]/?", "Renew");
-    $Router->map("GET|POST", "/paypal-callback/[i:id].[a:hash]/?", "PayPalCallback");
-
-
-
-    // Get media headers
+           . ":lang]?/checkout/[i:oid]-[a:oidhash]/?", "CheckoutResult");
     $Router->map("GET|POST", "/["
            . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/get-headers/?", "GetHeaders");
+           . ":lang]?/checkout/error/?", "CheckoutResult");
+
+
+    // Validate Post Media
+    $Router->map("GET|POST", "/["
+           . implode("|", array_keys(Config::get("applangs")))
+           . ":lang]?/media-validator/?", "MediaValidator");
 
     // Cron
     $Router->map("GET", "/["

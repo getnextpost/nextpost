@@ -10,7 +10,7 @@ class ScheduledPostsController extends Controller
     public function process()
     {
         if (!$this->getVariable("AuthUser")){
-            header("Location: ".APPURL);
+            header("Location: ".APPURL."/login");
             exit;
         } else if ($this->getVariable("AuthUser")->isExpired()) {
             header("Location: ".APPURL."/expired");
@@ -47,9 +47,9 @@ class ScheduledPostsController extends Controller
         $this->setVariable("Accounts", $Accounts);
 
 
-        // EmojiOne Client
-        $EmojiOne = new \EmojiOne\Client(new \EmojiOne\Ruleset());
-        $this->setVariable("EmojiOne", $EmojiOne);
+        // Emojione Client
+        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
+        $this->setVariable("Emojione", $Emojione);
     
         if (Input::post("action") == "remove") {
             $this->removePost();

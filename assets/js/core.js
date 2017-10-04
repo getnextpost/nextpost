@@ -7,6 +7,8 @@ $(function() {
     NextPost.InputMask();
     NextPost.DatePicker();
     NextPost.Combobox();
+    NextPost.FileManager();
+
 });
 
 
@@ -33,11 +35,6 @@ var NextPost = {};
         });
 
         $("body").on("input focus", ":input", function() {
-            $(this).removeClass("error");
-        });
-
-
-        $("body").on("click", ".select2", function() {
             $(this).removeClass("error");
         });
     }
@@ -185,6 +182,10 @@ var NextPost = {};
      */
     NextPost.Combobox = function()
     {
+        $("body").on("click", ".select2", function() {
+            $(this).removeClass("error");
+        });
+        
         $(".combobox").select2({})
     }
 
@@ -202,6 +203,101 @@ var NextPost = {};
             timeFormat: "hh:ii",
             toggleSelected: false
         });
+    }
+
+
+    /**
+     * File Manager
+     */
+    NextPost.FileManager = function()
+    {
+        if ($("#filemanager").length > 0) {
+            window.fileManager = {}
+                window.fileManager.acceptor = "";
+                window.fileManager.type = "input";
+
+            var elf = $("#filemanager").elfinder({
+                    url: $("#filemanager").data("url"),
+                    height: $(window).height(),
+                    width: $(window).width(),
+                    resizable: false,
+                    sync: 1000,
+                    useBrowserHistory: false,
+                    help : { 
+                        view : ['shortcuts'] 
+                    },
+                    getfile: {
+                        onlyURL  : false,
+                        multiple : false,
+                        folders  : true,
+                        oncomplete : ''
+                    },
+                    handlers: {
+                        init: function() {
+                            $('#filemanager').show();
+                            $('#filemanager').elfinder('close');
+                            $(".filemanager-close").stop().hide();   
+                        }
+                    },
+                    getFileCallback : function(obj) {
+                        url = obj.url;
+
+                        switch (window.fileManager.type) {
+                            case "input":
+                                $(window.fileManager.acceptor)
+                                    .val(url)
+                                    .trigger('input');
+                                break;
+                            default:
+                                break;
+                        }
+                        $('#filemanager').elfinder('close');
+                        $(".filemanager-close").stop().hide();  
+                    },
+                    uiOptions : {
+                        toolbar : [
+                            ['back', 'forward'],
+                            ['netmount'],
+                            //['reload'],
+                            ['home', 'up'],
+                            ['mkdir', 'mkfile', 'upload'],
+                            ['open', 'download', 'getfile'],
+                            ['info', 'chmod'],
+                            ['quicklook'],
+                            ['copy', 'cut', 'paste'],
+                            ['rm'],
+                            ['duplicate', 'rename', 'edit', 'resize'],
+                            ['extract', 'archive'],
+                            ['search'],
+                            ['view', 'sort'],
+                            //['help'],
+                            ['fullscreen'],
+                            {
+                                // also displays the text label on the button (true / false)
+                                displayTextLabel: false,
+                                // Exclude `displayTextLabel` setting UA type
+                                labelExcludeUA: ['Mobile'],
+                                // auto hide on initial open
+                                autoHideUA: ['Mobile']
+                            }
+                        ],
+                    }
+                }).elfinder("instance");
+
+            $("body").on("click", ".filepicker", function() {
+                window.fileManager.acceptor = $(this).data("fm-acceptor");
+                window.fileManager.type = $(this).data("fm-type");
+
+                //$("#filemanager").show();
+                $("#filemanager").elfinder("open");
+                $(".filemanager-close").stop().fadeIn(200);
+            })
+
+            $("body").on("click", ".filemanager-close", function(){
+                $('#filemanager').elfinder('close');
+                $(".filemanager-close").stop().hide();
+            });
+        }
     }
 
 
@@ -255,7 +351,6 @@ var NextPost = {};
             }
         });
     }
-
 
 
 
@@ -351,41 +446,6 @@ var NextPost = {};
     }
 
 
-    /**
-     * Payment Settings
-     */
-    NextPost.PaymentSettings = function()
-    {   
-        var form = $("#payment-settings form");
-
-        $(":input.required", form).on("input focus", function() {
-            $(this).removeClass("error");
-        })
-
-        form.on("submit", function() {
-            var submitable = true;
-
-            $(":input.required", form).each(function() {
-                if (!$(this).val()) {
-                    $(this).addClass("error");
-                    submitable = false;
-                }
-            })
-
-
-            if (!isValidEmail($(":input[name='paypal-email']", form).val())) {
-                $(":input[name='paypal-email']", form).addClass("error");
-                submitable = false;
-            }
-
-            if (submitable) {
-                $("body").addClass("on-progress");
-            } else {
-                return false;
-            }
-        });
-    }
-
 
     /**
      * Packages
@@ -424,6 +484,7 @@ var NextPost = {};
         $(":input.unlimiter", form).on("change", function() {
             var inp = $(":input[name='"+$(this).data("input")+"']", form);
             if ($(this).is(":checked")) {
+                inp.removeClass('error');
                 inp.val(" ").prop("disabled", true);
             } else {
                 inp.val("0").prop("disabled", false);
@@ -432,26 +493,13 @@ var NextPost = {};
 
         form.on("submit", function() {
             var submitable = true;
-            if (!$(":input[name='title']", form).val()) {
-                $(":input[name='title']", form).addClass("error");
-                submitable = false;
-            }
 
-            if (!$(":input[name='price']", form).val()) {
-                $(":input[name='price']", form).addClass("error");
-                submitable = false;
-            }
-
-            if (!$(":input[name='size-unlimited']", form).is(":checked") && !$(":input[name='size']", form).val()) {
-                $(":input[name='size']", form).addClass("error");
-                submitable = false;
-            }
-
-            if (!$(":input[name='accounts-unlimited']", form).is(":checked") && !$(":input[name='accounts']", form).val()) {
-                $(":input[name='accounts']", form).addClass("error");
-                submitable = false;
-            }
-
+            $(":input.required", form).not(":disabled").each(function() {
+                if (!$(this).val()) {
+                    $(this).addClass("error");
+                    submitable = false;
+                }
+            });
 
             if (!submitable) {
                 return false;
@@ -530,12 +578,8 @@ var NextPost = {};
             caption_preview = $(".caption", preview),
             caption_preview_placeholder = $(".placeholder", preview);
 
-        // File Manager
-        NextPost.FileManager();
-
         // Emoji
-        $(".caption.input", controls).parent().removeClass("none");
-        var emoji = $(".caption.input", controls).emojioneArea({
+        var emoji = $(".caption", controls).emojioneArea({
             saveEmojisAs      : "shortname", // unicode | shortname | image
             imageType         : "svg", // Default image type used by internal CDN
             pickerPosition: 'bottom'
@@ -584,8 +628,8 @@ var NextPost = {};
         $(".section", wrapper).each(function(index){
             var _this = $(this);
             var now = moment($(":input[name='schedule-date']", controls).data("date"));
-            var d = now.add($(".header", _this).data("diff"), "days");
-            $(".header", _this).data("date", d.format("YYYY-MM-DD HH:mm"));
+            var d = now.add(_this.data("diff"), "days");
+            _this.data("date", d.format("YYYY-MM-DD HH:mm"));
 
             if (index > 1){
                 $(".header .title", _this).text(d.format("MMMM Do, dddd"))
@@ -596,7 +640,7 @@ var NextPost = {};
                 'minDate': new Date(),
                 'date': new Date()
             })
-        $(":input[name='schedule-date']", controls).val($(".section.active .header", wrapper).data("date"))
+        $(":input[name='schedule-date']", controls).val($(".section.active", wrapper).data("date"))
 
         // Change section and post type
         page.on("click", ".posttype a", function(){
@@ -615,7 +659,7 @@ var NextPost = {};
                     $(".section", wrapper).removeClass("active");
                     _section.addClass('active');
                     controls.appendTo(_section);
-                    $(":input[name='schedule-date']", controls).val($(".header", _section).data("date"));
+                    $(":input[name='schedule-date']", controls).val(_section.data("date"));
                 }
             }
         });
@@ -650,48 +694,55 @@ var NextPost = {};
         });
 
 
+        // Dropbox Chooser
+        NextPost.DropboxChooser();
+        
+        // OneDrive Picker
+        NextPost.OnedrivePicker();
+        
+        // Google Drive Picker
+        // 
+        // Will be initialized automatically,
+        // there is no need to call method here.
+
+
+
         // Media URL
-        var contentTypeCheckTimer = 0;
+        var media_validate_timer = 0;
         $(":input[name='media-url']", controls).on("input", function() {
-            var _this = $(this),
-                contentType,
-                jc = false;
+            var _this = $(this);
+            var contentType;
 
             _this.data("valid", true);
-            clearTimeout(contentTypeCheckTimer);
+            clearTimeout(media_validate_timer);
 
-            if ($.trim(_this.val())) {
-                if (isValidUrl(_this.val())) {
-                    contentTypeCheckTimer = setTimeout(function(){
-                        preview.addClass("on-progress");
-                        minipreview.addClass("on-progress");
+            if ($.trim(_this.val()) /*&& isValidUrl(_this.val())*/) {
+                media_validate_timer = setTimeout(function(){
+                    preview.addClass("on-progress");
+                    minipreview.addClass("on-progress");
 
-                        $(".preview-video", page)
-                            .addClass("none")
-                            .css({"width" : "", "height" : ""});
-                        $(".preview-img", page)
-                            .addClass("none")
-                            .css("background-image", "");
+                    $(".preview-video", page)
+                        .addClass("none")
+                        .css({"width" : "", "height" : ""});
+                    $(".preview-img", page)
+                        .addClass("none")
+                        .css("background-image", "");
 
-                        $.ajax({
-                            url: $.trim(_this.val()).indexOf(form.data("domain")) >= 0 
-                                 ? $.trim(_this.val())
-                                 : form.data("headers") + "?url=" + encodeURIComponent($.trim(_this.val())),
-                            type: 'GET',
-                            success:function(res, status, xhr){
-                                preview.removeClass("on-progress");
-                                minipreview.removeClass("on-progress");
+                    $.ajax({
+                        url: form.data("media-validator"),
+                        type: 'GET',
+                        dataType: 'jsonp',
+                        data: {
+                            url: $.trim(_this.val())
+                        },
+                        success:function(resp){
+                            preview.removeClass("on-progress");
+                            minipreview.removeClass("on-progress");
 
-                                if (_this.val().indexOf(form.data("domain")) >= 0) {
-                                    contentType = xhr.getResponseHeader('Content-Type');
-                                } else {
-                                    res = JSON.parse(res);
-                                    if (res.result == 1) {
-                                        contentType = res.headers["Content-Type"];
-                                    }
-                                }
+                            if (resp.result == 1 && resp.valid == 1) {
+                                _this.val(resp.url);
 
-                                if (["image/jpeg", "image/png"].indexOf(contentType) >= 0) {
+                                if (resp.type == "image") {
                                     $(".preview-video", page)
                                         .addClass("none")
                                         .css({"width" : "100%", "height" : "auto"});
@@ -702,8 +753,7 @@ var NextPost = {};
                                     if ($(".section.active .posttype a[data-type='video']").hasClass("active")) {
                                         $(".section.active .posttype a[data-type='photo']").trigger("click")
                                     }
-
-                                } else if (["video/mp4"].indexOf(contentType) >= 0) {
+                                } else if (resp.type == "video") {
                                     preview.addClass("on-progress");
                                     minipreview.addClass("on-progress");
 
@@ -735,16 +785,14 @@ var NextPost = {};
                                             });
                                         }
                                     })
-                                } else {
-                                    _this.data("valid", false);
-                                    _this.addClass('error');
                                 }
+                            } else {
+                                _this.data("valid", false);
+                                _this.addClass('error');
                             }
-                        });
-                    }, 500);
-                } else {
-                    _this.data("valid", false);
-                }
+                        }
+                    });
+                }, 500);
             }
         }).trigger("input");
 
@@ -854,116 +902,6 @@ var NextPost = {};
                 }
             });
         }
-
-
-        // Dropbox Chooser
-        if ($("a.cloud-picker[data-service='dropbox']", controls).length == 1) {
-            NextPost.DropboxChooser({
-                button: $("a.cloud-picker[data-service='dropbox']", controls),
-                input: $(":input[name='media-url']", controls)
-            });
-        }
-
-        // OneDrive Picker
-        if ($("a.cloud-picker[data-service='onedrive']", controls).length == 1) {
-            NextPost.OnedrivePicker({
-                button: $("a.cloud-picker[data-service='onedrive']", controls),
-                input: $(":input[name='media-url']", controls)
-            });
-        }
-    }
-
-
-    /**
-     * File Manager
-     */
-    NextPost.FileManager = function()
-    {
-        window.fileManager = {}
-            window.fileManager.accpetor = "";
-            window.fileManager.type = "input";
-
-        var elf = $("#filemanager").elfinder({
-                url: $("#filemanager").data("url"),
-                height: $(window).height(),
-                width: $(window).width(),
-                resizable: false,
-                sync: 1000,
-                useBrowserHistory: false,
-                help : { 
-                    view : ['shortcuts'] 
-                },
-                getfile: {
-                    onlyURL  : false,
-                    multiple : false,
-                    folders  : true,
-                    oncomplete : ''
-                },
-                handlers: {
-                    init: function() {
-                        $('#filemanager').show();
-                        $('#filemanager').elfinder('close');
-                        $(".filemanager-close").stop().hide();   
-                    }
-                },
-                getFileCallback : function(obj) {
-                    url = obj.url;
-
-                    switch (window.fileManager.type) {
-                        case "input":
-                            $(window.fileManager.acceptor)
-                                .val(url)
-                                .trigger('input');
-                            break;
-                        default:
-                            break;
-                    }
-                    $('#filemanager').elfinder('close');
-                    $(".filemanager-close").stop().hide();  
-                },
-                uiOptions : {
-                    toolbar : [
-                        ['back', 'forward'],
-                        ['netmount'],
-                        //['reload'],
-                        ['home', 'up'],
-                        ['mkdir', 'mkfile', 'upload'],
-                        ['open', 'download', 'getfile'],
-                        ['info', 'chmod'],
-                        ['quicklook'],
-                        ['copy', 'cut', 'paste'],
-                        ['rm'],
-                        ['duplicate', 'rename', 'edit', 'resize'],
-                        ['extract', 'archive'],
-                        ['search'],
-                        ['view', 'sort'],
-                        //['help'],
-                        ['fullscreen'],
-                        {
-                            // also displays the text label on the button (true / false)
-                            displayTextLabel: false,
-                            // Exclude `displayTextLabel` setting UA type
-                            labelExcludeUA: ['Mobile'],
-                            // auto hide on initial open
-                            autoHideUA: ['Mobile']
-                        }
-                    ],
-                }
-            }).elfinder("instance");
-
-        $("body").on("click", ".filepicker", function() {
-            window.fileManager.acceptor = $(this).data("fm-acceptor");
-            window.fileManager.type = $(this).data("fm-type");
-
-            //$("#filemanager").show();
-            $("#filemanager").elfinder("open");
-            $(".filemanager-close").stop().fadeIn(200);
-        })
-
-        $("body").on("click", ".filemanager-close", function(){
-            $('#filemanager').elfinder('close');
-            $(".filemanager-close").stop().hide();
-        });
     }
 
 
@@ -972,29 +910,17 @@ var NextPost = {};
      */
     NextPost.DropboxChooser = function(settings)
     {
-        var settings = $.extend({
-            button: false,
-            input: $("<input type='text' />")
-        }, settings);
+        $("body").on("click", "a.cloud-picker[data-service='dropbox']", function() {
+            var _this = $(this);
 
-        if (!settings.button) {
-            var button = Dropbox.createChooseButton(options);
-            $("body").append(button);
-            settings.button = button;
-        }
-
-        settings.button.on("click", function() {
             Dropbox.choose({
                 linkType: "direct",
                 multiselect: false,
-                extensions: ['.jpg', '.jpeg', '.png', '.mp4'],
-                cancel: function() {
-                },
+                extensions: ['.jpg', '.jpeg', ".png", '.mp4'],
                 success: function(files) {
                     if (!files[0].isDir) {
-                        settings.input
-                            .val(files[0].link)
-                            .trigger("input");
+                        $(_this.data("acceptor")) . val(files[0].link)
+                                                  . trigger("input");
                     }
                 },
             })
@@ -1006,55 +932,43 @@ var NextPost = {};
      * Onedrive Picker
      */
     NextPost.OnedrivePicker = function(settings)
-    {
-        var settings = $.extend({
-            button: false,
-            input: $("<input type='text' />")
-        }, settings);
+    {   
+        $("body").on("click", "a.cloud-picker[data-service='onedrive']", function() {
+            var _this = $(this);
 
-        if (settings.button) {
-            settings.button.on("click", function() {
-                OneDrive.open({
-                    clientId: settings.button.data("app-id"),
-                    action: "download",
-                    multiSelect: false,
-                    openInNewWindow: true,
-                    advanced: {},
-                    success: function(files) {
-                        settings.input
-                            .val(files.value[0]["@microsoft.graph.downloadUrl"])
-                            .trigger("input");
-                    },
-                    cancel: function() { /* cancel handler */ },
-                    error: function(e) { /* error handler */ }
-                });
-            })
-        }
+            OneDrive.open({
+                clientId: _this.data("client-id"),
+                action: "download",
+                multiSelect: false,
+                openInNewWindow: true,
+                advanced: {
+                    filter: '.jpeg,.jpg,.png,.mp4'
+                },
+                success: function(files) {
+                    $(_this.data("acceptor")) . val(files.value[0]["@microsoft.graph.downloadUrl"])
+                                              . trigger("input");
+                }
+            });
+        })
     }
 
 
     /**
      * Google Drive Picker
      */
-    initGooglePicker = function(settings)
+    GoogleDrivePickerInitializer = function(settings)
     {   
-        var btn = $("a.cloud-picker[data-service='google-drive']")
-        var settings = {
-            button: btn,
-            input: $(":input[name='media-url']"),
-            apiKey: btn.data("api-key"),
-            clientId: btn.data("client-id")
-        };
+        if ($("a.cloud-picker[data-service='google-drive']").length == 1) {
+            var _this = $("a.cloud-picker[data-service='google-drive']");
 
 
-        if (settings.apiKey && settings.clientId && settings.button) {
-            var picker = new GooglePicker({
-                apiKey: settings.apiKey,
-                clientId: settings.clientId.split(".")[0],
-                buttonEl: settings.button[0],
+            var picker = new GoogleDrivePicker({
+                apiKey: _this.data("api-key"),
+                clientId: _this.data("client-id").split(".")[0],
+                buttonEl: _this[0],
                 onSelect: function(file) {
-                    console.log(file);
-                    settings.input.val(file.webContentLink).trigger("input");
+                    $(_this.data("acceptor")) . val("https://www.googleapis.com/drive/v3/files/"+file.id+"?token="+gapi.auth.getToken().access_token+"&ext="+file.fileExtension)
+                                              . trigger("input");
                 }
             });
         }
@@ -1136,8 +1050,6 @@ var NextPost = {};
             form.trigger("submit")
         })
     }
-
-
 
 
 
