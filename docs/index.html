@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>NextPost - A Smarter way to Auto Post on Instagram</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <link href="css/docs.min.css" rel="stylesheet" type="text/css">
+
+    <!-- IE8 support for HTML5 elements and media queries -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+      <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+    <![endif]-->
+
+    <!-- Custom Docs Styles -->
+    <style>
+    .spacer {
+        height: 750px;
+    }
+    .bs-docs-header {
+        background: #3898ef;
+        min-height: 324px;
+        color: #fff;
+    }
+        .installion-commands p{
+            display:list-item;
+        }
+        code{
+            white-space: normal !important;
+            margin-bottom: 10px;
+            position: relative;
+            bottom:5px;
+        }
+    </style>
+
+</head>
+
+<body class="top">
+
+    <!-- Docs page layout -->
+    <div class="bs-docs-header" id="content">
+        <div class="container">
+            <h1>Documentation</h1>
+            <p>NextPost is an Instagram auto posting web application that allows you to auto post, schedule and manage your Instagram accounts at the same time.</p>
+        </div>
+    </div>
+
+    <div class="container bs-docs-container">
+
+        <div class="row">
+
+            <div class="col-md-9" role="main">
+
+                <div class="bs-docs-section">
+
+                    <p>
+                        <strong>Please see most recent version of documentation at 
+                            <a href="http://docs.thepostcode.co/nexpost">this link</a>
+                        </strong>
+                    </p>
+
+                    <!-- Introduction Section -->
+                    <h1 id="overview" class="page-header">Overview</h1>
+                    <p class="lead">Welcome! NextPost is an Instagram auto posting web application that allows you
+
+to auto post, schedule and manage your Instagram accounts at the same time.
+
+Here you can find all necessary information from step-by- step installation guide
+
+to third party API integrations.</p>
+                   
+                    <!-- Installation -->
+                    <h1 id="installation" class="page-header">Installation</h1>
+                    <p class="lead">Installation process is very easy and you may finish all process just in 2 minutes. 
+                    Please read the following guide carefully or just have a look at installation video.</p>
+
+                    <ol class="installion-commands">
+					<p>Upload the downloaded zip archive which contains all necessary files of app to any directory in your web hosting.</p>
+                        
+                    <p>Extract all files from archive file to the directory where your application will be installed. This directory root directory of your domain (i.e. public_html or www) or any public accessible subdirectory of any domain.</p>
+                        
+                    <code>Please note that some hosting providers don’t allow to extract .htaccess files from zip archive. There 2 .htaccess files in archive file. One of them in root directory, another in /app directory. Please make sure both of this files are extracted</code>
+                        
+                    <p>Open your web browser and navigate to the directory you’ve selected in step 2. For example if you’ve extracted the application files to the root of your domain then you should navigate to the YOURDOMAIN.COM. When you navigate to the right directory then page should be redirected to installation page.</p>
+                        
+                     <p>On installation page click Start Installation button. And check if you server is configured correctly to run the application. If everything is alright, then you should see Next button at the bottom of page. Click it!</p>
+
+                    <p>At this step app. you should be asked database credentials and main administrative account details. Please get your database credentials from your hosting provider.</p>
+                        
+                    <code>Please note that you’ll not be able to change your database credentials from account. But you can always change your administrative account details</code>
+                    
+                        <p>After filling form on step 5, click finish installation. If everything is ok, then you should see success message after few seconds.</p>
+                        
+                        <br/>
+                        
+                        <iframe width="820" height="480" src="https://www.youtube.com/embed/79nFrnkCx4I" frameborder="0" allowfullscreen></iframe>
+                        
+                        
+					   
+                    </ol>                    
+
+                    <h2 id="schedulingposts">Scheduling Posts</h2>
+                    <ul class="installion-commands">
+                    <p>Before scheduling your posts for future times, you should configure cron job to do this task. Cron job should run once in a minute.</p>
+                        
+                            <code>* * * * * wget -- spider -O - http://yourdomain.com/cron &gt;/dev/null 2&gt;&amp;1</code>
+                        
+                        <p>Change <b>http://yourdomain.com/</b> with the actual URL of your app.</p> </br>
+<iframe width="820" height="480" src="https://www.youtube.com/embed/AcLpZInXH8c" frameborder="0" allowfullscreen></iframe>
+
+                    </ul>
+                
+                
+                <!-- Installation -->
+                    <h1 id="dropbox" class="page-header">Dropbox Integration</h1>
+                    <p class="lead">NextPost allows you post directly from your Dropbox account. To enable Dropbox integration you just need Dropbox API key.</p>
+
+                    <ol class="installion-commands">
+					<p>How to get Dropbox API key:</p>
+                        
+                    <p>Go to: <a href="http://dropbox.com/developers">http://dropbox.com/developers</a> </p>
+                        
+                    <p>Click <b>“Create you app”</b></p>
+                        
+                     <p>Choose <b>“Dropbox API”</b></p>
+
+                    <p>Choose <b>“Full dropbox”</b></p>
+                        
+                        <p>Choose any name for your Dropbox API. <b>For ex: NextPost App.</b></p>
+                        <p>Click <b>“Create App”</b></p>
+                        <p>Scroll down to Chooser/Saver domains section. Add you domain address. Please not that this is name of your domain. There is no need to write connection protocol (http:// or https://) before domain name. If you’ve installed NextPost app in subdirectory then path to this subdirectory also must be ignored. Just enter the domain name.</p>
+                        <p>Scroll to the Api Key section and copy API key for your application</p>
+                        <p>Open your NextPost app with administrative account and navigate to the Settings/API page</p>
+                        <p>Enter the key you get from step 9 and click save. That is all. Click Add Post button and check if integration is successful.</p>
+                        
+                      </ol>  
+                        <br/>
+                        
+<iframe width="820" height="480" src="https://www.youtube.com/embed/c-4rQ3fvwSI" frameborder="0" allowfullscreen></iframe>
+                        
+
+                        <h1 id="installation" class="page-header">How to use</h1>
+                    <p class="lead">After installing the script successfully it's very easy to schedule or post your images to instagram</p>
+                
+                    <p>
+                        <strong>How to add instagram account?</strong> <br>
+                        Saved Accounts from the left side menu. Then click New Account button. You should see a popup window to insclude account
+                        credentials. Include your account details and click Add account button. After few second you should see success message.
+                        Now you are ready to schedule or post images.
+                    </p>
+
+
+                    <p>
+                        <strong>How to post an image?</strong> <br>
+                        Click "ADD POST" button on any page. Choose the image or video you want to post by clicking Browse button.
+                        You may also choose your file by clicking dropbox icon. After choosing image/video select the instagram
+                        accounts you want to publish to from dropdown list in "Choose Account" section. <br>
+                        If you want to schedule the post for future time just mark Schedule chechbox and select the time 
+                        to publish the post.
+                    </p>
+
+                    <p>
+                        <strong>What is save for later?</strong> <br>
+                        Save for later doesn't publish anything to instagram. It just saves the post in internal system.
+                        After saving the post you change and publish (or schedule) this post whenever you want.
+                    </p>
+
+                    <p>
+                        <strong>What "Scheduled Posts" menu is for?</strong> <br>
+                        On this page you may see the list of your scheduled posts.
+                    </p>
+
+                    <p>
+                        <strong>How to add new user?</strong> <br>
+                        Only admins can add new user. Select Team Members from left menu. Then click new user button
+                        on top right. Choose account type, package, expire date, status and other data such as user's firstname and lastname.
+
+                        <br><br>
+                        Please keep in mind that user's with account type admin can add other new users or 
+                        even delete other users' accounts. 
+                        <br>
+                        Users with status "Deactive" will not be able to login into the system.
+                    </p>
+                        
+
+                    <p>
+                        <strong>How o add new package?</strong> <br>
+                        Select the Packages tab from Settings menu. Then click he New Package button 
+                        on top right. Enter Package details and click save.
+                    </p>
+
+
+                        
+                           <!-- Installation -->
+                    <h1 id="faq" class="page-header">FAQ</h1>
+                   
+
+                    <ul class="installion-commands">
+                        <p><b>I get an error while trying to post video. What should I do?</b> <br> - To post video FFMPEG extension must be installed on your server. Please contact your hosting provider to check if FFMPEG is installed correctly.</p>
+                        
+                    <p><b>I get Uploaded image isn&#39;t in an allowed aspect ratio error. What should I do?</b> <br>- You can share photos and videos with aspect ratios between 1.91:1 and 4:5.</p>
+                        
+                    <p><b>I’m not able to add my Instagram account. </b><br> - For some account Instagram adds extra security layer. If you get an error please try logging in Instagram’s website, after login, you should be asked to verify previous login. After verifying try to add your account again.</p>
+                        
+                        <p><b>Do you offer customization?</b><br> - Yes, we offer customization to the app. Feel free to contact us via <a href="mailto:thepostcodeco@gmail.com">thepostcodeco@gmail.com</a></p>
+                        <p><b>I don’t understand documentation. Can you help me to install the app?</b> <br> - Yes, we’re here to answer your questions. Please feel free to contact us via <a href="mailto:thepostcodeco@gmail.com">thepostcodeco@gmail.com</a> .</p><br><br><br><br>
+						
+                 
+                    
+
+                </div>
+                <!-- /.bs-docs-section -->
+
+            </div>
+            <!-- /.col-md-9 -->
+
+            <div class="col-md-3">
+                <div class="bs-docs-sidebar">
+                    <ul class="nav bs-docs-sidenav">
+                        <li>
+                            <a href="#overview">Overview</a>
+                        </li>
+                        <li>
+                            <a href="#installation">Installation</a>
+                        
+                        </li>
+                                                <li>
+                            <a href="#schedulingposts">Scheduling Posts</a>
+                        
+                        </li> 
+                        
+                         <li>
+                            <a href="#dropbox">Dropbox Integration
+
+</a>
+                        
+                        </li>
+                        <li>
+                            <a href="#faq">FAQ</a>
+                        
+                        </li> 
+
+
+									
+                      
+                    </ul>
+                    <a class="back-to-top" href="#top">Back to top</a>
+                </div>
+            </div>
+            <!-- /.col-md-3 -->
+
+        </div>
+        <!-- /.row -->
+
+    </div>
+    <!-- /.container -->
+
+    <!-- Core Scripts -->
+    <script src="js/jquery-1.10.2.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/docs.min.js"></script>
+
+</body>
+
+</html>

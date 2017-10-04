@@ -1,0 +1,166 @@
+<?php 
+require_once 'init.php';
+
+$Response = new stdClass;
+
+if (Input::post("action") == "install") {
+    $required_fileds = array(
+        "db_host", "db_name", "db_username",
+        "user_firstname", "user_email", "user_password", "user_timezone",
+    );
+    $submitable = true;
+
+    foreach ($required_fileds as $f) {
+        if (!Input::post($f)) {
+            $submitable = false;
+        }
+    }
+
+    if ($submitable) {
+        if (
+            filter_var(Input::post("user_email"), FILTER_VALIDATE_EMAIL) &&
+            mb_strlen(Input::post("user_password")) >= 6
+        ) {
+            
+            // Data Source Name
+            $dsn = 'mysql:host=' 
+                 . Input::post("db_host") 
+                 . ';dbname=' . Input::post("db_name");
+            $options = array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION);
+
+
+            if (version_compare(PHP_VERSION, '5.3.6', '<')) {
+                if (defined('PDO::MYSQL_ATTR_INIT_COMMAND')) {
+                    $options[PDO::MYSQL_ATTR_INIT_COMMAND] = 'SET NAMES utf8';
+                }
+            }else{
+                $dsn .= ';charset=utf8';
+            }
+
+            
+            try{
+                $connection = new PDO($dsn, Input::post("db_username"), Input::post("db_password"), $options);
+                
+                if( version_compare(PHP_VERSION, '5.3.6', '<') && !defined('PDO::MYSQL_ATTR_INIT_COMMAND') ){
+                    $connection->exec('SET NAMES utf8');
+                }
+
+                $dbconfig_file_path = "../app/config/db.config.php";
+                $config_file_path = "../app/config/config.php";
+                $sql_file_path = "app/inc/db.sql";
+                $index_file_path = "../index.php";
+
+                if (is_file($sql_file_path)) {
+                    require_once $dbconfig_file_path;
+
+                    if (DB_HOST == "NP_DB_HOST") {
+                        # Install DB
+                        $sql = file_get_contents($sql_file_path);
+                        $sql = str_replace(
+                            array(
+                                "TABLE_ACCOUNTS",
+                                "TABLE_GENERAL_DATA",
+                                "TABLE_ORDERS",
+                                "TABLE_PACKAGES",
+                                "TABLE_POSTS",
+                                "TABLE_USERS",
+
+                                "'ADMIN_EMAIL'",
+                                "'ADMIN_PASSWORD'",
+                                "'ADMIN_FIRSTNAME'",
+                                "'ADMIN_LASTNAME'",
+                                "'ADMIN_TIMEZONE'",
+                                "'ADMIN_DATE'",
+                            ), 
+                            array(
+                                Input::post("db_table_prefix") . TABLE_ACCOUNTS,
+                                Input::post("db_table_prefix") . TABLE_GENERAL_DATA,
+                                Input::post("db_table_prefix") . TABLE_ORDERS,
+                                Input::post("db_table_prefix") . TABLE_PACKAGES,
+                                Input::post("db_table_prefix") . TABLE_POSTS,
+                                Input::post("db_table_prefix") . TABLE_USERS,
+
+                                ":ADMIN_EMAIL",
+                                ":ADMIN_PASSWORD",
+                                ":ADMIN_FIRSTNAME",
+                                ":ADMIN_LASTNAME", 
+                                ":ADMIN_TIMEZONE",
+                                ":ADMIN_DATE"
+                            ), 
+                            $sql
+                        );
+                        $smtp = $connection->prepare($sql);
+                        $smtp->execute(array(
+                            ":ADMIN_EMAIL" => Input::post("user_email"),
+                            ":ADMIN_PASSWORD" => password_hash(Input::post("user_password"), PASSWORD_DEFAULT),
+                            ":ADMIN_FIRSTNAME" => Input::post("user_firstname"),
+                            ":ADMIN_LASTNAME" => Input::post("user_lastname"),
+                            ":ADMIN_TIMEZONE" => Input::post("user_timezone"),
+                            ":ADMIN_DATE" => date("Y-m-d H:i:s")
+                        ));
+
+                        # Update DB Configuration file
+                        $dbconfig = file_get_contents($dbconfig_file_path);
+                        $dbconfig = str_replace(
+                            array(
+                                "NP_DB_HOST",
+                                "NP_DB_NAME",
+                                "NP_DB_USER",
+                                "NP_DB_PASS",
+                                "NP_TABLE_PREFIX",
+                            ),
+                            array(
+                                Input::post("db_host"),
+                                Input::post("db_name"),
+                                Input::post("db_username"),
+                                Input::post("db_password"),
+                                Input::post("db_table_prefix"),
+                            ),
+                            $dbconfig
+                        );
+                        file_put_contents($dbconfig_file_path, $dbconfig);
+
+                        # Update main configuation file
+                        $key = Defuse\Crypto\Key::createNewRandomKey();
+
+                        $config = file_get_contents($config_file_path);
+                        $config = str_replace("NP_CRYPTO_KEY", $key->saveToAsciiSafeString(), $config);
+                        file_put_contents($config_file_path, $config);
+
+                        # Update index
+                        $index = file_get_contents($index_file_path);
+                        $index = preg_replace('/installation/', 'production', $index, 1);
+                        file_put_contents($index_file_path, $index); 
+
+                        $Response->result = 1;
+                        $Response->msg = "Application installed successfully!";    
+                    } else {
+                        $Response->result = 106;
+                        $Response->msg = "Something went wrong! It seems that application is already installed!";    
+                    }
+                } else {
+                    $Response->result = 105;
+                    $Response->msg = "Database SQL file (db.sql) not found in install folder!";
+                }
+            }catch(PDOException $e){
+                $Response->result = 104;
+                $Response->msg = "Invalid Database Credentials!";    
+            }
+        } else {
+            $Response->result = 103;
+            $Response->msg = "Invalid inputs!";
+        }
+    } else {
+        $Response->result = 102;
+        $Response->msg = "Fill required fields!";
+    }
+} else {
+    $Response->result = 101;
+    $Response->msg = "Action required!";
+}
+
+
+// Print result
+echo Input::get("callback") ? Input::get("callback")."(".json_encode($Response).")" 
+                            : json_encode($Response);
+exit;
