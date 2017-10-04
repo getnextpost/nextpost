@@ -133,6 +133,25 @@ footer .copyright {
     margin-top: 10px;
 }
 
+.footer-lang-selector {
+    float: left;
+    margin-top: 4px;
+    margin-left: 20px;
+    padding: 3px;
+    display: inline-block;
+
+    border: 1px solid $color-mid;
+    outline: none;
+    background-color: transparent;
+    color: #fff;
+    font-size: 14px;
+    line-height: 24px;
+
+    option {
+        color: $color-dark;
+    }
+}
+
 @media screen and (max-width: 992px) {
     footer {
         padding: 45px 0;
@@ -143,14 +162,27 @@ footer .copyright {
     footer {
         font-size: 12px;
         line-height: 17px;
+        text-align: center;
     }
 
-    .footer-logo img {
-        height: 30px;
+    .footer-logo {
+        float: none;
+
+        img {
+            height: 30px;
+            display: block;
+            margin: 0 auto 20px;
+        }
+    }
+
+    .footer-lang-selector {
+        float: none;
+        margin-bottom: 20px;
     }
 
     footer .copyright {
         margin-top: 5px;
+        float: none;
     }
 }
 

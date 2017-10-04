@@ -473,7 +473,8 @@ class Console
 
         if ($ext == "jpeg" || $ext == "jpg") {
             $image = new \claviska\SimpleImage;
-            $image->fromFile($this->manager->getOption("path") . $filename);
+            $image->fromFile($this->manager->getOption("path") . $filename)
+                  ->autoOrient();
             $width = $image->getWidth();
             if ($width < 320) {
                 unlink($this->manager->getOption("path") . $filename);

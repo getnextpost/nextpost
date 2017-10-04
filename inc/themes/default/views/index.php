@@ -32,7 +32,7 @@
                         <ul class="clearfix">
                             <li><a href="<?= APPURL."/#about" ?>"><?= __("About") ?></a></li>
                             <li><a href="<?= APPURL."/#features" ?>"><?= __("Features") ?></a></li>
-                            <li><a href="<?= APPURL."/#prices" ?>"><?= __("Prices") ?></a></li>
+                            <li><a href="<?= APPURL."/#packages" ?>"><?= __("Prices") ?></a></li>
                         </ul>
 
                         <?php if ($AuthUser): ?>
@@ -342,6 +342,14 @@
                         <img src="<?= site_settings("logotype") ? site_settings("logotype") : APPURL."/assets/img/logo.png" ?>" 
                              alt="<?= site_settings("site_name") ?>">
                     </a>
+
+                    <?php if (!$AuthUser): ?>
+                        <select class="footer-lang-selector" data-base="<?= APPURL ?>">
+                            <?php foreach (Config::get("applangs") as $l): ?>
+                                <option value="<?= $l["code"] ?>" <?= $l["code"] == ACTIVE_LANG ? "selected" : "" ?>><?= $l["localname"] ?></option>
+                            <?php endforeach ?>
+                        </select>
+                    <?php endif; ?>
 
                     <div class="copyright">
                         &copy; <?= __("Copyright")." ".date("Y") ?> 

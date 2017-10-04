@@ -3,7 +3,7 @@
 session_start();
 
 // Define basic constants
-define("VERSION", "030001"); // Used for cache control
+define("VERSION", "030002"); // Used for cache control
 define("APP_VERSION", "3.0");
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 

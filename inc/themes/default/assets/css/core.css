@@ -113,6 +113,21 @@ footer .copyright {
   float: right;
   margin-top: 10px; }
 
+.footer-lang-selector {
+  float: left;
+  margin-top: 4px;
+  margin-left: 20px;
+  padding: 3px;
+  display: inline-block;
+  border: 1px solid #6D7784;
+  outline: none;
+  background-color: transparent;
+  color: #fff;
+  font-size: 14px;
+  line-height: 24px; }
+  .footer-lang-selector option {
+    color: #293340; }
+
 @media screen and (max-width: 992px) {
   footer {
     padding: 45px 0; } }
@@ -120,11 +135,20 @@ footer .copyright {
 @media screen and (max-width: 425px) {
   footer {
     font-size: 12px;
-    line-height: 17px; }
-  .footer-logo img {
-    height: 30px; }
+    line-height: 17px;
+    text-align: center; }
+  .footer-logo {
+    float: none; }
+    .footer-logo img {
+      height: 30px;
+      display: block;
+      margin: 0 auto 20px; }
+  .footer-lang-selector {
+    float: none;
+    margin-bottom: 20px; }
   footer .copyright {
-    margin-top: 5px; } }
+    margin-top: 5px;
+    float: none; } }
 
 /* Login */
 #login .sub {

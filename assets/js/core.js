@@ -427,6 +427,7 @@ var NextPost = {};
         }
         
         fmwrapper.oneFileManager({
+            lang: $("html").attr("lang") || "en",
             onDoubleClick: function($file) {
                 window.filemanager.selectFile($file);
 
@@ -535,7 +536,7 @@ var NextPost = {};
                     filter: '.jpeg,.jpg,.png,.mp4'
                 },
                 success: function(files) {
-                    for (var i = 0; i < files.length; i++) {
+                    for (var i = 0; i < files.value.length; i++) {
                         if (i >= 10) {
                             break;
                         }

@@ -1,5 +1,6 @@
 $(function() {
     NPTheme.General();
+    NPTheme.LangSelector();
 });
 
 
@@ -28,6 +29,18 @@ var NPTheme = {};
         $(".fancy-field .input").each(function(index, el) {
             $(this).trigger("input")
         });
+    }
+
+
+    /**
+     * Langugae selector
+     */
+    NPTheme.LangSelector = function()
+    {
+        $(".footer-lang-selector").on("change", function() {
+            var lang = $(this).val();
+            window.location.href = $(this).data("base")+"/"+lang;
+        })
     }
 
 
