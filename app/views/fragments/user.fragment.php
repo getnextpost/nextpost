@@ -1,187 +1,483 @@
-        <div id="user">
-            <div class="container-1200">
-                <div class="row clearfix">
-                    <header class="clearfix">
-                        <h1 class="title title-theme-1">
-                            <?php 
-                                if ($AuthUser->get("id") == $User->get("id")) {
-                                    echo __("My Account");
-                                } else {
-                                    echo __($User->isAvailable() ? 'Edit User' : 'New User');
-                                }
-                            ?>
-                        </h1>
-                    </header>
+        <div class="skeleton skeleton--full" id="user">
+            <div class="clearfix">
+                <aside class="skeleton-aside hide-on-medium-and-down">
+                    <div class="aside-list js-loadmore-content" data-loadmore-id="1"></div>
 
-                    <form action="<?= APPURL."/users/".($User->isAvailable() ? $User->get("id") : "new") ?>" method="POST" autocomplete="off">
+                    <div class="loadmore pt-20 none">
+                        <a class="fluid button button--light-outline js-loadmore-btn js-autoloadmore-btn" data-loadmore-id="1" href="<?= APPURL."/users?aid=".$User->get("id") ?>">
+                            <span class="icon sli sli-refresh"></span>
+                            <?= __("Load More") ?>
+                        </a>
+                    </div>
+                </aside>
+
+                <section class="skeleton-content">
+                    <form class="js-ajax-form"
+                          action="<?= APPURL."/users/".($User->isAvailable() ? $User->get("id") : "new") ?>"
+                          method="POST">
+
                         <input type="hidden" name="action" value="save">
 
-                        <?php if (!empty($FormResult)): ?>
-                            <div class="form-result text-l mb-20">
-                                <?php foreach ($FormResult as $r): ?>
-                                    <div class="<?= $r[0] ?>">
-                                        <span class="mdi <?= $r[0] == "success" ? "mdi-check-circle" : "mdi-close" ?>"></span>
-                                        <?= $r[1] ?>
+                        <div class="section-header clearfix">
+                            <h2 class="section-title"><?= $User->isAvailable() ? htmlchars($User->get("firstname") ." ". $User->get("lastname")) : __("New User") ?></h2>
+                        </div>
+
+                        <div class="section-content">
+                            <div class="form-result"></div>
+
+                            <div class="clearfix">
+                                <div class="col s12 m12 l5">
+                                    <div class="clearfix mb-20">
+                                        <div class="col s6 m6 l6">
+                                            <label class="form-label"><?= __("Account Type") ?></label>
+
+                                            <select class="input" 
+                                                    name="account-type"
+                                                     <?= $User->get("id") == $AuthUser->get("id") ? "disabled" : "" ?>>
+                                                <option value="member" <?= $User->get("account_type") == "member" ? "selected" : "" ?>>
+                                                    <?= __("Regular User") ?>
+                                                </option>
+
+                                                <option value="admin" <?= $User->get("account_type") == "admin" ? "selected" : "" ?>>
+                                                    <?= __("Admin") ?>
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col s6 s-last m6 m-last l6 l-last">
+                                            <label class="form-label"><?= __("Status") ?></label>
+
+                                            <select class="input" 
+                                                    name="status" 
+                                                    <?= $User->get("id") == $AuthUser->get("id") ? "disabled" : "" ?>>
+                                                <?php 
+                                                    if ($User->isAvailable()) {
+                                                        $status = $User->get("is_active") ? 1 : 0; 
+                                                    } else {
+                                                        $status = 1;
+                                                    }
+                                                ?>
+                                                <option value="1" <?= $status == 1 ? "selected" : "" ?>><?= __("Active") ?></option>
+                                                <option value="0" <?= $status == 0 ? "selected" : "" ?>><?= __("Deactive") ?></option>
+                                            </select>
+                                        </div>
                                     </div>
-                                <?php endforeach; ?>
-                            </div>
-                        <?php endif; ?>
 
-                        <div class="clearfix">
-                            <div class="col s12 m12 l4">
-                                <div class="form-section">
-                                    <fieldset>
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Firstname') ?></label>
-                                            <input type="text" name="firstname" maxlength="100" value="<?= htmlchars(Input::post("firstname") ? Input::post("firstname") : $User->get("firstname")) ?>" class="input required">
+                                    <div class="mb-50">
+                                        <label class="form-label"><?= __("Expire date") ?></label>
+
+                                        <?php 
+                                            if ($User->isAvailable()) {
+                                                $date = new DateTime($User->get("expire_date"));
+                                            } else {
+                                                $date = new DateTime(date("Y-m-d H:i:s", time() + 30*86400));
+                                            }
+                                            $date->setTimezone(new DateTimeZone($AuthUser->get("preferences.timezone")));
+                                        ?>
+                                        <input class="input js-datepicker"
+                                               name="expire-date" 
+                                               data-position="bottom right"
+                                               value="<?= $date->format("Y-m-d H:i") ?>" 
+                                               type="text" 
+                                               maxlength="20"
+                                               readonly
+                                               <?= $User->get("id") == $AuthUser->get("id") ? "disabled" : "" ?>>
+                                    </div>
+
+                                    <div class="clearfix mb-20">
+                                        <div class="col s6 m6 l6">
+                                            <label class="form-label">
+                                                <?= __("Firstname") ?>
+                                                <span class="compulsory-field-indicator">*</span>
+                                            </label>
+
+                                            <input class="input js-required"
+                                                   name="firstname" 
+                                                   type="text"
+                                                   value="<?= htmlchars($User->get("firstname")) ?>" 
+                                                   maxlength="30">
                                         </div>
 
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Lastname') ?></label>
-                                            <input type="text" name="lastname" maxlength="100" value="<?= htmlchars(Input::post("lastname") ? Input::post("lastname") : $User->get("lastname")) ?>" class="input required">
+                                        <div class="col s6 s-last m6 m-last l6 l-last">
+                                            <label class="form-label">
+                                                <?= __("Lastname") ?>
+                                                <span class="compulsory-field-indicator">*</span>
+                                            </label>
+
+                                            <input class="input js-required"
+                                                   name="lastname" 
+                                                   type="text"
+                                                   value="<?= htmlchars($User->get("lastname")) ?>" 
+                                                   maxlength="30">
+                                        </div>
+                                    </div>
+
+                                    <div class="clearfix mb-20">
+                                        <div class="col s6 m6 l6">
+                                            <label class="form-label"><?= __("Language") ?></label>
+
+                                            <select class="input required" name="language">
+                                                <?php $l = $User->get("preferences.language"); ?>
+                                                <?php foreach (Config::get("applangs") as $al): ?>
+                                                    <option value="<?= $al["code"] ?>" <?= $al["code"] == $l ? "selected" : "" ?>><?= $al["name"] ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
                                         </div>
 
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Email') ?></label>
-                                            <input type="text" name="email" maxlength="255" value="<?= htmlchars(Input::post("email") ? Input::post("email") : $User->get("email")) ?>" class="input required">
-                                        </div>
+                                        <div class="col s6 s-last m6 m-last l6 l-last">
+                                            <label class="form-label"><?= __("Timezone") ?></label>
 
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Time Zone') ?></label>
-                                            <select name="timezone" id="" class="input required">
-                                                <?php $t = Input::post("timezone") ? Input::post("timezone") : $User->get("time_zone"); ?>
+                                            <select class="input required" name="timezone">
+                                                <?php $t = $User->get("preferences.timezone"); ?>
                                                 <?php foreach ($TimeZones as $k => $v): ?>
                                                     <option value="<?= $k ?>" <?= $k == $t ? "selected" : "" ?>><?= $v ?></option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </div>
+                                    </div>
+
+                                    <div class="clearfix mb-20">
+                                        <div class="col s6 m6 l6">
+                                            <label class="form-label"><?= __("Date format") ?></label>
+
+                                            <select class="input" name="date-format">
+                                                <?php $df = $User->get("preferences.dateformat") ?>
+
+                                                <option value="Y-m-d" <?= $df == "Y-m-d" ? "selected" : "" ?>>2017-07-25</option>
+                                                <option value="d-m-Y" <?= $df == "d-m-Y" ? "selected" : "" ?>>25-07-2017</option>
+                                                <option value="d/m/Y" <?= $df == "d/m/Y" ? "selected" : "" ?>>25/07/2017</option>
+                                                <option value="m/d/Y" <?= $df == "m/d/Y" ? "selected" : "" ?>>07/25/2017</option>
+                                                <option value="d F, Y" <?= $df == "d F, Y" ? "selected" : "" ?>><?= __("01 November, 2017") ?></option>
+                                                <option value="F d, Y" <?= $df == "F d, Y" ? "selected" : "" ?>><?= __("November 01, 2017") ?></option>
+                                                <option value="d M, Y" <?= $df == "d M, Y" ? "selected" : "" ?>><?= __("03 Nov, 2017") ?></option>
+                                                <option value="M d, Y" <?= $df == "M d, Y" ? "selected" : "" ?>><?= __("Nov 03, 2017") ?></option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col s6 s-last m6 m-last l6 l-last">
+                                            <label class="form-label"><?= __("Time format") ?></label>
+
+                                            <select class="input" name="time-format">
+                                                <?php $tf = $User->get("preferences.timeformat") == "12" ? "12" : "24" ?>
+                                                <option value="24" <?= $t == "24" ? "selected" : "" ?>><?= __("24 hours") ?></option>
+                                                <option value="12" <?= $t == "12" ? "selected" : "" ?>><?= __("12 hours") ?></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-20">
+                                        <label class="form-label">
+                                            <?= __("Email") ?>
+                                            <span class="compulsory-field-indicator">*</span>
+                                        </label>
+
+                                        <input class="input js-required"
+                                               name="email" 
+                                               type="text"
+                                               value="<?= htmlchars($User->get("email")) ?>" 
+                                               maxlength="80">
+                                    </div>
+
+                                    <div class="mb-20">
+                                        <div class="clearfix">
+                                            <div class="col s6 m6 l6">
+                                                <label class="form-label">
+                                                    <?= __("New Password") ?>
+                                                    <?php if (!$User->isAvailable()): ?>
+                                                        <span class="compulsory-field-indicator">*</span> 
+                                                    <?php endif ?>    
+                                                </label>
+                                                <input class="input <?= $User->isAvailable() ? "" : "js-required" ?>" name="password" type="password" value="">
+                                            </div>
+
+                                            <div class="col s6 s-last m6 m-last l6 l-last">
+                                                <label class="form-label">
+                                                    <?= __("Confirm Password") ?>
+                                                    <?php if (!$User->isAvailable()): ?>
+                                                        <span class="compulsory-field-indicator">*</span> 
+                                                    <?php endif ?>    
+                                                </label>
+                                                <input class="input <?= $User->isAvailable() ? "" : "js-required" ?>" name="password-confirm" type="password" value="">
+                                            </div>
+                                        </div>
 
                                         <?php if ($User->isAvailable()): ?>
-                                            <div class="form-tips">
-                                                <span class="mdi mdi-help-circle"></span>
-
-                                                <div>
-                                                    - <?= __("If you don't want to change password then leave these password fields empty!") ?>
-                                                </div>
-                                            </div>
+                                            <ul class="field-tips">
+                                                <li><?= __("If you don't want to change password then leave these password fields empty!") ?></li>
+                                            </ul>
                                         <?php endif ?>
-
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Password') ?></label>
-                                            <input type="password" name="password" maxlength="100" value="" class="input">
-                                        </div>
-
-                                        <div class="mb-20">
-                                            <label class="form-label"><?= __('Password (repeat)') ?></label>
-                                            <input type="password" name="password-repeat" maxlength="100" value="" class="input">
-                                        </div>
-                                    </fieldset>
-                                </div>
-                            </div>
-
-                            <?php if ($AuthUser->isAdmin()): ?>
-                                <div class="col s12 m12 l4">
-                                    <div class="form-section">
-                                        <fieldset>
-                                            <div class="mb-20">
-                                                <label class="form-label"><?= __('Account Type') ?></label>
-                                                <select name="account-type" class="input required" <?= $User->get("id") == $AuthUser->get("id") ? "disabled" : "" ?>>
-                                                    <?php $t = Input::post("account-type") ? Input::post("account-type") : $User->get("account_type"); ?>
-                                                    <option value="member" <?= $t == "member" ? "selected" : "" ?>><?= __("Member") ?></option>
-                                                    <option value="admin" <?= $t == "admin" ? "selected" : "" ?>><?= __("Admin") ?></option>
-                                                    <?php if ($AuthUser->get("account_type") == "developer"): ?>
-                                                        <option value="developer" <?= $t == "developer" ? "selected" : "" ?>>Developer</option>
-                                                    <?php endif; ?>
-                                                </select>
-                                            </div>
-
-                                            <div class="mb-20">
-                                                <label class="form-label"><?= __('Package') ?></label>
-                                                <select name="package" class="input required" <?= $AuthUser->canEdit($User) ? "" : "disabled" ?>>
-                                                    <?php $pid = Input::post("package") ? Input::post("package") : $User->get("package_id");?>
-
-                                                    <option value="0"><?= __("Free Trial Package") ?></option>
-                                                    <?php foreach ($Packages->getDataAs("Package") as $p): ?>
-                                                        <option value="<?= $p->get("id") ?>" <?= $p->get("id") == $pid ? "selected" : "" ?>><?= htmlchars($p->get("title")) ?></option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                            </div>
-
-                                            <div class="mb-20">
-                                                <label class="form-label"><?= __('Status') ?></label>
-                                                <select name="status" class="input required" <?= $User->get("id") == $AuthUser->get("id") ? "disabled" : "" ?>>
-                                                    <?php $s = !is_null(Input::post("status")) ? Input::post("status") : ($User->isAvailable() ? $User->get("is_active") : 1); ?>
-                                                    <option value="1" <?= $s == 1 ? "selected" : "" ?>><?= __('Active') ?></option>
-                                                    <option value="0" <?= $s != 1 ? "selected" : "" ?>><?= __('Deactive') ?></option>
-                                                </select>
-                                            </div>
-
-                                            <div class="mb-20">
-                                                <label class="form-label"><?= __('Expire Date') ?></label>
-                                                <?php 
-                                                    if (Input::post("expire-date") ) {
-                                                        $date = new DateTime(Input::post("expire-date"));
-                                                    } else if ($User->isAvailable()) {
-                                                        $date = new DateTime($User->get("expire_date"));
-                                                        $date->setTimezone(new DateTimeZone($AuthUser->get("time_zone")));
-                                                    } else {
-                                                        $date = new DateTime(date("Y-m-d H:i:s", time() + 30*86400));
-                                                        $date->setTimezone(new DateTimeZone($AuthUser->get("time_zone")));
-                                                    }
-
-                                                ?>
-                                                <input type="text" 
-                                                       readonly 
-                                                       name="expire-date" 
-                                                       maxlength="100" 
-                                                       value="<?= $date->format("Y-m-d H:i") ?>" 
-                                                       class="input required datepicker"
-                                                       data-position="top left"
-                                                       <?= $AuthUser->canEdit($User) ? "" : "disabled" ?>>
-                                            </div>
-                                        </fieldset>
                                     </div>
                                 </div>
-                            <?php endif ?>
 
+                                <div class="col s12 m12 l5 l-last offset-l1 mb-40">
+                                    <div class="mb-20">
+                                        <label class="form-label"><?= __('Package') ?></label>
 
-                            <?php if (!$AuthUser->isAdmin()): ?>
-                                <div class="col s12 m12 l4 offset-l1 l-last">
-                                    <h2 class="title-theme-3"><?= __("Subscription") ?></h2>
+                                        <select class="input" name="package">
+                                            <option value="-1"></option>
+                                            <option value="0" <?= $User->get("package_id")==0 ? "selected" : "" ?>><?= __("Free Trial") ?></option>
 
-                                    <?php if ($AuthUser->get("package_id") == 0): ?>
-                                        <p>
-                                            <?= 
-                                                __("Your account is in trial mode and will be expired on %s at %s", 
-                                                   date("d F Y", strtotime($AuthUser->get("expire_date"))),
-                                                   date("H:i", strtotime($AuthUser->get("expire_date")))) 
+                                            <?php foreach ($Packages->getDataAs("Package") as $p): ?>
+                                                <option value="<?= $p->get("id") ?>" <?= $p->get("id") == $User->get("package_id") ? "selected" : "" ?>>
+                                                    <?= htmlchars($p->get("title")) ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-30">
+                                        <label>
+                                            <input type="checkbox" 
+                                                   class="checkbox" 
+                                                   name="package-subscription" 
+                                                   value="1" 
+                                                   <?= $User->get("package_subscription") ? "checked" : "" ?>>
+                                            <span>
+                                                <span class="icon unchecked">
+                                                    <span class="mdi mdi-check"></span>
+                                                </span>
+                                                <?= __('Subscribe to changes in package settings') ?>
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <div class="package-options">
+                                        <div class="mb-20">
+                                            <div class="clearfix">
+                                                <div class="col s6 m6 l6">
+                                                    <label class="form-label"><?= __("Max. storage size (MB)") ?></label>
+
+                                                    <input class="input"
+                                                           name="storage-total" 
+                                                           type="text"
+                                                           value="<?= htmlchars($User->get("settings.storage.total")) ?>" 
+                                                           maxlength="10">
+                                                </div>
+
+                                                <div class="col s6 s-last m6 m-last l6 l-last">
+                                                    <label class="form-label"><?= __("Max. file size (MB)") ?></label>
+
+                                                    <input class="input"
+                                                           name="storage-file" 
+                                                           type="text"
+                                                           value="<?= htmlchars($User->get("settings.storage.file")) ?>" 
+                                                           maxlength="10">
+                                                </div>
+                                            </div>
+                                            
+                                            <ul class="field-tips">
+                                                <li><?= __("Include -1 for unlimted") ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="mb-30">
+                                            <label class="form-label"><?= __("Number of accounts") ?></label>
+
+                                            <input class="input"
+                                                   name="accounts" 
+                                                   type="text"
+                                                   value="<?= htmlchars($User->get("settings.max_accounts")) ?>" 
+                                                   maxlength="10">
+
+                                            <ul class="field-tips">
+                                                <li><?= __("Include -1 for unlimited") ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="mb-30">
+                                            <label class="form-label form-label--secondary"><?= __("File Pickers") ?></label>
+                                            <div class="clearfix mt-15">
+                                                <div class="col s6 m6 l6 mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="dropbox" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.file_pickers.dropbox") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Dropbox') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 s-last m6 m-last l6 l-last mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="onedrive" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.file_pickers.onedrive") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('OneDrive') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 m6 l6 mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="google-drive" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.file_pickers.google_drive") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Google Drive') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-30">
+                                            <label class="form-label form-label--secondary"><?= __("Post Types") ?></label>
+                                            <div class="clearfix mt-15">
+                                                <div class="col s6 m6 l6 mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="timeline-photo" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.timeline_photo") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Photo Post') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 s-last m6 m-last l6 l-last mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="timeline-video" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.timeline_video") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Video Post') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 m6 l6 mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="story-photo" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.story_photo") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Story Photo') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 s-last m6 m-last l6 l-last mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="story-video" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.story_video") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Story Video') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 m6 l6 mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="album-photo" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.album_photo") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Album') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="col s6 s-last m6 m-last l6 l-last mb-10">
+                                                    <label>
+                                                        <input type="checkbox" 
+                                                               class="checkbox" 
+                                                               name="album-video" 
+                                                               value="1" 
+                                                               <?= $User->get("settings.post_types.album_video") ? "checked" : "" ?>>
+                                                        <span>
+                                                            <span class="icon unchecked">
+                                                                <span class="mdi mdi-check"></span>
+                                                            </span>
+                                                            <?= __('Album (video)') ?>
+                                                        </span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-10">
+                                            <label>
+                                                <input type="checkbox" 
+                                                       class="checkbox" 
+                                                       name="spintax" 
+                                                       value="1" 
+                                                       <?= $User->get("settings.spintax") ? "checked" : "" ?>>
+                                                <span>
+                                                    <span class="icon unchecked">
+                                                        <span class="mdi mdi-check"></span>
+                                                    </span>
+                                                    <?= __('Spintax') ?>
+                                                </span>
+                                            </label>
+
+                                            <ul class="field-tips">
+                                                <li><?= __("Users with this option enabled, can use spintax syntax in post captions.") ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div>
+                                            <?php 
+                                                $package_modules = $User->get("settings.modules");
+                                                if (empty($package_modules)) {
+                                                    $package_modules = [];
+                                                }
+                                                \Event::trigger("package.add_module_option", $package_modules) 
                                             ?>
-                                        </p>
-
-                                        <a class="small green oval button" href="<?= APPURL."/renew" ?>"><?= __("Upgrade Account") ?></a>
-                                    <?php else: ?>
-                                        <p>
-                                            <?php $Package = Controller::model("Package", $AuthUser->get("package_id")); ?>
-                                            <?= 
-                                                __("Your account is subscribed to %s and will be expired on %s at %s", 
-                                                   $Package->isAvailable() ? htmlchars($Package->get("title")) : __("Unknown Pack"),
-                                                   date("d F Y", strtotime($AuthUser->get("expire_date"))),
-                                                   date("H:i", strtotime($AuthUser->get("expire_date")))) 
-                                            ?>
-                                        </p>
-
-                                        <a class="small green oval button" href="<?= APPURL."/renew" ?>"><?= __("Renew Account") ?></a>
-                                    <?php endif ?>
+                                        </div>
+                                    </div>
                                 </div>
-                            <?php endif ?>
-                        </div>
-
-                        <div class="clearfix">
-                            <div class="col s12 m12 l4">
-                                <input type="submit" class="fluid button" value="<?= __('Save') ?>">
                             </div>
-                        </div>                    
+
+                            <div class="clearfix">
+                                <div class="col s12 m12 l5">
+                                    <input class="fluid button" type="submit" value="<?= __("Save") ?>">
+                                </div>
+                            </div>
+                        </div>
                     </form>
-                </div>
+                </section>
             </div>
         </div>

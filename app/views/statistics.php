@@ -18,24 +18,176 @@
         <title><?= __("Statistics") ?></title>
     </head>
 
-    <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
+    <body>
         <?php 
             $Nav = new stdClass;
             $Nav->activeMenu = "statistics";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/topbar.fragment.php');  ?>
+        <?php 
+            $TopBar = new stdClass;
+            $TopBar->title = __("Statistics");
+            $TopBar->btn = false;
+            require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
+        ?>
 
-        <div id="main">
-            <?php require_once(APPPATH.'/views/fragments/statistics.fragment.php'); ?>
-        </div>
-    
+        <?php require_once(APPPATH.'/views/fragments/statistics.fragment.php'); ?>
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.6.0/Chart.min.js" type="text/javascript"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
                 NextPost.Statistics();
+
+                <?php if($ActiveAccount->isAvailable()): ?>
+                    // Doughnut chart
+                    var doughnutChart = new Chart($("#doughnut-chart"), {
+                        type: "doughnut",
+
+                        data: {
+                            datasets: [{
+                                data: [
+                                    <?= readableNumber($PostSummary->published + $PostSummary->failed) ?>,
+                                    <?= readableNumber($PostSummary->inprogress) ?>,
+                                    <?= readableNumber($PostSummary->published) ?>,
+                                    <?= readableNumber($PostSummary->failed) ?>,
+                                ],
+
+                                backgroundColor: [
+                                    "#3B7CFF",
+                                    "#5596FF",
+                                    "#6EAFFF",
+                                    "#88C9FF"
+                                ],
+
+                                hoverBackgroundColor: [
+                                    "#212121",
+                                    "#212121",
+                                    "#212121",
+                                    "#212121"
+                                ]
+                            }],
+
+                            labels: [
+                                "<?= __("Completed") ?>",
+                                "<?= __("In Progress") ?>",
+                                "<?= __("Published") ?>",
+                                "<?= __("Failed") ?>"
+                            ]
+                        },
+
+                        options: {
+                            animation: {
+                                animateScale: false,
+                                animateRotate: true
+                            },
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltips: {
+                                titleFontFamily: "Fira Sans",
+                            }
+                        }
+                    });
+
+
+                    var barChart = new Chart($("#bar-chart"), {
+                        type: "bar",
+
+                        data: {
+                            datasets: [
+                                {
+                                    label: '<?= __("In Progress") ?>',
+                                    data: [
+                                        <?php foreach ($PostsByMonths as $set): ?>
+                                            <?= readableNumber($set->data->inprogress) ?>,
+                                        <?php endforeach; ?>
+                                    ],
+
+                                    backgroundColor: "#5596FF",
+                                    hoverBackgroundColor: "#3C7DE6"
+                                },
+
+                                {
+                                    label: '<?= __("Published") ?>',
+                                    data: [
+                                        <?php foreach ($PostsByMonths as $set): ?>
+                                            <?= readableNumber($set->data->published) ?>,
+                                        <?php endforeach; ?>
+                                    ],
+
+                                    backgroundColor: "#6EAFFF",
+                                    hoverBackgroundColor: "#5596E6"
+                                },
+
+                                {
+                                    label: '<?= __("Failed") ?>',
+                                    data: [
+                                        <?php foreach ($PostsByMonths as $set): ?>
+                                            <?= readableNumber($set->data->published) ?>,
+                                        <?php endforeach; ?>
+                                    ],
+
+                                    backgroundColor: "#88C9FF",
+                                    hoverBackgroundColor: "#6FB0E6"
+                                }
+                            ],
+
+                            labels: [
+                                <?php foreach ($PostsByMonths as $set): ?>
+                                    '<?= $set->month ?>',
+                                <?php endforeach; ?>
+                            ]
+                        },
+
+                        options: {
+                            animation: {
+                                animateScale: false,
+                                animateRotate: true
+                            },
+
+                            legend: {
+                                display: false
+                            },
+
+                            tooltips: {
+                                titleFontFamily: "Fira Sans",
+                            },
+
+                            scales: {
+                                xAxes: [{
+                                    stacked: true,
+                                    gridLines: {
+                                        display: false,
+                                        color: "#eeeeee",
+                                        zeroLineColor: "#eeeeee",
+                                    },
+                                    ticks: {
+                                        fontColor: "#9b9b9b",
+                                        fontFamily: "Fira Sans"
+                                    }
+                                }],
+                                yAxes: [{
+                                    stacked: true,
+                                    gridLines: {
+                                        color: "#eeeeee",
+                                        zeroLineColor: "#eeeeee",
+                                    },
+                                    ticks: {
+                                        maxTicksLimit: 5,
+                                        fontColor: "#9b9b9b",
+                                        fontFamily: "Fira Sans",
+                                    }
+                                }],
+                            },
+                        }
+                    });
+                <?php endif; ?>
             })
         </script>
 

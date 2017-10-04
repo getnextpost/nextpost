@@ -1,7 +1,7 @@
         <div id="welcome" class="step">
-            <h1 class="title">NextPost Installation</h1>
+            <h1 class="title">Nextpost Installation</h1>
             <p>
-                Welcome! NextPost is an Instagram auto posting web application that allows you to 
+                Welcome! Nextpost is an Instagram auto posting web application that allows you to 
                 auto post, schedule and manage your Instagram accounts at the same time. 
             </p>
             <p class="fw-600 mb-40">

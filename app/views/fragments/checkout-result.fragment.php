@@ -1,24 +1,43 @@
-        <div id="checkout-result" class="mini-page">
+        <div id="checkout-result" class="minipage">
             <?php if (empty($Success)): ?>
                 <div class="inner">
-                    <span class="mdi mdi-thumb-down icon color-red"></span>
-                    <h1 class="title-theme-2"><?= __('Error!') ?></h1>
-                    <p><?= __('Oops! An error occured during the payment process! Please try again later!') ?></p>
+                    <span class="icon">
+                        <span class="sli sli-dislike color-danger"></span>
+                    </span>
+                    <h1 class="page-primary-title"><?= __('Payment Error!') ?></h1>
+                    <p><?= __('An error occured during the payment process! Please try again later!') ?></p>
 
-                    <a href="<?= APPURL."/renew" ?>" class="small oval button"><?= __('Try Again') ?></a>
+                    <?php if (!empty($ErrMsg)): ?>
+                        <div class="system-error">
+                            <?= htmlchars($ErrMsg) ?>
+                        </div>
+                    <?php endif ?>
+
+                    <a href="<?= APPURL."/renew" ?>" class="small button"><?= __('Try Again') ?></a>
+                    <a href="<?= APPURL ?>" class="small button button--simple"><?= __('Go to Home') ?></a>
                 </div>
             <?php else: ?>
                 <div class="inner">
-                    <span class="mdi mdi-thumb-up icon color-green"></span>
-                    <h1 class="title-theme-2"><?= __('Success!') ?></h1>
+                    <span class="icon">
+                        <span class="sli sli-like color-success"></span>
+                    </span>
+                    <h1 class="page-primary-title"><?= __('Success!') ?></h1>
                     <p>
+                        <?php 
+                            $expire_date = new \Moment\Moment($AuthUser->get("expire_date"), date_default_timezone_get());
+                            $expire_date->setTimezone($AuthUser->get("preferences.timezone"));
+
+                            $format = $AuthUser->get("preferences.dateformat");
+                        ?>
+
                         <?= 
                             __('Payment accepted successfully! Your account will be active until %s', 
-                               date("d F Y", strtotime($AuthUser->get("expire_date")))) 
+                               $expire_date->format($format));
                         ?>           
                    </p>
 
-                    <a href="<?= APPURL."/users/".$AuthUser->get("id") ?>" class="small oval button"><?= __('Go to Account') ?></a>
+                    <a href="<?= APPURL."/post" ?>" class="small button"><?= __("Add post") ?></a>
+                    <a href="<?= APPURL."/profile/" ?>" class="small button button--simple"><?= __('Go to Account') ?></a>
                 </div>
             <?php endif ?>
         </div>

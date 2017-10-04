@@ -116,6 +116,21 @@ function delete($path)
 
 
 /**
+ * Format price
+ * @param  decimal $price 
+ * @return string        
+ */
+function format_price($price){
+    $price = number_format($price, 2, ".", "");
+    $parts = explode(".", $price, 2);
+
+    $price = $parts[0] . ".<sup>".$parts[1]."</sup>";
+    return $price;
+}
+
+
+
+/**
  * Get an array of timezones
  * @return array
  */
@@ -161,28 +176,176 @@ function getTimezones()
  */
 function isValidDate($date, $format = 'Y-m-d H:i:s')
 {
-    $d = DateTime::createFromFormat($format, $date);
+    $d = \DateTime::createFromFormat($format, $date);
     return $d && $d->format($format) == $date;
 }
 
 
 /**
- * Check if FFMPEG extension is installed
+ * Check if FFMPEG and FFPROBE extensions are installed
  * @return boolean 
  */
-function isFFMPEGInstalled()
+function isVideoExtenstionsLoaded()
 {
-    @exec('ffmpeg -version 2>&1', $output, $returnvalue);
-    if ($returnvalue === 0) {
-        return 'ffmpeg';
-    }
-    @exec('avconv -version 2>&1', $output, $returnvalue);
-    if ($returnvalue === 0) {
-        return 'avconv';
+    \InstagramAPI\Utils::$ffmpegBin = FFMPEGBIN;
+    \InstagramAPI\Utils::$ffprobeBin = FFPROBEBIN;
+
+
+    if (\InstagramAPI\Utils::checkFFMPEG() && 
+        \InstagramAPI\Utils::checkFFPROBE()) {
+        return true;
     }
 
     return false;
 }
+
+
+/**
+ * textInitials
+ * @param  string  $text   
+ * @param  integer $length result length
+ * @return string          
+ */
+function textInitials($text, $length=1)
+{
+    $text = (string)$text;
+    $length = (int)$length;
+
+    if (mb_strlen($text) < $length || $length < 1) {
+        return $text;
+    }
+
+    $parts = explode(" ", $text);
+    foreach ($parts as &$p) {
+        if (trim($p) == "") {
+            unset($p);
+        }
+    }
+
+    if (count($parts) >= $length) {
+        $res = "";
+        for ($i = 0; $i < $length; $i++) {
+            $res .= mb_substr($parts[$i], 0, 1);
+        }
+    } else {
+        if ($length == 1) {
+            $res =  mb_substr($text, 0, 1);
+        } else if ($length == 2) {
+            $res =  mb_substr($text, 0, 1).mb_substr($text, -1, 1);
+        } else {
+            $res =  mb_substr($text, 0, $length);
+        }
+    }
+
+    return $res;
+}
+
+
+/**
+ * Generate human readable random text
+ * @param  integer $length length of the returned string
+ * @return string          Random string
+ */
+function readableRandomString($length = 6)
+{  
+    $string     = '';
+    $vowels     = array("a","e","i","o","u");  
+    $consonants = array(
+        'b', 'c', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm', 
+        'n', 'p', 'r', 's', 't', 'v', 'w', 'x', 'y', 'z'
+    );  
+    // Seed it
+    srand((double) microtime() * 1000000);
+    $max = $length/2;
+    for ($i = 1; $i <= $max; $i++)
+    {
+        $string .= $consonants[rand(0,19)];
+        $string .= $vowels[rand(0,4)];
+    }
+    return $string;
+}
+
+/**
+ * Convert size in byte to human readable text
+ * 
+ * @param  integer  $size      size in bytes
+ * @param  integer $precision 
+ * @return string|bool             
+ */
+function readableFileSize($size, $precision = 2) {
+    if ($size < 0) {
+        $size = 0;
+    }
+
+    $units = array('B','kB','MB','GB','TB','PB','EB','ZB','YB');
+    $step = 1024;
+    $i = 0;
+
+    $max = count($units) - 1;
+
+    while (($size / $step) > 0.9) {
+        $size = $size / $step;
+        $i++;
+
+        if ($i > $max) {
+            return false;
+        }
+    }
+
+    return round($size, $precision). $units[$i];
+}
+
+
+/**
+ * Convert numbers to human readable formats (Ex: 3K, 3.4M)
+ * @param  integer $numbers Number to convert
+ * @return string          
+ */
+function readableNumber($numbers, $precision = 2)
+{
+   $readable = ["",  "K", "M", "B"];
+   $index = 0;
+
+   while($numbers > 1000){
+      $numbers /= 1000;
+      $index++;
+   }
+
+   return round($numbers, $precision) ." ". $readable[$index];
+}
+
+
+
+/**
+ * Validates proxy address
+ * @param  string  $proxy [description]
+ * @return boolean        [description]
+ */
+function isValidProxy($proxy)
+{
+    if (!is_string($proxy) && !is_array($proxy)) {
+        return false;        
+    }
+
+    try {
+        $client = new \GuzzleHttp\Client();
+        $res = $client->request('GET', 'http://www.google.com', 
+                                [
+                                    "verify" => SSL_ENABLED,
+                                    "timeout" => 10,
+                                    "proxy" => $proxy
+                                ]);
+        $code = $res->getStatusCode();
+    } catch (\Exception $e) {
+        return false;
+    }
+
+    return $code == 200;
+}
+
+
+
+
 
 
 /**
@@ -224,7 +387,7 @@ function general_data($name, $field = null)
  */
 function site_settings($field = null)
 {
-    return general_data("site-settings", $field);
+    return general_data("settings", $field);
 }
 
 
@@ -238,25 +401,3 @@ function integrations($field = null)
 }
 
 
-/**
- * Get active theme path
- * @return string 
- */
-function active_theme_path()
-{
-    return ROOTPATH . "/themes/"
-                    . (site_settings("theme") ? site_settings("theme") 
-                                              : "default");
-}
-
-
-/**
- * Get active theme url
- * @return string 
- */
-function active_theme_url()
-{
-    return APPURL . "/themes/"
-                  . (site_settings("theme") ? site_settings("theme") 
-                                            : "default");
-}

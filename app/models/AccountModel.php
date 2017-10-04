@@ -68,6 +68,9 @@
 	    		"instagram_id" => "",
 	    		"username" => "instagram_".uniqid(),
 	    		"password" => uniqid(),
+	    		"proxy" => "",
+	    		"login_required" => 0,
+	    		"last_login" => date("Y-m-d H:i:s"),
 	    		"date" => date("Y-m-d H:i:s")
 	    	);
 
@@ -96,6 +99,9 @@
 		    		"instagram_id" => $this->get("instagram_id"),
 		    		"username" => $this->get("username"),
 		    		"password" => $this->get("password"),
+		    		"proxy" => $this->get("proxy"),
+		    		"login_required" => $this->get("login_required"),
+		    		"last_login" => $this->get("last_login"),
 		    		"date" => $this->get("date")
 		    	));
 
@@ -122,6 +128,9 @@
 		    		"instagram_id" => $this->get("instagram_id"),
 		    		"username" => $this->get("username"),
 		    		"password" => $this->get("password"),
+		    		"proxy" => $this->get("proxy"),
+		    		"login_required" => $this->get("login_required"),
+		    		"last_login" => $this->get("last_login"),
 		    		"date" => $this->get("date")
 		    	));
 

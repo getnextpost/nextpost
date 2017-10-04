@@ -9,46 +9,50 @@ class CronController extends Controller
      */
     public function process()
     {
+        set_time_limit(0);
+
+        $this->posts();
+
+        \Event::trigger("cron.add");
+
+        echo "Cron task processed!";
+    }
+
+
+    /**
+     * Process scheduled posts
+     */
+    private function posts()
+    {
+        // Get scheduled posts
+        $Posts = Controller::model("Posts");
+        $Posts->whereIn(TABLE_PREFIX.TABLE_POSTS.".status", ["scheduled"])
+              ->where(TABLE_PREFIX.TABLE_POSTS.".is_scheduled", "=", "1")
+              ->where(TABLE_PREFIX.TABLE_POSTS.".schedule_date", "<=", date("Y-m-d H:i").":59")
+              ->setPageSize(5) // Limit posts to prevent server overload
+              ->setPage(1)
+              ->fetchData();
+
+
+        if ($Posts->getTotalCount() < 1) {
+            // There is not any scheduled posts
+            return true;
+        }
+
         $published = 0;
         $failed = 0;
-        $failed_partially = 0;
+        foreach ($Posts->getDataAs("Post") as $Post) {
+            // Update post status
+            $Post->set("status", "publishing")->save();
 
-        $Posts = Controller::model("Posts");
-            $Posts->whereIn(TABLE_PREFIX.TABLE_POSTS.".status", array("scheduled"))
-                 ->where(TABLE_PREFIX.TABLE_POSTS.".is_scheduled", "=", "1")
-                 ->where(TABLE_PREFIX.TABLE_POSTS.".schedule_date", "<=", date("Y-m-d H:i").":59")
-                 ->fetchData();
-
-        // Emojione Client
-        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
-
-        if ($Posts->getTotalCount() > 0) {
-            foreach ($Posts->getDataAs("Post") as $Post) {
-                $Post->set("status", "publishing")->save();
-
-                // Publish post to Instagram
-                $i = new InstagramController;
-                $r = $i->publish($Post);
-
-                if ($r) {
-                    if ($r["status"] == "published") {
-                        $published++;
-                    } else if ($r["status"] == "failed_partially") {
-                        $failed_partially++;
-                    } else if ($r["status"] == "failed") {
-                        $failed++;
-                    } else {
-                        $failed++;
-                    }
-                } else {
-                    $failed++;
-                }
+            try {
+                InstagramController::publish($Post);
+                $published++;
+            } catch (Exception $e) {
+                $failed++;
             }
         }
 
-
-        echo "Published:" . $published . "<br>"
-           . "Failed: " . $failed . "<br>"
-           . "Failed for some accounts only: " . $failed_partially . "<br>";
+        return true;
     }
 }

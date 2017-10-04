@@ -9,18 +9,25 @@ class PackageController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser") || !$this->getVariable("AuthUser")->isAdmin()){
-            header("Location: ".APPURL."/packages");
+        $AuthUser = $this->getVariable("AuthUser");
+        $Route = $this->getVariable("Route");
+        $Settings = Controller::model("GeneralData", "settings");
+
+        // Auths
+        if (!$AuthUser){
+            header("Location: ".APPURL."/login");
             exit;
-        } else if ($this->getVariable("AuthUser")->isExpired()) {
+        } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;
+        } else if (!$AuthUser->isAdmin()) {
+            header("Location: ".APPURL."/post");
+            exit;
         }
-        $Route = $this->getVariable("Route");
 
         $Package = Controller::model("Package");
-        if (isset($Route["params"]["id"])) {
-            $Package->select($Route["params"]["id"]);
+        if (isset($Route->params->id)) {
+            $Package->select($Route->params->id);
 
             if (!$Package->isAvailable()) {
                 header("Location: ".APPURL."/packages");
@@ -28,63 +35,129 @@ class PackageController extends Controller
             }
         }
 
-        $this->setVariable("Settings", Controller::model("GeneralData", "site-settings"))
+        $this->setVariable("Settings", $Settings)
              ->setVariable("Package", $Package);
         
-        $this->save();
+        if (Input::post("action") == "save") { 
+            $this->save();
+        }
         $this->view("package");
     }
 
 
-
-    public function save()
+    /**
+     * Save (new|edit) package
+     * @return void
+     */
+    private function save()
     {
-        if (Input::post("action") == "save" && Input::post("title")) {
-            $monthly_price = (double)Input::post("monthly-price");
-            if ($monthly_price < 0) {
-                $monthly_price = 0;
-            }
+        $this->resp->result = 0;
+        $AuthUser = $this->getVariable("AuthUser");
+        $Package = $this->getVariable("Package");
 
-            $annual_price = (double)Input::post("annual-price");
-            if ($annual_price < 0) {
-                $annual_price = 0;
-            }
+        // Check if this is new or not
+        $is_new = !$Package->isAvailable();
 
-            if (Input::post("accounts-unlimited")) {
-                $accounts = -1;
+        // Check required fields
+        if (!Input::post("title")) {
+            $this->resp->msg = __("Missing some of required data.");
+            $this->jsonecho();
+        }
+
+
+        // Prices
+        $monthly_price = (double)Input::post("monthly-price");
+        if ($monthly_price < 0) {
+            $monthly_price = 0;
+        }
+
+        $annual_price = (double)Input::post("annual-price");
+        if ($annual_price < 0) {
+            $annual_price = 0;
+        }
+
+        // Options
+        $options = [];
+
+        // Storage
+        $storage_total = (double)Input::post("storage-total");
+            if ($storage_total < 0 && $storage_total != "-1") {
+                $storage_total = 0;
+            }
+            if ($storage_total != "-1") {
+                $storage_total = number_format($storage_total, 2, ".", "");
+            }
+        $storage_file = (double)Input::post("storage-file");
+            if ($storage_file < 0 && $storage_file != "-1") {
+                $storage_file = 0;
+            }
+            if ($storage_file != "-1") {
+                $storage_file = number_format($storage_file, 2, ".", "");
+            }
+        $options["storage"] = [
+            "total" => $storage_total,
+            "file" => $storage_file
+        ];
+        
+        // Accounts
+        $accounts = (int)Input::post("accounts");
+        if ($accounts < 0 && $accounts != "-1") {
+            $accounts = 0;
+        }
+        $options["max_accounts"] = $accounts;
+
+        // File pickers
+        $options["file_pickers"] = [
+            "dropbox" => (boolean)Input::post("dropbox"),
+            "onedrive" => (boolean)Input::post("onedrive"),
+            "google_drive" => (boolean)Input::post("google-drive")
+        ];
+
+        // Post Types
+        $options["post_types"] = [
+            "timeline_photo" => (boolean)Input::post("timeline-photo"),
+            "timeline_video" => (boolean)Input::post("timeline-video"),
+
+            "story_photo" => (boolean)Input::post("story-photo"),
+            "story_video" => (boolean)Input::post("story-video"),
+
+            "album_photo" => (boolean)Input::post("album-photo"),
+            "album_video" => (boolean)Input::post("album-video"),
+        ];
+
+        // Other options
+        $options["spintax"] = (boolean)Input::post("spintax");
+        $options["modules"] = Input::post("modules");
+        
+        $Package->set("title", Input::post("title"))
+                ->set("monthly_price", $monthly_price)
+                ->set("annual_price", $annual_price)
+                ->set("settings", json_encode($options))
+                ->set("is_public", Input::post("invisible") ? 0 : 1)
+                ->save();
+
+
+        // Update subscribers
+        if (!$is_new && Input::post("update-subscribers")) {
+            DB::table(TABLE_PREFIX.TABLE_USERS)
+              ->where("package_subscription", "=", 1)
+              ->where("package_id", "=", $Package->get("id"))
+              ->update(["settings" => json_encode($options)]);
+        }
+
+
+
+        $this->resp->result = 1;
+        if ($is_new) {
+            $this->resp->msg = __("Package added successfully! Please refresh the page.");
+            $this->resp->reset = true;
+        } else {
+            if (Input::post("update-subscribers")) {
+                $this->resp->msg = __("Changes saved and subscribers updated!");    
             } else {
-                $accounts = (int)Input::post("accounts");
-                if ($accounts < 0) {
-                    $accounts = 0;
-                }
-            }
-
-            $Package = $this->getVariable("Package");
-            $Package->set("title", Input::post("title"))
-                    ->set("monthly_price", $monthly_price)
-                    ->set("annual_price", $annual_price)
-                    ->set("settings", json_encode([
-                        "max_accounts" => $accounts,
-                        "file_pickers" => [
-                            "dropbox" => (boolean)Input::post("dropbox"),
-                            "onedrive" => (boolean)Input::post("onedrive"),
-                        ],
-                        "post_types" => [
-                            "timeline_photo" => (boolean)Input::post("timeline-photo"),
-                            "timeline_video" => (boolean)Input::post("timeline-video"),
-                            "story_photo" => (boolean)Input::post("story-photo")
-                        ]
-                    ]))->save();
-
-
-
-            $Route = $this->getVariable("Route");
-            if (isset($Route["params"]["id"])) {
-                $this->setVariable("FormSuccess", true);
-            } else {
-                header("Location: ".APPURL."/packages");
-                exit;
+                $this->resp->msg = __("Changes saved!");
             }
         }
+        $this->jsonecho();
     }
 }

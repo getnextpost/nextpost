@@ -31,7 +31,7 @@
                                 If you're upgrading the app, please select the current installed version
                                 from the dropdown list. <br><br>
                                 Please read <a href="https://codecanyon.net/item/nextpost-auto-post-schedule-manage-your-instagram-multi-accounts-php-script/19456996" target="_blank">release notes</a> 
-                                and <a href="http://docs.thepostcode.co/nextpost" target="_blank">upgrade instruction</a> before upgrading!
+                                and <a href="http://docs.getnextpost.io" target="_blank">upgrade instruction</a> before upgrading!
                             </div>
                         </div>
 
@@ -39,6 +39,7 @@
                             <select name="upgrade" class="input">
                                 <option value="">No, I'm not upgrading</option>
                                 <option value="1.0">Yes, uprade from version 1.0</option>
+                                <option value="2.0">Yes, uprade from version 2.0</option>
                             </select>
                         </div>
                     </div>

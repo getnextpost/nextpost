@@ -23,7 +23,7 @@
 
 		// Load the drive API
 		gapi.client.setApiKey(this.apiKey);
-		gapi.client.load('drive', 'v2', this._driveApiLoaded.bind(this));
+		gapi.client.load('drive', 'v3', this._driveApiLoaded.bind(this));
 		google.load('picker', '1', { callback: this._pickerApiLoaded.bind(this) });
 	}
 
@@ -49,8 +49,12 @@
 		 */
 		_showPicker: function() {
 			var accessToken = gapi.auth.getToken().access_token;
+			var view = new google.picker.View(google.picker.ViewId.DOCS_IMAGES_AND_VIDEOS);
+		        view.setMimeTypes("image/png,image/jpeg,image/jpg,video/mp4");
+
 			this.picker = new google.picker.PickerBuilder().
-				addView(google.picker.ViewId.DOCS_IMAGES_AND_VIDEOS).
+				hideTitleBar().
+				addView(view).
 				setAppId(this.clientId).
 				setOAuthToken(accessToken).
 				setCallback(this._pickerCallback.bind(this)).
@@ -67,7 +71,8 @@
 				var file = data[google.picker.Response.DOCUMENTS][0],
 					id = file[google.picker.Document.ID],
 					request = gapi.client.drive.files.get({
-						fileId: id
+						fileId: id,
+						fields: "id,mimeType,size,fileExtension"
 					});
 					
 				request.execute(this._fileGetCallback.bind(this));

@@ -59,34 +59,23 @@
 				}
 
 				if (!empty($fields) && count($fields) > 1) {
-					$field = $fields[0];
+					$column = $fields[0];
+					
 
 					array_shift($fields);
 					$total = count($fields);
-					$val = new stdClass;
-					$ref = &$val;
-					$tree = $field;
-
-
-					for ($i = 0; $i < $total; $i++) {
-						$current_field = $fields[$i];
-						$tree .= "." . $current_field;
-
-						if ($i+1 == $total) {
-							$ref->$current_field = $value;	
-						} else if ($this->get($tree)) {
-							$ref->$current_field = $this->get($tree);
-						} else {
-							$ref->$current_field = new stdClass;
-						}
-						$ref = &$val->{$fields[$i]};
+					
+					$newval = $value;
+					for ($i = $total-1; $i >= 0 ; $i--) {
+						$newval = array($fields[$i] => $newval);
 					}
 
-					if($this->get($field) && json_decode($this->get($field), true)) {
-						$this->data[$field] = json_encode(array_merge(json_decode($this->get($field), true), (array)$val));
-					} else {
-						$this->data[$field] = json_encode($val);
+					$currentval = json_decode($this->get($column), true);
+					if (!$currentval) {
+						$currentval = array();
 					}
+
+					$this->data[$column] = json_encode(array_replace_recursive($currentval, $newval));
 				} else {
 					$this->data[$field] = $value;
 				}
@@ -106,14 +95,15 @@
 		public function get($field, $parse=true)
 		{
 			if (is_string($field) && $field) {
-				if($parse)
+				if($parse) {
 					$fields = explode(".", $field);
+				}
 
 				if (!empty($fields) && count($fields) > 1) {
-					$field = $fields[0];
+					$column = $fields[0];
 
-					if (isset($this->data[$field]) && is_string($field) && $field) {
-						$parsedjson = @json_decode($this->data[$field]);
+					if (isset($this->data[$column]) && is_string($column) && $column) {
+						$parsedjson = @json_decode($this->data[$column]);
 
 						if ($parsedjson) {
 							array_shift($fields);
@@ -137,7 +127,6 @@
 					}
 				}
 			}
-
 
 			return null;
 		}

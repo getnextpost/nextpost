@@ -13,31 +13,50 @@ class Controller
     protected $variables;
 
     /**
+     * JSON output response holder
+     * @var \stdClass
+     */
+    protected $resp;
+
+    /**
      * Initialize variables
      * @param array $variables  [description]
      */
     public function __construct($variables = array())
     {
         $this->variables = array();
+        $this->resp = new stdClass;
     }
 
 
     /**
      * Get model
-     * @param  string $name name of model
+     * @param  string|array $name name of model
      * @param  array|string $args Array of arguments for model constructor
      * @return null|mixed       
      */
     public static function model($name, $args=array())
     {
-        if (file_exists(APPPATH."/models/".$name."Model.php")) {
-            require_once APPPATH."/models/".$name."Model.php";
+        if (is_array($name)) {
+            if (count($name) != 2) {
+                throw new Exception('Invalid parameter');
+            }
+
+            $file = $name[0];
+            $class = $name[1];
+        } else {
+            $file = APPPATH."/models/".$name."Model.php";
+            $class = $name."Model";
+        }
+
+        if (file_exists($file)) {
+            require_once $file;
 
             if (!is_array($args)) {
                 $args = array($args);
             }
 
-            $reflector = new ReflectionClass($name."Model");
+            $reflector = new ReflectionClass($class);
             return $reflector->newInstanceArgs($args);
         }
 
@@ -47,7 +66,7 @@ class Controller
     /**
      * View
      * @param  string $view name of view file
-     * @param  mixed $data 
+     * @param  string $context 
      * @return void       
      */
     public function view($view, $context = "app")
@@ -62,8 +81,11 @@ class Controller
                 break;
 
             case "site":
-                $path = active_theme_path() . "/" . $view .".php";
+                $path = active_theme_path() . "/views/" . $view .".php";
                 break;
+
+            default: 
+                $path = $view;
         }
 
 
@@ -91,5 +113,22 @@ class Controller
     public function getVariable($name)
     {
         return isset($this->variables[$name]) ? $this->variables[$name] : null;
+    }
+
+
+    /**
+     * Print json(or jsonp) string and exit;
+     * @return void 
+     */
+    protected function jsonecho($resp = null)
+    {
+        if (is_null($resp)) {
+            $resp = $this->resp;
+        }
+        
+        echo Input::get("callback") ? 
+                Input::get("callback")."(".json_encode($resp).")" : 
+                    json_encode($resp);
+        exit;
     }
 }

@@ -9,22 +9,26 @@ class PostController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser")){
+        $AuthUser = $this->getVariable("AuthUser");
+        $Route = $this->getVariable("Route");
+
+        // Auth
+        if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
-        } else if ($this->getVariable("AuthUser")->isExpired()) {
+        } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;
         }
 
-        $Route = $this->getVariable("Route");
-        if (isset($Route["params"]["id"])) {
-            $Post = Controller::model("Post", $Route["params"]["id"]);
+        // Identify post
+        if (isset($Route->params->id)) {
+            $Post = Controller::model("Post", $Route->params->id);
+            $allowed_statuses = ["scheduled", "failed"];
 
-            if (
-                !$Post->isAvailable() || // Post is not available
-                $Post->get("status") != "saved" ||  // Post is already scheduled, published or failed
-                $Post->get("user_id") != $this->getVariable("AuthUser")->get("id")
+            if (!$Post->isAvailable() || // Post is not available
+                !in_array($Post->get("status"), $allowed_statuses) ||  // Post is already published or processing now
+                $Post->get("user_id") != $AuthUser->get("id")
             ) {
                 header("Location: ".APPURL."/post");
                 exit;
@@ -32,178 +36,347 @@ class PostController extends Controller
         } else {
             $Post = Controller::model("Post");
         }
-        $this->setVariable("Post", $Post);
 
+        // Get my accounts
         $Accounts = Controller::model("Accounts");
-            $Accounts->where("user_id", "=", $this->getVariable("AuthUser")->get("id"))
-                     ->orderBy("username","DESC")
+            $Accounts->where("user_id", "=", $AuthUser->get("id"))
+                     ->where("login_required", "=", 0)
+                     ->orderBy("username","ASC")
                      ->fetchData();
-        $this->setVariable("Accounts", $Accounts)
-             ->setVariable("FFMPEG", isFFMPEGInstalled());
+        
+        $this->setVariable("Post", $Post)
+             ->setVariable("Accounts", $Accounts)
+             ->setVariable("isVideoExtenstionsLoaded", isVideoExtenstionsLoaded())
+             ->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
 
-        $this->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
-
-        if (in_array(Input::post("action"), array("post", "schedule", "save"))) {
+        if (Input::post("action") == "post") {
             $this->post();
         }
-
         $this->view("post");
     }
 
 
     /**
-     * Save OR Publish OR Schedule post
+     * Publish or Schedule post
+     * @return void 
      */
-    public function post()
+    private function post()
     {
-        $Response = new stdClass;
-        $valid = true;
+        $this->resp->result = 0;
 
-        // Check if an array of account ids has been sent 
+        $AuthUser = $this->getVariable("AuthUser");
+        $Post = $this->getVariable("Post");
+        $is_new = !$Post->isAvailable();
+        $isVideoExtenstionsLoaded = $this->getVariable("isVideoExtenstionsLoaded");
+        $Accounts = $this->getVariable("Accounts");
+
+        // Emojione Client
+        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
+
+
+
+        // Ckeck post type
+        $type = Input::post("type");
+        if (!in_array($type, ["timeline", "story", "album"])) {
+            $type = "timeline";
+        }
+
+
+
+        // Check media ids
+        $media_ids = explode(",", Input::post("media_ids"));
+        foreach ($media_ids as $i => $id) {
+            if ((int)$id < 1) {
+                unset($media_ids[$i]);
+            } else {
+                $id = (int)$id;
+            }
+        }
+
+        $query = DB::table(TABLE_PREFIX.TABLE_FILES)
+               ->where("user_id", "=", $AuthUser->get("id"))
+               ->whereIn("id", $media_ids);
+        $res = $query->get();
+
+        $valid_media_ids = [];
+        $media_data = [];
+        foreach ($res as $m) {
+            $valid_media_ids[] = $m->id;
+            $media_data[$m->id] = $m;
+        }
+
+        foreach ($media_ids as $i => $id) {
+            if (!in_array($id, $valid_media_ids)) {
+                unset($media_ids[$i]);
+            }
+        }
+
+        if ($type == "album" && count($media_ids) < 2) {
+            $this->resp->msg = __("Please select at least 2 media this album post.");
+            $this->jsonecho();
+        } else if ($type == "story" && count($media_ids) < 1) {
+            $this->resp->msg = __("Please select one media for this story post.");
+            $this->jsonecho();
+        } else if ($type == "timeline" && count($media_ids) < 1) {
+            $this->resp->msg = __("Please select one media for this post.");
+            $this->jsonecho();
+        }
+
+        switch ($type) {
+            case "timeline":
+            case "story":
+                $media_ids = array_slice($media_ids, 0, 1);
+                break;
+
+            case "album":
+                $media_ids = array_slice($media_ids, 0, 10);
+                break;
+            
+            default:
+                $media_ids = array_slice($media_ids, 0, 1);
+                break;
+        }
+
+
+
+        // Check caption
+        $caption = Input::post("caption");
+        $caption = $Emojione->shortnameToUnicode($caption);
+        $caption = mb_substr($caption, 0, 2200);
+        $caption = $Emojione->toShort($caption);
+
+
+
+        // Check accounts
         $account_ids = Input::post("accounts");
         if (!is_array($account_ids)) {
             $account_ids = array($account_ids);
         }
 
+        $all_account_ids = [];
+        $account_data = [];
+        foreach ($Accounts->getDataAs("Account") as $a) {
+            $all_account_ids[] = $a->get("id");
+            $account_data[$a->get("id")] = $a;
+        }
 
-        if (Input::post("action") == "save") {
-            // Check required data
-            if (!Input::post("title")) {
-                $Response->result = 101;
-                $Response->msg = "Post title is required!";
-                $valid = false;
+        foreach ($account_ids as $i => $id) {
+            if (!in_array($id, $all_account_ids)) {
+                unset($account_ids[$i]);
             }
-        } else if (in_array(Input::post("action"), array("post", "schedule"))) {
-            // Check reuired data
-            if (!Input::post("media_url") || empty(Input::post("accounts"))) {
-                $Response->result = 102;
-                $Response->msg = "Media URL and Account IDs are required!";
-                $valid = false;
-            }
+        }
 
-            // Validate media URL
-            if (!filter_var(Input::post("media_url"), FILTER_VALIDATE_URL)) {
-                $Response->result = 103;
-                $Response->msg = "Media URL is not valid!";
-                $valid = false;   
-            }
+        if (!$account_ids) {
+            $this->resp->msg = __("Please select at least one Instagram account.");
+            $this->jsonecho();
+        }
+        
 
-            // Validate account IDs
-            $a = array(); // Unique account ids
-            foreach ($account_ids as $id) {
-                $id = (int)$id;
-                if ($id > 0 && !in_array($id, $a)) {
-                    $a[] = $id;
-                }
-            }
 
-            $Accounts = Controller::model("Accounts");
-            $Accounts->where("user_id", "=", $this->getVariable("AuthUser")->get("id"))
-                     ->whereIn("id", $a)
-                     ->fetchData();
+        // Check schedule
+        $is_scheduled = (bool)Input::post("is_scheduled");
+        $user_datetime_format = Input::post("user_datetime_format");
+        if (!$user_datetime_format) {
+            $user_datetime_format = $AuthUser->get("preferences.dateformat") 
+                                  . " "
+                                  . ($AuthUser->get("preferences.timeformat") == "24" ? 
+                                     "H:i" : "h:i A");
+        }
 
-            $account_ids = array(); // Valid account ids
-            foreach ($Accounts->getData() as $account) {
-                if ($account->user_id == $this->getVariable("AuthUser")->get("id")) {
-                    $account_ids[] = $account->id;
-                }
+        $timezone = $AuthUser->get("preferences.timezone");
+        $schedule_date = Input::post("schedule_date");
+        if ($is_scheduled) {
+            if (isValidDate($schedule_date, $user_datetime_format)) {
+                $schedule_date = \DateTime::createFromFormat($user_datetime_format, $schedule_date, new DateTimeZone($timezone));
+                $schedule_date->setTimezone(new DateTimeZone("UTC"));
+            } else {
+                $is_scheduled = false;
             }
-
-            if (empty($account_ids)) {
-                $Response->result = 104;
-                $Response->msg = "Account IDs are not valid!";
-                $valid = false;
-            }
-        } else {
-            $valid = false;
-            $Response->msg = "Action is not defined!";
-            $Response->result = 105;
         }
 
 
-        if ($valid) {
-            $Post = $this->getVariable("Post");
+        // Define status
+        $status = $is_scheduled ? "scheduled" : "publishing";
 
-            /// Check post type
-            $type = Input::post("type");
-            if (!in_array($type, array("photo", "story", "video"))) {
-                $type = "photo";
+
+        // Check permissions
+        foreach ($media_ids as $id) {
+            $media = $media_data[$id];
+            $ext = strtolower(pathinfo($media->filename, PATHINFO_EXTENSION));
+
+            if (in_array($ext, ["mp4"])) {
+                if (!$isVideoExtenstionsLoaded) {
+                    $this->resp->msg = __("It's not possible to post video files right now!");
+                    $this->jsonecho();    
+                }
+
+                $permission = "settings.post_types.".$type."_video";
+            } else if (in_array($ext, ["jpg", "jpeg", "png"])) {
+                $permission = "settings.post_types.".$type."_photo";
+            } else {
+                $this->resp->msg = __("Oops! An error occured. Please try again later!");
+                $this->jsonecho();
             }
 
-            // Check schedule date
-            $schedule_date = date("Y-m-d H:i:s");
-            $schedule_date = new DateTime($schedule_date);
-            if (Input::post("is_scheduled") && isValidDate(Input::post("schedule_date"), "Y-m-d H:i")) {
-                $schedule_date = Input::post("schedule_date");
-                $schedule_date = new DateTime($schedule_date, new DateTimeZone($this->getVariable("AuthUser")->get("time_zone")));
-                $schedule_date->setTimezone(new DateTimeZone("UTC"));
+            if (!$AuthUser->get($permission)) {
+                $permission_errors = [
+                    "settings.post_types.timeline_video" => __("You don't have a permission for video posts."),
+                    "settings.post_types.story_video" => __("You don't have a permission for story videos."),
+                    "settings.post_types.album_video" => __("You don't have a permission for videos in album."),
+                    "settings.post_types.timeline_photo" => __("You don't have a permission for photo posts."),
+                    "settings.post_types.story_photo" => __("You don't have a permission for story photos."),
+                    "settings.post_types.album_photo" => __("You don't have a permission for photos in album.")
+                ];
+
+                if (isset($permission_errors[$permission])) {
+                    $msg = $permission_errors[$permission];
+                } else {
+                    $msg = __("You don't have a permission for this kind of post.");
+                }
+
+                $this->resp->msg = $msg;
+                $this->jsonecho();
             }
-
-            // Define status
-            switch (Input::post("action")) {
-                case "post":
-                    $status = "publishing";
-                    break;
-
-                case "schedule":
-                    $status = "scheduled";
-                    break;
-
-                case "save":
-                    $status = "saved";
-                    break;
-                
-                default:
-                    $status = "saved";
-                    break;
-            }
+        }
 
 
-            // Emojione Client
-            $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
+        // If post exists, get create date and remove it
+        // It will be created again as a new post
+        if ($is_new) {
+            $create_date = date("Y-m-d H:i:s");
+        } else {
+            $create_date = $Post->get("create_date");
+            $old_post_id = $Post->get("id");
+            $Post->remove();
+        }
 
-            // Save post
+
+        $posts = [];
+        foreach ($account_ids as $aid) {
+
+            // Create new post
+            $Post = Controller::model("Post");
             $Post->set("status", $status)
-                 ->set("user_id", $this->getVariable("AuthUser")->get("id"))
+                 ->set("user_id", $AuthUser->get("id"))
                  ->set("type", $type)
-                 ->set("title", Input::post("title"))
-                 ->set("caption", $Emojione->toShort(Input::post("caption")))
-                 ->set("media_url", Input::post("media_url"))
-                 ->set("accounts", implode(",", $account_ids))
-                 ->set("is_scheduled", Input::post("is_scheduled") ? 1 : 0)
-                 ->set("schedule_date", $schedule_date->format("Y-m-d H:i:s"))
-                 ->save();
+                 ->set("caption", $caption)
+                 ->set("media_ids", implode(",", $media_ids))
+                 ->set("account_id", $aid)
+                 ->set("is_scheduled", $is_scheduled)
+                 ->set("create_date", $create_date);
 
 
-            if ($Post->get("status") == "publishing") {
-                // Publish post to Instagram
-                $i = new InstagramController;
-                $r = $i->publish($Post);
+            if ($is_scheduled) {
+                $Post->set("schedule_date", $schedule_date->format("Y-m-d H:i:s"));
+            } else {
+                $Post->set("schedule_date", date("Y-m-d H:i:s"));
+            }
+            
+            $Post->save();
 
-                if ($r) {
-                    if ($r["status"] == "published") {
-                        $Response->result = 1;
-                    } else if ($r["status"] == "failed_partially") {
-                        $Response->result = 2;
-                    } else if ($r["status"] == "failed") {
-                        $Response->result = 106;
-                        $Response->msg = $r["data"]["msg"];
-                    } else {
-                        $Response->result = 107;
-                        $Response->msg = "Oops! Unknown error occured!";
+            $posts[] = $Post;
+        }
+        
+
+
+        if ($status == "scheduled") {
+            $date = new Moment\Moment($Post->get("schedule_date"), date_default_timezone_get());
+            $date->setTimezone($AuthUser->get("preferences.timezone"));
+            $format = $AuthUser->get("preferences.dateformat") . " "
+                    . ($AuthUser->get("preferences.timeformat") == "24" ? "H:i" : "h:i A");
+
+            $this->resp->result = 1;
+            if ($is_new) {
+                $this->resp->msg = __("Post has been scheduled to %s", $date->format($format));
+            } else {
+                $this->resp->msg = __("Post has been re-scheduled to %s", $date->format($format));
+            }
+            $this->jsonecho();
+        } else {
+            // Publish posts to Instagram
+            $results = [
+                "success" => [],
+                "fail" => []
+            ];
+
+
+            foreach ($posts as $Post) {
+                try {
+                    $ig_media_code = InstagramController::publish($Post);
+
+                    $results["success"][] = [
+                        "account_id" => $Post->get("account_id"),
+                        "username" => $account_data[$Post->get("account_id")]->get("username"),
+                        "url" => "https://www.instagram.com/p/".$ig_media_code
+                    ];
+                } catch (\Exception $e) {
+                    $results["fail"][] = [
+                        "account_id" => $Post->get("account_id"),
+                        "username" => $account_data[$Post->get("account_id")]->get("username"),
+                        "url" => APPURL."/post/".$Post->get("id"),
+                        "msg" => $e->getMessage()
+                    ];
+                }
+            }
+
+            if (!empty($results["success"]) && empty($results["fail"])) {
+                // Published all posts
+                $this->resp->result = 1;
+                if (count($posts) > 1) {
+                    $this->resp->msg = __("Post published successfully! Click on the usernames to view the published posts.");
+                    $this->resp->details = [];
+                    foreach ($results["success"] as $r) {
+                        $r["type"] = "success";
+                        $this->resp->details[] = $r;
                     }
                 } else {
-                    $Response->result = 108;
-                    $Response->msg = "Oops! Unknown error occured!";
+                    $this->resp->msg = __("Post published successfully! <a href='%s'>View post</a>", 
+                                          $results["success"][0]["url"]);
+                }
+            } else if (!empty($results["fail"]) && empty($results["success"])) {
+                // Failed for all posts
+                $this->resp->result = -1;
+
+                $this->resp->details = [];
+                foreach ($results["fail"] as $r) {
+                    $r["type"] = "fail";
+                    $this->resp->details[] = $r;
+                }
+                
+                if (count($posts) > 1) {
+                    $this->resp->msg = __("Failed to publish the post! Click on the usernames to view the failed posts.");
+                } else {
+                    // There is only one most, remove it
+                    // There no need to keep it as a failed post
+                    if (count($posts) == 1) {
+                        if ($is_new) {
+                            $posts[0]->remove();
+                        } else {
+                            $posts[0]->updateId($old_post_id);
+                        }
+                    }
+                    $this->resp->msg = $results["fail"][0]["msg"];
                 }
             } else {
-                $Response->result = 1;
-            }
-        }
+                // Published for some and failed for rest
+                // Number of posts is definitely bigger than one
+                $this->resp->result = 2;
+                $this->resp->msg = __("Post successfully published only for some accounts.");
+                $this->resp->details = [];
+                
+                foreach ($results["success"] as $r) {
+                    $r["type"] = "success";
+                    $this->resp->details[] = $r;
+                }
 
-        // Print result
-        echo Input::get("callback") ? Input::get("callback")."(".json_encode($Response).")" 
-                                    : json_encode($Response);
-        exit;
+                foreach ($results["fail"] as $r) {
+                    $r["type"] = "fail";
+                    $this->resp->details[] = $r;
+                }
+            }
+
+
+            $this->jsonecho();
+        }
     }
 }

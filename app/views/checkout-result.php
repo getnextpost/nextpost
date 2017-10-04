@@ -15,13 +15,14 @@
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
 
-        <title><?= __("Checkout result") ?></title>
+        <title><?= __("Checkout Result") ?></title>
     </head>
 
     <body>
         <?php require_once(APPPATH.'/views/fragments/checkout-result.fragment.php'); ?>
-    
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){

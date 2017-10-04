@@ -9,42 +9,61 @@ class PackagesController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser") || !$this->getVariable("AuthUser")->isAdmin()){
-            header("Location: ".APPURL."/packages");
+        $AuthUser = $this->getVariable("AuthUser");
+
+        // Auth
+        if (!$AuthUser){
+            header("Location: ".APPURL."/login");
             exit;
-        } else if ($this->getVariable("AuthUser")->isExpired()) {
+        } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
+            exit;
+        } else if (!$AuthUser->isAdmin()) {
+            header("Location: ".APPURL."/post");
             exit;
         }
 
+        // Get packages
         $Packages = Controller::model("Packages");
-            $Packages->orderBy("id","ASC")
+            $Packages->setPageSize(10)
+                     ->setPage(Input::get("page"))
+                     ->orderBy("id","DESC")
                      ->fetchData();
+
         $this->setVariable("Packages", $Packages)
              ->setVariable("Settings", Controller::model("GeneralData", "site-settings"));
 
-        
-        $this->removePackage();
+        if (Input::post("action") == "remove") {
+            $this->remove();
+        }
         $this->view("packages");
     }
 
 
-
-    public function removePackage()
+    /**
+     * Remove Package
+     * @return void 
+     */
+    private function remove()
     {
-        if (Input::post("action") == "remove") {
-            $Response = new stdClass;
-            $Package = Controller::model("Package", Input::post("id"));
+        $this->resp->result = 0;
+        $AuthUser = $this->getVariable("AuthUser");
 
-            if ($Package->isAvailable() && $Package->get("type") != 1) {
-                $Package->delete();
-                $Response->result = 1;
-            }
-
-            echo Input::get("callback") ? 
-                    Input::get("callback")."(".json_encode($Response).")" : 
-                        json_encode($Response);
-            exit;
+        if (!Input::post("id")) {
+            $this->resp->msg = __("ID is requred!");
+            $this->jsonecho();
         }
+        
+        $Package = Controller::model("Package", Input::post("id"));
+
+        if (!$Package->isAvailable()) {
+            $this->resp->msg = __("Package doesn't exist!");
+            $this->jsonecho();
+        }
+
+        $Package->delete();
+
+        $this->resp->result = 1;
+        $this->jsonecho();
     }
 }

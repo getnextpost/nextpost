@@ -15,27 +15,35 @@
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
 
-        <title><?= __($Package->isAvailable() ? "Edit Package" : "New Package") ?></title>
+        <title><?= $Package->isAvailable() ? htmlchars($Package->get("title")) : __("New Package") ?></title>
     </head>
 
-    <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
+    <body>
         <?php 
             $Nav = new stdClass;
             $Nav->activeMenu = "packages";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/topbar.fragment.php');  ?>
+        <?php 
+            $TopBar = new stdClass;
+            $TopBar->title = __("Packages");
+            $TopBar->btn = array(
+                "icon" => "sli sli-drawer",
+                "title" => __("Add new"),
+                "link" => APPURL."/packages/new"
+            );
+            require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
+        ?>
 
-        <div id="main">
-            <?php require_once(APPPATH.'/views/fragments/package.fragment.php'); ?>
-        </div>
-    
+        <?php require_once(APPPATH.'/views/fragments/package.fragment.php'); ?>
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
-                NextPost.Package();
+                NextPost.PackageForm();
             })
         </script>
 

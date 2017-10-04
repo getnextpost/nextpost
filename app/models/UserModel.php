@@ -73,11 +73,13 @@
 	    		"firstname" => "",
 	    		"lastname" => "",
 	    		"package_id" => "0",
+	    		"package_subscription" => "0",
 	    		"settings" => "{}",
-	    		"time_zone" => "UTC",
+	    		"preferences" => "{}",
 	    		"is_active" => "0",
 	    		"expire_date" => date("Y-m-d H:i:s"),
 	    		"date" => date("Y-m-d H:i:s"),
+	    		"data" => '{}',
 	    	);
 
 
@@ -108,11 +110,13 @@
 		    		"firstname" => $this->get("firstname"),
 		    		"lastname" => $this->get("lastname"),
 		    		"package_id" => $this->get("package_id"),
+		    		"package_subscription" => $this->get("package_subscription"),
 		    		"settings" => $this->get("settings"),
-		    		"time_zone" => $this->get("time_zone"),
+		    		"preferences" => $this->get("preferences"),
 		    		"is_active" => $this->get("is_active"),
 		    		"expire_date" => $this->get("expire_date"),
 		    		"date" => $this->get("date"),
+		    		"data" => $this->get("data"),
 		    	));
 
 	    	$this->set("id", $id);
@@ -141,11 +145,13 @@
 		    		"firstname" => $this->get("firstname"),
 		    		"lastname" => $this->get("lastname"),
 		    		"package_id" => $this->get("package_id"),
+		    		"package_subscription" => $this->get("package_subscription"),
 		    		"settings" => $this->get("settings"),
-		    		"time_zone" => $this->get("time_zone"),
+		    		"preferences" => $this->get("preferences"),
 		    		"is_active" => $this->get("is_active"),
 		    		"expire_date" => $this->get("expire_date"),
 		    		"date" => $this->get("date"),
+		    		"data" => $this->get("data"),
 		    	));
 
 	    	return $this;
@@ -181,7 +187,8 @@
 
 
 	    /**
-	     * Can this user edit another user's data
+	     * Checks if this user can edit another user's data
+	     * 
 	     * @param  UserModel $User Another user
 	     * @return boolean          
 	     */
@@ -216,7 +223,7 @@
 	    	if ($this->isAvailable()) {
 	    		$ed = new DateTime($this->get("expire_date"));
 	    		$now = new DateTime();
-	    		if ($ed>=$now) {
+	    		if ($ed > $now) {
 	    			return false;
 	    		}
 	    	}

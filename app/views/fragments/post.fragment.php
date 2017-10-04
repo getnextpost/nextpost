@@ -1,222 +1,355 @@
-        <div id="post">
+        <?php 
+            $media_ids = [];
+
+            if ($Post->get("media_ids")) {
+                $ids = explode(",", $Post->get("media_ids"));
+                foreach ($ids as $id) {
+                    $id = (int)$id;
+                    if ($id > 0) {
+                        $media_ids[] = $id;
+                    }
+                }
+            }
+        ?>
+
+        <div class='skeleton' id="post">
             <form action="javascript:void(0)" 
-                data-url="<?= APPURL."/post".($Post->isAvailable() ? "/".$Post->get("id") : "") ?>"
-                data-media-validator="<?= APPURL."/media-validator" ?>">
-                <input type="hidden" name="type" value="photo">
-                <input type="hidden" name="title" value="<?= htmlchars($Post->get("title")) ?>">
+                  data-url="<?= APPURL."/post" ?>"
+                  data-post-id="<?= $Post->get("id") ?>">
+
+                <input type="hidden" name="media-ids" value="<?= implode(",", $media_ids) ?>">
 
                 <div class="container-1200">
-                    <div class="row clearfix">
-                        <div class="left-section">
-                            <div class="wrapper">
-                                <div class="section active" data-diff="0">
-                                    <div class="header clearfix">
-                                        <h1 class="title"><?= __($Post->isAvailable() ? 'Edit Post' : 'New Post') ?></h1>
+                    <div class="row">
+                        <?php if ($Post->get("status") == "failed"): ?>
+                            <div class="post-prev-fail-note">
+                                <div class="title"><?= __("This post has been failed to publish previously because of the following reason:") ?></div>
+                                <div class="error"><?= $Post->get("data") ?></div>
+                            </div>
+                        <?php endif ?>
 
-                                        <div class="posttype clearfix">
-                                            <?php $type = $Post->isAvailable() ? $Post->get("type") : "photo"; ?>
+                        <div class="post-types clearfix">
+                            <?php 
+                                $allowed = [
+                                    "timeline" => [],
+                                    "story" => [],
+                                    "album" => [],
+                                ];
 
-                                            <?php if ($AuthUser->get("settings.post_types.timeline_photo")): ?>
-                                                <a href="javascript:void(0)" class="small oval button <?= $type == "photo" ? "active" : "grey" ?>" data-type="photo"><?= __('Photo') ?></a>
-                                            <?php endif ?>
+                                $types = $AuthUser->get("settings.post_types");
+                                foreach ($types as $key => $val) {
+                                    if ($val) {
+                                        $p = explode("_", $key, 2);
+                                        if (isset($allowed[$p[0]])) {
+                                            if ($p[1] == "video") {
+                                                if ($isVideoExtenstionsLoaded) {
+                                                    $allowed[$p[0]][] = __("Video");
+                                                }
+                                            } else {
+                                                $allowed[$p[0]][] = __("Photo");
+                                            }
+                                        }
+                                    }
+                                }
 
-                                            <?php if ($AuthUser->get("settings.post_types.story_photo")): ?>
-                                                <a href="javascript:void(0)" class="small oval button <?= $type == "story" ? "active" : "grey" ?>" data-type="story"><?= __('Story Photo') ?></a>
-                                            <?php endif ?>
+                                $type = $Post->isAvailable() ? $Post->get("type") : null; 
+                            ?>
 
-                                            <?php if ($this->getVariable("FFMPEG") && $AuthUser->get("settings.post_types.timeline_video")): ?>
-                                                <a href="javascript:void(0)" class="small oval button <?= $type == "video" ? "active" : "grey" ?>" data-type="video"><?= __('Video') ?></a>
-                                            <?php endif ?>
+                            <label>
+                                <input name="type" value="timeline" type="radio" 
+                                       <?= $type=="timeline" ? "checked" : "" ?>
+                                       <?= empty($allowed["timeline"]) ? "disabled" : "" ?>>
+                                <div>
+                                    <span class="sli sli-camera icon"></span>
+
+                                    <div class="type">
+                                        <div class="name">
+                                            <span class="hide-on-small-only"><?= __("Add Post") ?></span>
+                                            <span class="hide-on-medium-and-up"><?= __("Post") ?></span>
                                         </div>
-                                    </div>
-
-                                    <div class="controls clearfix">
-                                        <div class="mini-preview">
-                                            <div>
-                                                <div class="preview-img none"></div>
-                                                <video src="#" playsinline autoplay muted loop class="preview-video none"></video>
-                                            </div>
-                                        </div> 
-
-                                        <div class="right-side">
-                                            <div class="mb-20">
-                                                <label class="form-label"><?= __('Write a caption') ?></label>
-                                                <div class="caption input" contenteditable="true"><?= htmlchars($Post->get("caption")) ?></div>
-                                            </div>
-
-                                            <div class="choose-file mb-20 full">
-                                                <div class="cloud clearfix">
-                                                    <?php if ($AuthUser->get("settings.file_pickers.dropbox") && $Integrations->get("data.dropbox.api_key")): ?>
-                                                        <a class="mdi mdi-dropbox cloud-picker" 
-                                                           href="javascript:void(0)"
-                                                           data-service="dropbox"
-                                                           data-acceptor=":input[name='media-url']"></a>
-                                                    <?php endif; ?>
-
-                                                    <?php if ($AuthUser->get("settings.file_pickers.onedrive") && SSL_ENABLED && $Integrations->get("data.onedrive.client_id")): ?>
-                                                        <a class="mdi mdi-onedrive cloud-picker" 
-                                                           href="javascript:void(0)"
-                                                           data-service="onedrive" 
-                                                           data-client-id="<?= htmlchars($Integrations->get("data.onedrive.client_id")) ?>"
-                                                           data-acceptor=":input[name='media-url']"></a>
-                                                    <?php endif; ?>
-
-                                                    <?php if ($Integrations->get("data.google.api_key") && $Integrations->get("data.google.client_id")): ?>
-                                                        <a class="mdi mdi-google-drive cloud-picker" 
-                                                           href="javascript:void(0)"
-                                                           data-service="google-drive"
-                                                           data-api-key="<?= htmlchars($Integrations->get("data.google.api_key")) ?>"
-                                                           data-client-id="<?= htmlchars($Integrations->get("data.google.client_id")) ?>"
-                                                           data-acceptor=":input[name='media-url']"></a>
-                                                    <?php endif; ?>
-                                                </div>
-
-                                                <div class="picker">
-                                                    <label class="form-label"><?= __('Image/Video URL') ?> <span class="faded-text">(jpeg, jpg, png or mp4)</span></label>
-                                                    <input type="text" name="media-url" class="input" value="<?= htmlchars($Post->get("media_url")) ?>">
-                                                    <a href="javascript:void(0)" class="filepicker" data-fm-acceptor=":input[name='media-url']" data-fm-type="input"><?= __('Browse') ?></a>
-
-                                                    <div class="progress">
-                                                        <img src="<?= APPURL . "/assets/img/round-loading.svg" ?>" alt="Loading">
-                                                        <?= __("Please wait, validating media...") ?>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="clearfix">
-                                                <div class="col s12 m12 l7 mb-20">
-                                                    <label class="form-label"><?= __('Choose Accounts') ?></label>
-                                                    <div class="form-field">
-                                                        <?php  
-                                                            $accounts = $Post->isAvailable() 
-                                                                      ? explode(",", $Post->get("accounts")) 
-                                                                      : array(); 
-                                                        ?>
-                                                        <select name="accounts" class="input combobox leftpad" multiple style="width: 100%">
-                                                            <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
-                                                                <option value="<?= $a->get("id") ?>" <?= in_array($a->get("id"), $accounts) ? "selected" : "" ?>><?= $a->get("username") ?></option>
-                                                            <?php endforeach; ?>
-                                                        </select>
-                                                        <span class="mdi mdi-instagram field-icon left-icon noevent"></span>
-                                                    </div>
-                                                </div>
-
-                                                <div class="col s12 m12 m-last l5 l-last mb-20">
-                                                    <div class="form-label clearfix">
-                                                        <label class="pull-left">
-                                                            <input type="checkbox" 
-                                                                   class="checkbox" 
-                                                                   data-input="size" 
-                                                                   name="schedule" 
-                                                                   value="1" 
-                                                                   <?= $Post->get("is_scheduled") ? "checked" : "" ?>>
-                                                            <div>
-                                                                <span class="icon unchecked mdi mdi-checkbox-blank-outline"></span>
-                                                                <span class="icon checked mdi mdi-check-circle"></span>
-                                                                <?= __('Schedule') ?>
-                                                            </div>
-                                                        </label>
-                                                    </div>
-                                                    <div class="form-field">
-                                                        <input type="text" 
-                                                               class="input leftpad fz-12 fw-700 datepicker" 
-                                                               name="schedule-date" 
-                                                               value=""
-                                                               readonly
-                                                               data-position="top left"
-                                                               data-date="<?= date("c", $Post->get("is_scheduled") ? strtotime($Post->get("schedule_date")) : time()) ?>">
-                                                        <span class="mdi mdi-calendar field-icon left-icon noevent"></span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="clearfix">
-                                                <div class="col s12 m12 l7 clearfix">
-                                                    <div class="col s12 m6 l6 mb-10">
-                                                        <a href="javascript:void(0)" class="<?= $Post->get("is_scheduled") ? "none" : "fluid" ?> small button submit" data-action="post"><?= __('Post Now') ?></a>
-                                                        <a href="javascript:void(0)" class="<?= $Post->get("is_scheduled") ? "fluid" : "none" ?> small button submit" data-action="schedule"><?= __('Schedule Post') ?></a>
-                                                    </div>
-
-                                                    <div class="col s12 s-last m6 m-last l6 l-last mb-10">
-                                                        <a href="javascript:void(0)" class="fluid small grey button submit" data-action="save"><?= __('Save for later') ?></a>
-                                                    </div>
-                                                </div>
-                                            </div>
+                                        <div>
+                                            <?= empty($allowed["timeline"]) ? 
+                                                __("Photo") ." / ". __("Video") : 
+                                                implode(" / ", $allowed["timeline"]) ?>    
                                         </div>
                                     </div>
                                 </div>
+                            </label>
 
-                                <?php if (!$Post->isAvailable()): ?>
-                                    <?php for ($i=1; $i<=5; $i++): ?>
-                                        <div class="section" data-diff="<?= $i ?>">
-                                            <div class="header clearfix">
-                                                <div class="title"><?= $i==1 ? "Tomorrow" : date("F dS, l", time() + $i*86400) ?></div>
+                            <label>
+                                <input name="type" type="radio" value="story" 
+                                       <?= $type=="story" ? "checked" : "" ?>
+                                       <?= empty($allowed["story"]) ? "disabled" : "" ?>>
+                                <div>
+                                    <span class="sli sli-plus icon"></span>
 
-                                                <div class="posttype clearfix">
-                                                    <?php if ($AuthUser->get("settings.post_types.timeline_photo")): ?>
-                                                        <a href="javascript:void(0)" class="small oval grey button" data-type="photo"><?= __('Photo') ?></a>
-                                                    <?php endif ?>
-
-                                                    <?php if ($AuthUser->get("settings.post_types.story_photo")): ?>
-                                                        <a href="javascript:void(0)" class="small oval grey button" data-type="story"><?= __('Story Photo') ?></a>
-                                                    <?php endif ?>
-
-                                                    <?php if ($this->getVariable("FFMPEG") && $AuthUser->get("settings.post_types.timeline_video")): ?>
-                                                        <a href="javascript:void(0)" class="small oval grey button" data-type="video"><?= __('Video') ?></a>
-                                                    <?php endif ?>
-                                                </div>
-                                            </div>
+                                    <div class="type">
+                                        <div class="name">
+                                            <span class="hide-on-small-only"><?= __("Add Story") ?></span>
+                                            <span class="hide-on-medium-and-up"><?= __("Story") ?></span>    
                                         </div>
-                                    <?php endfor; ?>
-                                <?php endif; ?>
-                            </div>
+                                        <div>
+                                            <?= empty($allowed["story"]) ? 
+                                                __("Photo") ." / ". __("Video") : 
+                                                implode(" / ", $allowed["story"]) ?>    
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+
+                            <label>
+                                <input name="type" type="radio" value="album" 
+                                      <?= $type=="album" ? "checked" : "" ?>
+                                      <?= empty($allowed["album"]) ? "disabled" : "" ?>>
+                                <div>
+                                    <span class="sli sli-layers icon"></span>
+
+                                    <div class="type">
+                                        <div class="name">
+                                            <span class="hide-on-small-only"><?= __("Add Album") ?></span>
+                                            <span class="hide-on-medium-and-up"><?= __("Album") ?></span>        
+                                        </div>
+                                        
+                                        <div>
+                                            <?= empty($allowed["album"]) ? 
+                                                __("Photo") ." / ". __("Video") : 
+                                                implode(" / ", $allowed["album"]) ?>    
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
                         </div>
 
-                        <div class="right-section">
-                            <div class="preview">
-                                <div class="header">
-                                    <span class="mdi mdi-camera left icon"></span>
-                                    <img src="<?= APPURL."/assets/img/instagram-logo.png" ?>" alt="Instagram">
-                                    <span class="mdi mdi-send right icon"></span>
+                        <div class="clearfix">
+                            <div class="col s12 m6 l4">
+                                <div class="hide-on-medium-and-up post-mobile-uploader">
+                                    <a href="javascript:void(0)" class="js-fm-filebrowser fluid button button--dark">
+                                        <span class="sli sli-cloud-upload fz-18 mr-10" style="vertical-align: -3px"></span>
+                                        <?= __("Pick a file from your device") ?>
+                                    </a>
+
+                                    <div class="mobile-uploader-result"></div>
                                 </div>
 
-                                <div class="account">
-                                    <span class="img"></span>
-                                    <span class="name">thepostcode</span>
-                                </div>
+                                <section class="section hide-on-small-only">
+                                    <div class="section-header clearfix">
+                                        <h2 class="section-title"><?= __("Upload Media") ?></h2>
 
-                                <div class="media">
+                                        <div class="section-actions clearfix">
+                                            <a class="mdi mdi-laptop icon tippy js-fm-filebrowser" 
+                                               data-size="small"
+                                               href="javascript:void(0)"
+                                               title="<?= __("Your PC") ?>"></a>
+
+                                            <a class="mdi mdi-link-variant icon tippy js-fm-urlformtoggler" 
+                                               data-size="small"
+                                               href="javascript:void(0)"
+                                               title="<?= __("URL") ?>"></a>
+
+                                            <?php if ($Integrations->get("data.dropbox.api_key") && $AuthUser->get("settings.file_pickers.dropbox")): ?>
+                                                <a class="mdi mdi-dropbox icon cloud-picker tippy"
+                                                   data-size="small"
+                                                   data-service="dropbox"
+                                                   href="javascript:void(0)"
+                                                   title="<?= __("Dropbox") ?>"></a>
+                                            <?php endif; ?>
+
+                                            <?php if (SSL_ENABLED && $Integrations->get("data.onedrive.client_id") && $AuthUser->get("settings.file_pickers.onedrive")): ?>
+                                                <a class="mdi mdi-onedrive icon cloud-picker tippy"
+                                                   data-size="small"
+                                                   data-service="onedrive" 
+                                                   data-client-id="<?= htmlchars($Integrations->get("data.onedrive.client_id")) ?>"
+                                                   href="javascript:void(0)"
+                                                   title="<?= __("OneDrive") ?>"></a>
+                                            <?php endif; ?>
+
+                                            <?php if ($Integrations->get("data.google.api_key") && $Integrations->get("data.google.client_id") && $AuthUser->get("settings.file_pickers.google_drive")): ?>
+                                                <a class="mdi mdi-google-drive icon cloud-picker tippy"
+                                                   data-size="small"
+                                                   data-service="google-drive"
+                                                   data-api-key="<?= htmlchars($Integrations->get("data.google.api_key")) ?>"
+                                                   data-client-id="<?= htmlchars($Integrations->get("data.google.client_id")) ?>"
+                                                   href="javascript:void(0)"
+                                                   title="<?= __("Google Drive") ?>"></a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+
                                     <div>
-                                        <div class="preview-img none"></div>
-                                        <video src="#" playsinline autoplay muted loop class="preview-video none"></video>
+                                        <div id="filemanager" 
+                                             data-connector-url="<?= APPURL."/file-manager/connector" ?>"
+                                             data-maxselect="10"
+                                             data-selected-file-ids="[<?= implode(",", $media_ids) ?>]"
+                                             data-img-assets-url="<?= APPURL."/assets/img/" ?>"
+                                             style="height: 538px"></div>
                                     </div>
-                                </div>
+                                </section>
+                            </div>
 
-                                <div class="info">
-                                    <div class="icons">
-                                        <img src="<?= APPURL."/assets/img/instagram-preview-icons.png" ?>" alt="">
-                                    </div>
-
-                                    <div class="likes">
-                                        <span class="mdi mdi-heart"></span> 707 likes
-                                    </div>
-
-                                    <div class="placeholder">
-                                        <div></div>
-                                        <div></div>
-                                        <div></div>
+                            <div class="col s12 m6 m-last l4">
+                                <section class="section">
+                                    <div class="section-header clearfix hide-on-small-only">
+                                        <h2 class="section-title"><?= __($Post->isAvailable() ? 'Edit Post' : 'New Post') ?></h2>
                                     </div>
 
-                                    <div class="caption"></div>
-                                </div>
+                                    <div class="section-content controls" style="min-height: 429px;">
+                                        <div class="form-result"></div>
+
+                                        <div class="mini-preview droppable">
+                                            <div class="items clearfix">
+                                            </div>
+
+                                            <div class="drophere">
+                                                <span class="none"><?= __("Drop here") ?></span>
+                                                <span><?= __("Drag media here to post") ?></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-20 pos-r">
+                                            <?php 
+                                                $caption = $Post->get("caption");
+                                                if (!$Post->isAvailable()) {
+                                                    $CaptionModel = Controller::model("Caption", Input::get("caption"));
+
+                                                    if ($CaptionModel->isAvailable() && 
+                                                        $CaptionModel->get("user_id") == $AuthUser->get("id")) {
+                                                        $caption = $CaptionModel->get("caption");
+                                                    }
+                                                }
+
+                                            ?>
+
+                                            <div class="post-caption input" 
+                                                 data-placeholder="<?= __("Write a caption") ?>"
+                                                 contenteditable="true"><?= htmlchars($caption) ?></div>
+
+                                            <a class="sli sli-grid post-caption-picker" href="<?= APPURL."/captions" ?>"></a>
+                                        </div>
+
+                                        <div class="mb-20 pos-r">
+                                            <select class="input combobox leftpad"
+                                                    name="accounts"
+                                                    data-placeholder="<?= __('Choose Accounts') ?>"
+                                                    style="width: 100%"
+                                                    multiple>
+                                                <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
+                                                    <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $Post->get("account_id") ? "selected" : "" ?>><?= $a->get("username") ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+
+                                            <span class="sli sli-social-instagram field-icon--left pe-none"></span>
+                                        </div>
+
+
+                                        <?php 
+                                            $is_scheduled = (bool)$Post->get("is_scheduled");
+
+                                            $timezone = new DateTimeZone($AuthUser->get("preferences.timezone"));
+
+                                            $now = new DateTime();
+                                            $now->setTimezone($timezone);
+
+                                            if (!$Post->isAvailable() && 
+                                                isValidDate(Input::get("date"), "Y-m-d") &&
+                                                Input::get("date") >= $now->format("Y-m-d")) {
+                                                $date = new DateTime(Input::get("date")." ".$now->format("H:i"), $timezone);
+                                                $is_scheduled = true;
+                                            } else {
+                                                $date = new DateTime($is_scheduled ? $Post->get("schedule_date") : "now");
+                                                $date->setTimezone($timezone);
+                                            }
+
+                                            $dateformat = $AuthUser->get("preferences.dateformat");
+                                            $timeformat = $AuthUser->get("preferences.timeformat") == "24" ? "H:i" : "h:i A";
+                                            $format = $dateformat." ".$timeformat;
+                                        ?>
+
+                                        <div class="mb-20">
+                                            <label>
+                                                <input type="checkbox" 
+                                                       class="checkbox" 
+                                                       name="schedule" 
+                                                       value="1" 
+                                                       <?= $is_scheduled ? "checked" : "" ?>>
+                                                <span style="margin-left:13px;">
+                                                    <span class="icon unchecked">
+                                                        <span class="mdi mdi-check"></span>
+                                                    </span>
+                                                    <?= __('Schedule') ?>
+                                                </span>
+                                            </label>
+                                        </div>
+
+                                        <div class="pos-r">
+                                            <input class="input leftpad js-datepicker" 
+                                                   name="schedule-date" 
+                                                   data-position="top left"
+                                                   data-date-format="<?= str_replace(["Y", "m", "d", "F"], ["yyyy", "mm", "dd", "MM"], $dateformat) ?>"
+                                                   data-time-format="<?= str_replace(["h:i", "H:i", "A"], ["hh:ii", "hh:ii", "AA"], $timeformat) ?>"
+                                                   data-min-date="<?= $now->format("c") ?>"
+                                                   data-start-date="<?= $date->format("c") ?>"
+                                                   data-user-datetime-format="<?= $format ?>"
+                                                   type="text" 
+                                                   value="<?= $date->format($format); ?>"
+                                                   readonly>
+                                            <span class="sli sli-calendar field-icon--left pe-none"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="post-submit">
+                                        <input class="fluid large button"
+                                               data-value-now="<?= __("Post now") ?>"
+                                               data-value-schedule="<?= __("Schedule the post") ?>"
+                                               type="submit" 
+                                               value="<?= __($Post->get("is_scheduled") ? "Schedule the post" : "Post now") ?>">
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div class="col s12 m6 l4 l-last hide-on-medium-and-down">
+                                <section class="section">
+                                    <div class="post-preview" data-type="timeline">
+                                        <div class="preview-header">
+                                            <img src="<?= APPURL."/assets/img/instagram-logo.png" ?>" alt="Instagram">
+                                        </div>
+
+                                        <div class="preview-account clearfix">
+                                            <span class="img"></span>
+                                            <span class="lines">
+                                                <span class="line-placeholder" style="width: 47.76%"></span>
+                                                <span class="line-placeholder" style="width: 29.85%"></span>
+                                            </span>
+                                        </div>
+
+                                        <div class="preview-media--timeline">
+                                            <div class="placeholder"></div>
+                                            <!-- <video src="#" playsinline autoplay muted loop></video> -->    
+                                        </div>
+
+                                        <div class="preview-media--story">
+                                            <!-- <div class="img"></div> -->
+                                            <!-- <video src="#" playsinline autoplay muted loop></video> -->    
+                                        </div>
+                                        <div class="story-placeholder"></div>
+
+                                        <div class="preview-media--album">
+                                            <!-- <div class="img"></div> -->
+                                            <!-- <video src="http://demo.thepostcode.co/nextpost/assets/uploads/1/instagram/19026330_428324574201218_2358753720650432512_n.mp4" playsinline autoplay muted loop class="video-preview"></video> -->    
+                                        </div>
+
+                                        <div class="preview-caption-wrapper">
+                                            <div class="preview-caption-placeholder" style="<?= $caption ? "display:none" : "" ?>">
+                                                <span class="line-placeholder"></span>
+                                                <span class="line-placeholder" style="width: 61.19%"></span>
+                                            </div>
+
+                                            <div class="preview-caption" style="<?= $caption ? "display:block" : "" ?>"><?= htmlchars($caption) ?></div>
+                                        </div>
+                                    </div>
+                                </section>
                             </div>
                         </div>
                     </div>
                 </div>
             </form>
-
-            <div id="filemanager"
-                 data-url="<?= APPURL."/file-manager/connector" ?>">
-            </div>
-            <a href="javascript:void(0)" class="small oval button filemanager-close"><?= __('Close') ?></a>
         </div>

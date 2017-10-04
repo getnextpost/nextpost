@@ -7,21 +7,54 @@ namespace Composer\Autoload;
 class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
 {
     public static $files = array (
+        'ad155f8f1cf0d418fe49e248db8c661b' => __DIR__ . '/..' . '/react/promise/src/functions_include.php',
+        '6b06ce8ccf69c43a60a1e48495a034c9' => __DIR__ . '/..' . '/react/promise-timer/src/functions.php',
+        'a0edc8309cc5e1d60e3047b5df6b7052' => __DIR__ . '/..' . '/guzzlehttp/psr7/src/functions_include.php',
+        'ebf8799635f67b5d7248946fe2154f4a' => __DIR__ . '/..' . '/ringcentral/psr7/src/functions_include.php',
+        'c964ee0ededf28c96ebd9db5099ef910' => __DIR__ . '/..' . '/guzzlehttp/promises/src/functions_include.php',
         '5255c38a0faeba867671b61dfda6d864' => __DIR__ . '/..' . '/paragonie/random_compat/lib/random.php',
+        '37a3dc5111fe8f707ab4c132ef1dbc62' => __DIR__ . '/..' . '/guzzlehttp/guzzle/src/functions_include.php',
         '35d1e42abf4d8c181ae544a92d8f3f6a' => __DIR__ . '/..' . '/kint-php/kint/Kint.class.php',
+        '3be16222a6efa6dd226a219eaaff823b' => __DIR__ . '/..' . '/ratchet/pawl/src/functions_include.php',
     );
 
     public static $prefixLengthsPsr4 = array (
+        'S' => 
+        array (
+            'Stripe\\' => 7,
+        ),
+        'R' => 
+        array (
+            'RingCentral\\Psr7\\' => 17,
+            'React\\Stream\\' => 13,
+            'React\\Socket\\' => 13,
+            'React\\SocketClient\\' => 19,
+            'React\\Promise\\Timer\\' => 20,
+            'React\\Promise\\' => 14,
+            'React\\EventLoop\\' => 16,
+            'React\\Dns\\' => 10,
+            'React\\Cache\\' => 12,
+            'Ratchet\\RFC6455\\' => 16,
+            'Ratchet\\Client\\' => 15,
+        ),
         'P' => 
         array (
             'Psr\\Log\\' => 8,
+            'Psr\\Http\\Message\\' => 17,
         ),
         'M' => 
         array (
             'Moment\\' => 7,
         ),
+        'I' => 
+        array (
+            'InstagramAPI\\' => 13,
+        ),
         'G' => 
         array (
+            'GuzzleHttp\\Psr7\\' => 16,
+            'GuzzleHttp\\Promise\\' => 19,
+            'GuzzleHttp\\' => 11,
             'Gettext\\Languages\\' => 18,
             'Gettext\\' => 8,
         ),
@@ -29,16 +62,94 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             'Emojione\\' => 9,
         ),
+        'C' => 
+        array (
+            'Clue\\React\\Socks\\' => 17,
+            'Clue\\React\\HttpProxy\\' => 21,
+        ),
+        'B' => 
+        array (
+            'BinSoul\\Net\\Mqtt\\Client\\React\\' => 30,
+            'BinSoul\\Net\\Mqtt\\' => 17,
+        ),
     );
 
     public static $prefixDirsPsr4 = array (
+        'Stripe\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/stripe/stripe-php/lib',
+        ),
+        'RingCentral\\Psr7\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/ringcentral/psr7/src',
+        ),
+        'React\\Stream\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/stream/src',
+        ),
+        'React\\Socket\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/socket/src',
+        ),
+        'React\\SocketClient\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/socket-client/src',
+        ),
+        'React\\Promise\\Timer\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/promise-timer/src',
+        ),
+        'React\\Promise\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/promise/src',
+        ),
+        'React\\EventLoop\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/event-loop/src',
+        ),
+        'React\\Dns\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/dns/src',
+        ),
+        'React\\Cache\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/react/cache/src',
+        ),
+        'Ratchet\\RFC6455\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/ratchet/rfc6455/src',
+        ),
+        'Ratchet\\Client\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/ratchet/pawl/src',
+        ),
         'Psr\\Log\\' => 
         array (
             0 => __DIR__ . '/..' . '/psr/log/Psr/Log',
         ),
+        'Psr\\Http\\Message\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/psr/http-message/src',
+        ),
         'Moment\\' => 
         array (
             0 => __DIR__ . '/..' . '/fightbulc/moment/src',
+        ),
+        'InstagramAPI\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/mgp25/instagram-php/src',
+        ),
+        'GuzzleHttp\\Psr7\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/guzzlehttp/psr7/src',
+        ),
+        'GuzzleHttp\\Promise\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/guzzlehttp/promises/src',
+        ),
+        'GuzzleHttp\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/guzzlehttp/guzzle/src',
         ),
         'Gettext\\Languages\\' => 
         array (
@@ -52,9 +163,36 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             0 => __DIR__ . '/..' . '/emojione/emojione/lib/php/src',
         ),
+        'Clue\\React\\Socks\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/clue/socks-react/src',
+        ),
+        'Clue\\React\\HttpProxy\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/clue/http-proxy-react/src',
+        ),
+        'BinSoul\\Net\\Mqtt\\Client\\React\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/binsoul/net-mqtt-client-react/src',
+        ),
+        'BinSoul\\Net\\Mqtt\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/binsoul/net-mqtt/src',
+        ),
+    );
+
+    public static $fallbackDirsPsr4 = array (
+        0 => __DIR__ . '/..' . '/league/color-extractor/src',
     );
 
     public static $prefixesPsr0 = array (
+        'c' => 
+        array (
+            'claviska' => 
+            array (
+                0 => __DIR__ . '/..' . '/claviska/simpleimage/src',
+            ),
+        ),
         'V' => 
         array (
             'Viocon' => 
@@ -80,6 +218,13 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
                 0 => __DIR__ . '/..' . '/netresearch/jsonmapper/src',
             ),
         ),
+        'E' => 
+        array (
+            'Evenement' => 
+            array (
+                0 => __DIR__ . '/..' . '/evenement/evenement/src',
+            ),
+        ),
     );
 
     public static $classMap = array (
@@ -98,123 +243,14 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         'Defuse\\Crypto\\KeyOrPassword' => __DIR__ . '/..' . '/defuse/php-encryption/src/KeyOrPassword.php',
         'Defuse\\Crypto\\KeyProtectedByPassword' => __DIR__ . '/..' . '/defuse/php-encryption/src/KeyProtectedByPassword.php',
         'Defuse\\Crypto\\RuntimeTests' => __DIR__ . '/..' . '/defuse/php-encryption/src/RuntimeTests.php',
-        'InstagramAPI\\AccountCreationResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/AccountCreationResponse.php',
-        'InstagramAPI\\ActivityNewsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ActivityNewsResponse.php',
-        'InstagramAPI\\AdaptImage' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/AdaptImage.php',
-        'InstagramAPI\\AddressBookResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/AddressBookResponse.php',
-        'InstagramAPI\\Args' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Args.php',
-        'InstagramAPI\\AutoResponseFunctionSetter' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/AutoResponseFunctionSetter.php',
-        'InstagramAPI\\Caption' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Caption.php',
-        'InstagramAPI\\ChallengeResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ChallengeResponse.php',
-        'InstagramAPI\\ChallengeSMS' => __DIR__ . '/..' . '/mgp25/instagram-php/src/ChallengeSMS.php',
-        'InstagramAPI\\ChangePasswordResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ChangePasswordResponse.php',
-        'InstagramAPI\\CheckEmailResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/CheckEmailResponse.php',
-        'InstagramAPI\\CheckUsernameResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/CheckUsernameResponse.php',
-        'InstagramAPI\\Checkpoint' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Checkpoint.php',
-        'InstagramAPI\\Comment' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Comment.php',
-        'InstagramAPI\\CommentLikeUnlikeResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/CommentLikeUnlikeResponse.php',
-        'InstagramAPI\\CommentResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/CommentResponse.php',
-        'InstagramAPI\\ConfigureResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ConfigureResponse.php',
-        'InstagramAPI\\ConfigureVideoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ConfigureVideoResponse.php',
-        'InstagramAPI\\Constants' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Constants.php',
-        'InstagramAPI\\Counts' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Counts.php',
-        'InstagramAPI\\Debug' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/Debug.php',
-        'InstagramAPI\\DeleteCommentResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/DeleteCommentResponse.php',
-        'InstagramAPI\\DirectShareInboxResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/DirectShareInboxResponse.php',
-        'InstagramAPI\\DiscoverChannelsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/DiscoverChannelsResponse.php',
-        'InstagramAPI\\EditMediaResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/EditMediaResponse.php',
-        'InstagramAPI\\Experiment' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Experiment.php',
-        'InstagramAPI\\Explore' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Explore.php',
-        'InstagramAPI\\ExploreResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ExploreResponse.php',
-        'InstagramAPI\\ExposeResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ExposeResponse.php',
-        'InstagramAPI\\FBLocationResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FBLocationResponse.php',
-        'InstagramAPI\\FBSearchResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FBSearchResponse.php',
-        'InstagramAPI\\FeedAysf' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/FeedAysf.php',
-        'InstagramAPI\\FollowerAndFollowingResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FollowerAndFollowingResponse.php',
-        'InstagramAPI\\FollowingRecentActivityResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FollowingRecentActivityResponse.php',
-        'InstagramAPI\\FriendshipResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FriendshipResponse.php',
-        'InstagramAPI\\FriendshipStatus' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/FriendshipStatus.php',
-        'InstagramAPI\\FriendshipsShowManyResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/FriendshipsShowManyResponse.php',
-        'InstagramAPI\\GeoMedia' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/GeoMedia.php',
-        'InstagramAPI\\GeoMediaResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/GeoMediaResponse.php',
-        'InstagramAPI\\Hashtag' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Hashtag.php',
-        'InstagramAPI\\Hashtags' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Hashtags.php',
-        'InstagramAPI\\HdProfilePicUrlInfo' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/HdProfilePicUrlInfo.php',
-        'InstagramAPI\\HttpInterface' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/HttpInterface.php',
-        'InstagramAPI\\Image_Versions2' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Item.php',
-        'InstagramAPI\\In' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/In.php',
-        'InstagramAPI\\Inbox' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Inbox.php',
-        'InstagramAPI\\Instagram' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Instagram.php',
-        'InstagramAPI\\InstagramException' => __DIR__ . '/..' . '/mgp25/instagram-php/src/InstagramException.php',
-        'InstagramAPI\\InstagramRegistration' => __DIR__ . '/..' . '/mgp25/instagram-php/src/InstagramRegistration.php',
-        'InstagramAPI\\Item' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Item.php',
-        'InstagramAPI\\LikeFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/LikeFeedResponse.php',
-        'InstagramAPI\\Link' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Link.php',
-        'InstagramAPI\\Location' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Location.php',
-        'InstagramAPI\\LocationFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/LocationFeedResponse.php',
-        'InstagramAPI\\LocationItem' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/LocationItem.php',
-        'InstagramAPI\\LocationResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/LocationResponse.php',
-        'InstagramAPI\\LoginResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/LoginResponse.php',
-        'InstagramAPI\\LogoutResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/LogoutResponse.php',
-        'InstagramAPI\\Media' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Media.php',
-        'InstagramAPI\\MediaCommentsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/MediaCommentsResponse.php',
-        'InstagramAPI\\MediaDeleteResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/MediaDeleteResponse.php',
-        'InstagramAPI\\MediaInfoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/MediaInfoResponse.php',
-        'InstagramAPI\\MediaLikersResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/MediaLikersResponse.php',
-        'InstagramAPI\\MegaphoneLogResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/MegaphoneLogResponse.php',
-        'InstagramAPI\\Param' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Param.php',
-        'InstagramAPI\\PendingInboxResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/PendingInboxResponse.php',
-        'InstagramAPI\\Place' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Place.php',
-        'InstagramAPI\\PopularFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/PopularFeedResponse.php',
-        'InstagramAPI\\Position' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Position.php',
-        'InstagramAPI\\ProfileResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ProfileResponse.php',
-        'InstagramAPI\\RankedRecipientsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/RankedRecipientsResponse.php',
-        'InstagramAPI\\RankedRecipientsUserList' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/RankedRecipientsResponse.php',
-        'InstagramAPI\\RecentRecipientsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/RecentRecipientsResponse.php',
-        'InstagramAPI\\Reel' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Reel.php',
-        'InstagramAPI\\ReelsMediaResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ReelsMediaResponse.php',
-        'InstagramAPI\\ReelsTrayFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/ReelsTrayFeedResponse.php',
-        'InstagramAPI\\Request' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Instagram.php',
-        'InstagramAPI\\Response' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Response.php',
-        'InstagramAPI\\RowItem' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/RowItem.php',
-        'InstagramAPI\\SaveAndUnsaveMedia' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SaveAndUnsaveMedia.php',
-        'InstagramAPI\\SavedFeedItem' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/SavedFeedItem.php',
-        'InstagramAPI\\SavedFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SavedFeedResponse.php',
-        'InstagramAPI\\SearchTagResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SearchTagResponse.php',
-        'InstagramAPI\\SearchUserResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SearchUserResponse.php',
-        'InstagramAPI\\SettingsAdapter' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/SettingsAdapter.php',
-        'InstagramAPI\\SettingsFile' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/SettingsFile.php',
-        'InstagramAPI\\SettingsMysql' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/SettingsMysql.php',
-        'InstagramAPI\\SignatureUtils' => __DIR__ . '/..' . '/mgp25/instagram-php/src/SignatureUtils.php',
-        'InstagramAPI\\Story' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Story.php',
-        'InstagramAPI\\SuggestedUsersResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SuggestedUsersResponse.php',
-        'InstagramAPI\\Suggestion' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Suggestion.php',
-        'InstagramAPI\\SyncResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/SyncResponse.php',
-        'InstagramAPI\\Tag' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Tag.php',
-        'InstagramAPI\\TagFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/TagFeedResponse.php',
-        'InstagramAPI\\TagInfoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/TagInfoResponse.php',
-        'InstagramAPI\\TagRelatedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/TagRelatedResponse.php',
-        'InstagramAPI\\Thread' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Thread.php',
-        'InstagramAPI\\ThreadItem' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/ThreadItem.php',
-        'InstagramAPI\\TimelineFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/TimelineFeedResponse.php',
-        'InstagramAPI\\Tray' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Tray.php',
-        'InstagramAPI\\UploadJobVideoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UploadJobVideoResponse.php',
-        'InstagramAPI\\UploadPhotoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UploadPhotoResponse.php',
-        'InstagramAPI\\UploadVideoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UploadVideoResponse.php',
-        'InstagramAPI\\User' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/User.php',
-        'InstagramAPI\\UserAgent' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/UserAgent.php',
-        'InstagramAPI\\UserFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UserFeedResponse.php',
-        'InstagramAPI\\UserStoryFeedResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UserStoryFeedResponse.php',
-        'InstagramAPI\\UsernameInfoResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UsernameInfoResponse.php',
-        'InstagramAPI\\UsernameSuggestionsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UsernameSuggestionsResponse.php',
-        'InstagramAPI\\Users' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Users.php',
-        'InstagramAPI\\Usertag' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/Usertag.php',
-        'InstagramAPI\\UsertagsResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/UsertagsResponse.php',
-        'InstagramAPI\\Utils' => __DIR__ . '/..' . '/mgp25/instagram-php/src/Utils/Utils.php',
-        'InstagramAPI\\V2InboxResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/V2InboxResponse.php',
-        'InstagramAPI\\VideoVersions' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/VideoVersions.php',
-        'InstagramAPI\\_Message' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/Objects/_Message.php',
-        'InstagramAPI\\autoCompleteUserListResponse' => __DIR__ . '/..' . '/mgp25/instagram-php/src/http/Response/autoCompleteUserListResponse.php',
+        'EasyPeasyICS' => __DIR__ . '/..' . '/phpmailer/phpmailer/extras/EasyPeasyICS.php',
+        'PHPMailer' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmailer.php',
+        'PHPMailerOAuth' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmaileroauth.php',
+        'PHPMailerOAuthGoogle' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmaileroauthgoogle.php',
+        'POP3' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.pop3.php',
+        'SMTP' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.smtp.php',
+        'ntlm_sasl_client_class' => __DIR__ . '/..' . '/phpmailer/phpmailer/extras/ntlm_sasl_client.php',
+        'phpmailerException' => __DIR__ . '/..' . '/phpmailer/phpmailer/class.phpmailer.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
@@ -222,6 +258,7 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         return \Closure::bind(function () use ($loader) {
             $loader->prefixLengthsPsr4 = ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78::$prefixLengthsPsr4;
             $loader->prefixDirsPsr4 = ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78::$prefixDirsPsr4;
+            $loader->fallbackDirsPsr4 = ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78::$fallbackDirsPsr4;
             $loader->prefixesPsr0 = ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78::$prefixesPsr0;
             $loader->classMap = ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78::$classMap;
 

@@ -18,24 +18,32 @@
         <title><?= $User->isAvailable() ? htmlchars($User->get("firstname") ." ". $User->get("lastname")) : __("New User") ?></title>
     </head>
 
-    <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
+    <body>
         <?php 
             $Nav = new stdClass;
             $Nav->activeMenu = "users";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/topbar.fragment.php');  ?>
+        <?php 
+            $TopBar = new stdClass;
+            $TopBar->title = __("Users");
+            $TopBar->btn = array(
+                "icon" => "sli sli-user-follow",
+                "title" => __("Add new"),
+                "link" => APPURL."/users/new"
+            );
+            require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
+        ?>
 
-        <div id="main">
-            <?php require_once(APPPATH.'/views/fragments/user.fragment.php'); ?>
-        </div>
-    
+        <?php require_once(APPPATH.'/views/fragments/user.fragment.php'); ?>
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
-                NextPost.User();
+                NextPost.UserForm();
             })
         </script>
 

@@ -153,5 +153,37 @@
 	    	$this->is_available = false;
 	    	return true;
 	    }
+
+
+	    /**
+	     * Finished the order payment processing
+	     * Must be called after successfull payment
+	     * 
+	     * @return OrderModel	self
+	     */
+	    public function finishProcessing()
+	    {
+	    	$User = \Controller::model("User", $this->get("user_id"));
+	    	$order_data = json_decode($this->get("data"));
+
+	    	$delta = 0;
+	    	if ($order_data->plan == "annual") {
+    	        $delta = 365 * 24 * 60 *60;
+	    	} else {
+    	        $delta = 30 * 24 * 60 *60;
+	    	}
+	    	
+	    	$start_time = strtotime($User->get("expire_date"));
+	    	if ($start_time < time()) {
+	    	    $start_time = time();
+	    	}
+
+	    	$new_expire_data = date("Y-m-d H:i:s", $start_time + $delta);
+
+	    	$User->set("expire_date", $new_expire_data)
+	    	     ->set("settings", json_encode($order_data->applied_settings))
+	    	     ->set("package_id", $order_data->package->id)
+	    	     ->save();
+	    }
 	}
 ?>

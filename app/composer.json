@@ -7,8 +7,11 @@
         "usmanhalalit/pixie": "^2.0",
         "paragonie/random_compat": "^2.0",
         "defuse/php-encryption": "^2.0",
-        "mgp25/instagram-php": "^1.6",
         "gettext/gettext": "^4.3",
-        "paypal/rest-api-sdk-php": "*"
+        "paypal/rest-api-sdk-php": "*",
+        "stripe/stripe-php": "^5.1",
+        "phpmailer/phpmailer": "^5.2",
+        "mgp25/instagram-php": "dev-master",
+        "claviska/simpleimage": "^3.3"
     }
 }

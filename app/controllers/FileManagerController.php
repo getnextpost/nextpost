@@ -9,10 +9,12 @@ class FileManagerController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser")){
+        $AuthUser = $this->getVariable("AuthUser");
+
+        if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
-        } else if ($this->getVariable("AuthUser")->isExpired()) {
+        } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;
         }
@@ -27,19 +29,24 @@ class FileManagerController extends Controller
      * @return void
      */
     private function connect()
-    {
-        require_once APPPATH."/vendor/elFinder/autoload.php";
+    {   
+        $AuthUser = $this->getVariable("AuthUser");
 
+        $connector_options = [
+            "host" => DB_HOST,
+            "database" => DB_NAME,
+            "username" => DB_USER,
+            "password" => DB_PASS,
+            "charset" => DB_ENCODING,
+            "table_name" => TABLE_PREFIX.TABLE_FILES,
+            "opions" => array(
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+            ),
 
-        /**
-         * Access control function for elFinder File Manager
-         */
-        function elfinder_access_control($attr, $path, $data, $volume)
-        {
-            return strpos(basename($path), '.') === 0 || strtolower(pathinfo($path, PATHINFO_EXTENSION)) == "php"       // if file/folder begins with '.' (dot)
-                ? !($attr == 'read' || $attr == 'write')    // set read+write to false, other (locked+hidden) set to true
-                :  null;                                    // else elFinder decide it itself
-        }
+            "user_id" => $AuthUser->get("id")
+        ];
+        $Connector = new OneFileManager\Connector;
+        $Connector->setOptions($connector_options)->init();
 
 
 
@@ -47,7 +54,7 @@ class FileManagerController extends Controller
          * File manager configurations
          */
         $path_to_users_directory = ROOTPATH."/assets/uploads/"
-                                 . $this->getVariable("AuthUser")->get("id")
+                                 . $AuthUser->get("id")
                                  . "/";
 
         if (!file_exists($path_to_users_directory)) {
@@ -55,27 +62,29 @@ class FileManagerController extends Controller
         } 
 
         $user_dir_url = APPURL."/assets/uploads/"
-                      . $this->getVariable("AuthUser")->get("id")
+                      . $AuthUser->get("id")
                       . "/";
 
-        $options = array(
-            "roots" => array(
-                array(
-                    "driver" => "LocalFileSystem",
-                    "alias" => "My Files",
-                    "path" => $path_to_users_directory,
-                    "URL" => $user_dir_url,
-                    "uploadDeny" => array("all"),
-                    "uploadAllow" => array("image/png", "image/jpeg", "video/mp4"),
-                    "uploadOrder" => array("deny", "allow"),
-                    "accessControl" => "elfinder_access_control"
-                )
-            )
-        );
+        $options = [
+            "path" => $path_to_users_directory,
+            "url" => $user_dir_url,
+
+            "allow" => array("jpeg", "jpg", "png", "mp4"),
+            "queue_size" => 10
+        ];
+
+        if ($AuthUser->get("settings.storage.file") >= 0) {
+            $options["max_file_size"] = (double)$AuthUser->get("settings.storage.file") * 1024*1024;
+        }
+
+        if ($AuthUser->get("settings.storage.total") >= 0) {
+            $options["max_storage_size"] = (double)$AuthUser->get("settings.storage.total") * 1024*1024;
+        }
 
 
-        //elFinder::$netDrivers['ftp'] = 'FTP';
-        $connector = new elFinderConnector(new elFinder($options));
-        $connector->run();
+        $FileManager = new OneFileManager\FileManager;
+        $FileManager->setOptions($options)
+                    ->setConnector($Connector)
+                    ->run();
     }
 }

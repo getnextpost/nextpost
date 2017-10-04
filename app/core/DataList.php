@@ -214,7 +214,7 @@ class DataList
             call_user_func_array(array($this->getQuery(), $method), $args);
             return $this;
         } else {
-            throw new Exception('Undefined method!');
+            throw new Exception('Undefined method: '.$method);
         }
     }
 }

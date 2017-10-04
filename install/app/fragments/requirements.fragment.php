@@ -60,12 +60,47 @@
 
                     <tbody>
                         <tr>
-                            <?php $curl = function_exists("curl_version"); ?>
+                            <?php $curl = function_exists("curl_version") ? curl_version() : false; ?>
                             <td><span class="fw-700">cURL</span></td>
-                            <td>On</td>
-                            <td><?= $curl ? "On" : "Off"; ?></td>
+                            <td>7.19.4+</td>
+                            <td><?= !empty($curl["version"]) ? $curl["version"] : "Not installed"; ?></td>
                             <td class="status">
-                                <?php if ($curl): ?>
+                                <?php if (!empty($curl["version"]) && version_compare($curl["version"], '7.19.4') >= 0): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <?php 
+                                $openssl = extension_loaded('openssl'); 
+                                if ($openssl && !empty(OPENSSL_VERSION_NUMBER)) {
+                                    $installed_openssl_version = get_openssl_version_number(OPENSSL_VERSION_NUMBER);
+                                }
+                            ?>
+                            <td><span class="fw-700">OpenSSL</span></td>
+                            <td>1.0.1c+</td>
+                            <td><?= !empty($installed_openssl_version) ? $installed_openssl_version : "Outdated or not installed"; ?></td>
+                            <td class="status">
+                                <?php if (!empty($installed_openssl_version) && $installed_openssl_version >= "1.0.1c"): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <?php $pdo = defined('PDO::ATTR_DRIVER_NAME'); ?>
+                            <td><span class="fw-700">PDO</span></td>
+                            <td>On</td>
+                            <td><?= $pdo ? "On" : "Off"; ?></td>
+                            <td class="status">
+                                <?php if ($pdo): ?>
                                     <span class="mdi mdi-check-circle color-green"></span>
                                 <?php else: ?>
                                     <span class="mdi mdi-close-circle color-red"></span>
@@ -90,12 +125,12 @@
                         </tr>
 
                         <tr>
-                            <?php $openssl = extension_loaded('openssl') ?>
-                            <td><span class="fw-700">OpenSSL</span></td>
+                            <?php $mbstring = extension_loaded('mbstring') && function_exists('mb_get_info') ?>
+                            <td><span class="fw-700">mbstring</span></td>
                             <td>On</td>
-                            <td><?= $openssl ? "On" : "Off"; ?></td>
+                            <td><?= $mbstring ? "On" : "Off"; ?></td>
                             <td class="status">
-                                <?php if ($openssl): ?>
+                                <?php if ($mbstring): ?>
                                     <span class="mdi mdi-check-circle color-green"></span>
                                 <?php else: ?>
                                     <span class="mdi mdi-close-circle color-red"></span>
@@ -105,12 +140,12 @@
                         </tr>
 
                         <tr>
-                            <?php $pdo = defined('PDO::ATTR_DRIVER_NAME'); ?>
-                            <td><span class="fw-700">PDO</span></td>
+                            <?php $exif = function_exists('exif_read_data') ?>
+                            <td><span class="fw-700">EXIF</span></td>
                             <td>On</td>
-                            <td><?= $pdo ? "On" : "Off"; ?></td>
+                            <td><?= $exif ? "On" : "Off"; ?></td>
                             <td class="status">
-                                <?php if ($pdo): ?>
+                                <?php if ($exif): ?>
                                     <span class="mdi mdi-check-circle color-green"></span>
                                 <?php else: ?>
                                     <span class="mdi mdi-close-circle color-red"></span>
@@ -124,7 +159,7 @@
             
 
             <div class="subsection">
-                <div class="section-title">3. Please make sure following files are writable:</div>
+                <div class="section-title">3. Please make sure following files and directories are writable:</div>
 
                 <table>
                     <thead>
@@ -163,6 +198,64 @@
                             <td><span class="fw-700">/app/config/config.php</span></td>
                             <td class="status">
                                 <?php if (is_writeable(ROOTPATH."/app/config/config.php")): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="fw-700">/install/</span></td>
+                            <td class="status">
+                                <?php if (is_writeable(ROOTPATH."/install/")): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <?php 
+                                if (!file_exists(ROOTPATH."/assets/uploads/")) {
+                                    @mkdir(ROOTPATH."/assets/uploads/", "0777", true);
+                                }
+                            ?>
+                            <td><span class="fw-700">/assets/uploads/</span></td>
+                            <td class="status">
+                                <?php if (is_writeable(ROOTPATH."/assets/uploads/")): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <?php 
+                                if (!file_exists(ROOTPATH."/app/sessions/")) {
+                                    @mkdir(ROOTPATH."/app/sessions/", "0777", true);
+                                }
+                            ?>
+                            <td><span class="fw-700">/app/sessions/</span></td>
+                            <td class="status">
+                                <?php if (is_writeable(ROOTPATH."/app/sessions/")): ?>
+                                    <span class="mdi mdi-check-circle color-green"></span>
+                                <?php else: ?>
+                                    <span class="mdi mdi-close-circle color-red"></span>
+                                    <?php $installable = false; ?>
+                                <?php endif ?>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="fw-700">/app/inc/</span></td>
+                            <td class="status">
+                                <?php if (is_writeable(ROOTPATH."/app/inc/")): ?>
                                     <span class="mdi mdi-check-circle color-green"></span>
                                 <?php else: ?>
                                     <span class="mdi mdi-close-circle color-red"></span>

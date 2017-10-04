@@ -10,11 +10,12 @@ class IndexController extends Controller
     public function process()
     {   
         $Packages = Controller::model("Packages");
-        $Packages->orderBy("id","ASC")
-                     ->fetchData();
+        $Packages->where("is_public", "=", 1)
+                 ->orderBy("id","ASC")
+                 ->fetchData();
 
         $this->setVariable("TrialPackage", Controller::model("GeneralData", "free-trial"))
-             ->setVariable("Settings", Controller::model("GeneralData", "site-settings"))
+             ->setVariable("Settings", Controller::model("GeneralData", "settings"))
              ->setVariable("Packages", $Packages);
 
         $this->view("index", "site");

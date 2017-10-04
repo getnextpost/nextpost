@@ -1,6 +1,10 @@
 <?php
-define("VERSION", "2.0.01");
-define("APP_VERSION", "2.0");
+// Start session
+session_start();
+
+// Define basic constants
+define("VERSION", "030001"); // Used for cache control
+define("APP_VERSION", "3.0");
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 
 // Path to root directory of app.
@@ -43,147 +47,153 @@ if (ENVIRONMENT == "installation") {
 }
 
 
-
 require_once APPPATH.'/autoload.php';
 require_once APPPATH.'/config/config.php';
-require_once APPPATH."/helpers/common.helper.php";
-require_once APPPATH."/helpers/password.helper.php";
+require_once APPPATH."/helpers/helpers.php";
 
 
-// Start routing.
+// Start routing...
 $Router = new AltoRouter();
-    $bp = trim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
-    $Router->setBasePath($bp ? "/".$bp : "");
+    $base_path = trim(str_replace("\\", "/", dirname($_SERVER["SCRIPT_NAME"])), "/");
+    $Router->setBasePath($base_path ? "/".$base_path : "");
+
+    // Language slug
+    $langs = [];
+    foreach (Config::get("applangs") as $al) {
+        if (!in_array($al["code"], $langs)) {
+            $langs[] = $al["code"];
+        }
+
+        if (!in_array($al["shortcode"], $langs)) {
+            $langs[] = $al["shortcode"];
+        }
+    }
+    $langslug = $langs ? "[".implode("|", $langs).":lang]" : "";
+
     
     // Index (Landing Page)
+    // 
+    // Replace "Index" with "Login" to completely disable Landing page 
+    // After this change, Login page will be your default landing page
+    // 
+    // This is usefull in case of self use, or having different 
+    // landing page in different address. For ex: you can install the script
+    // to subdirectory or subdomain of your wordpress website.
     $Router->map("GET|POST", "/", "Index");
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/?", "Index");
+    $Router->map("GET|POST", "/".$langslug."?/?", "Index");
 
     // Login
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/login/?", "Login");
+    $Router->map("GET|POST", "/".$langslug."?/login/?", "Login");
 
     // Signup
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/signup/?", "Signup");
+    // 
+    //  Remove or comment following 3 lines to completely 
+    //  disable signup page. This might be usefull in case 
+    //  of self use of the script
+    $Router->map("GET|POST", "/".$langslug."?/signup/?", "Signup");
 
     // Logout
-    $Router->map("GET", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/logout/?", "Logout");
+    $Router->map("GET", "/".$langslug."?/logout/?", "Logout");
 
-    // Post
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/post/[i:id]?/?", "Post");
+    // Recovery
+    $Router->map("GET|POST", "/".$langslug."?/recovery/?", "Recovery");
+    $Router->map("GET|POST", "/".$langslug."?/recovery/[i:id].[a:hash]/?", "PasswordReset");
 
-    // Saved Posts
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/saved-posts/?", "SavedPosts");
 
-    // Scheduled Posts
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/scheduled-posts/?", "ScheduledPosts");
+
+    // New|Edit Post
+    $Router->map("GET|POST", "/".$langslug."?/post/[i:id]?/?", "Post");
+
 
     // Instagram Accounts
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/accounts/?", "Accounts");
-
-    // General Settings
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/settings/?", "Settings");
-
-    // API keys
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/integrations/?", "Integrations");
-
-    // Packages
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/packages/?", "Packages");
-
-    // Free Trial Package
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/packages/trial/?", "TrialPackage");
-
-    // New Package
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/packages/new/?", "Package");
-
-    // Edit Package
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/packages/[i:id]/?", "Package");
-
-    // Users
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/users/?", "Users");
-
-    // New User
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/users/new/?", "User");
-
-    // Edit User
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/users/[i:id]/?", "User");
-
-    // File Manager (Connector for inline)
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/file-manager/connector/?", "FileManager");
-
-    // Statistics
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/statistics/?", "Statistics");
-
-    // Expired
-    $Router->map("GET", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/expired/?", "Expired");
+    $Router->map("GET|POST", "/".$langslug."?/accounts/?", "Accounts");
+    // New Instagram Account
+    $Router->map("GET|POST", "/".$langslug."?/accounts/new/?", "Account");
+    // Edit Instagram Account
+    $Router->map("GET|POST", "/".$langslug."?/accounts/[i:id]/?", "Account");
 
 
-    // Renew
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/renew/?", "Renew");
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/renew/pay/[i:id]/?", "Renew");
+    // Caption Templates
+    $Router->map("GET|POST", "/".$langslug."?/captions/?", "Captions");
+    // New Caption Template
+    $Router->map("GET|POST", "/".$langslug."?/captions/new/?", "Caption");
+    // Edit Caption Template
+    $Router->map("GET|POST", "/".$langslug."?/captions/[i:id]/?", "Caption");
 
     
-    # Checkout Results
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/checkout/[i:oid]-[a:oidhash]/?", "CheckoutResult");
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/checkout/error/?", "CheckoutResult");
+    // Settings
+    $settings_pages = [
+      "site", "logotype", "other",
+      "google-analytics", "google-drive", "dropbox", "onedrive", "paypal", "stripe", "facebook",
+      "proxy",
+
+      "notifications", "smtp"
+    ];
+    $Router->map("GET|POST", "/".$langslug."?/settings/[".implode("|", $settings_pages).":page]?/?", "Settings");
 
 
-    // Validate Post Media
-    $Router->map("GET|POST", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/media-validator/?", "MediaValidator");
+    // Packages
+    $Router->map("GET|POST", "/".$langslug."?/packages/?", "Packages");
+    // New Package
+    $Router->map("GET|POST", "/".$langslug."?/packages/new/?", "Package");
+    // Edit Package
+    $Router->map("GET|POST", "/".$langslug."?/packages/[i:id]/?", "Package");
+    // Free Trial Package
+    $Router->map("GET|POST", "/".$langslug."?/packages/trial/?", "TrialPackage");
+
+
+    // Users
+    $Router->map("GET|POST", "/".$langslug."?/users/?", "Users");
+    // New User
+    $Router->map("GET|POST", "/".$langslug."?/users/new/?", "User");
+    // Edit User
+    $Router->map("GET|POST", "/".$langslug."?/users/[i:id]/?", "User");
+    $Router->map("GET|POST", "/".$langslug."?/profile/?", "Profile");
+
+
+    // File Manager (Connector for inline)
+    $Router->map("GET|POST", "/".$langslug."?/file-manager/connector/?", "FileManager");
+
+
+    // Schedule Calendar
+    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/?", "ScheduleCalendar");
+    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/[i:year]/[i:month]/?", "ScheduleCalendar");
+    // Scheduled Posts
+    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/[i:year]/[i:month]/[i:day]?", "ScheduleCalendar");
+
+
+    // Proxies
+    $Router->map("GET|POST", "/".$langslug."?/proxies/?", "Proxies");
+    // New Proxy
+    $Router->map("GET|POST", "/".$langslug."?/proxies/new/?", "Proxy");
+    // Edit Proxy
+    $Router->map("GET|POST", "/".$langslug."?/proxies/[i:id]/?", "Proxy");
+
+
+    // Statistics
+    $Router->map("GET|POST", "/".$langslug."?/statistics/?", "Statistics");
+
+    // Expired
+    $Router->map("GET", "/".$langslug."?/expired/?", "Expired");
+    // Renew
+    $Router->map("GET|POST", "/".$langslug."?/renew/?", "Renew");
+
+    
+    // Checkout Results
+    $Router->map("GET|POST", "/".$langslug."?/checkout/[i:id].[a:hash]/?", "CheckoutResult");
+    $Router->map("GET|POST", "/".$langslug."?/checkout/error/?", "CheckoutResult");
+
 
     // Cron
-    $Router->map("GET", "/["
-           . implode("|", array_keys(Config::get("applangs")))
-           . ":lang]?/cron/?", "Cron");
+    $Router->map("GET", "/".$langslug."?/cron/?", "Cron");
+
+
+    // Plugins (Modules)
+    $Router->map("GET|POST", "/".$langslug."?/plugins/?", "Plugins");
+    // Upload plugin
+    $Router->map("GET|POST", "/".$langslug."?/plugins/install/?", "Plugin");
+    // Install plugin
+    $Router->map("GET|POST", "/".$langslug."?/plugins/install/[a:hash]/?", "Plugin");
 
 
 $App = new App;

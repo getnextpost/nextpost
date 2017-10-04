@@ -67,10 +67,9 @@
 	    		"status" => "saved",
 	    		"user_id" => 0,
 	    		"type" => "",
-	    		"title" => "",
 	    		"caption" => "",
-	    		"media_url" => "",
-	    		"accounts" => "",
+	    		"media_ids" => "",
+	    		"account_id" => 0,
 	    		"is_scheduled" => 0,
 	    		"create_date" => date("Y-m-d H:i:s"),
 	    		"schedule_date" => date("Y-m-d H:i:s"),
@@ -103,10 +102,9 @@
 		    		"status" => $this->get("status"),
 		    		"user_id" => $this->get("user_id"),
 		    		"type" => $this->get("type"),
-		    		"title" => $this->get("title"),
 		    		"caption" => $this->get("caption"),
-		    		"media_url" => $this->get("media_url"),
-		    		"accounts" => $this->get("accounts"),
+		    		"media_ids" => $this->get("media_ids"),
+		    		"account_id" => $this->get("account_id"),
 		    		"is_scheduled" => $this->get("is_scheduled"),
 		    		"create_date" => $this->get("create_date"),
 		    		"schedule_date" => $this->get("schedule_date"),
@@ -137,10 +135,9 @@
 		    		"status" => $this->get("status"),
 		    		"user_id" => $this->get("user_id"),
 		    		"type" => $this->get("type"),
-		    		"title" => $this->get("title"),
 		    		"caption" => $this->get("caption"),
-		    		"media_url" => $this->get("media_url"),
-		    		"accounts" => $this->get("accounts"),
+		    		"media_ids" => $this->get("media_ids"),
+		    		"account_id" => $this->get("account_id"),
 		    		"is_scheduled" => $this->get("is_scheduled"),
 		    		"create_date" => $this->get("create_date"),
 		    		"schedule_date" => $this->get("schedule_date"),
@@ -165,5 +162,30 @@
 	    	$this->is_available = false;
 	    	return true;
 	    }
+
+
+	    /**
+	     * Update current id of the post
+	     * @param  integer $new_id 
+	     * @param  string $idcol  
+	     * @return boolean         
+	     */
+	    public function updateId($new_id, $idcol = "id")
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return false;
+	    	}
+
+	    	$current_id = $this->get($idcol);
+	    	
+	    	DB::table(TABLE_PREFIX.TABLE_POSTS)
+	    		->where("id", "=", $this->get("id"))
+		    	->update(array(
+		    		"id" => $new_id
+		    	));
+
+		    $this->set("id", $new_id);
+		    return true;
+	    }
 	}
-?>
+	

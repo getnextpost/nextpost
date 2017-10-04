@@ -3,172 +3,277 @@
                 <div class="subscriptions">
                     <div class="inner">
                         <div class="header">
-                            <a href="<?= APPURL ?>">
-                                <img class="logo"
-                                     src="<?= site_settings("white_logo") ? site_settings("white_logo") 
-                                                                          : APPURL."/assets/img/logo-white.png" ?>" 
-                                     alt="<?= site_settings("site_name") ?>">
-                            </a>
-
-                            <h1 class="title-theme-2"><?= htmlchars($SelectedPackage->get("title")) ?></h1>
+                            <h1 class="page-primary-title"><?= htmlchars($SelectedPackage->get("title")) ?></h1>
                             <p>
                                 <?php 
                                     if ($SelectedPackage->get("id") == $ActivePackage->get("id")) {
-                                        echo __('You\'ve already subscribed to %s. <br> Please select subscription length to renew your account!', htmlchars($SelectedPackage->get("title")));
+                                        echo __('You\'ve already subscribed to %s. <br> Please select package options and payment gateway to renew your account!', htmlchars($SelectedPackage->get("title")));
                                     } else {
-                                        echo __('Great! You\'ve selected %s. <br> Now please select subscription length before going to payment page!', htmlchars($SelectedPackage->get("title")));
+                                        echo __('Great! You\'ve selected %s. <br> Now please select package options and payment gateway to renew your account!', htmlchars($SelectedPackage->get("title")));
                                     }
                                 ?>
                             </p>
                         </div>
 
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>&nbsp;</th>
-                                    <th><?= __("Price") ?></th>
-                                    <th><?= __("Duration") ?></th>
-                                    <th>&nbsp;</th>
-                                </tr>
-                            </thead>
 
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <?= __("%s Monthly", htmlchars($SelectedPackage->get("title"))) ?>
-                                    </td>
+                        <form class="payment-form" 
+                              action="javascript:void(0)" 
+                              data-url="<?= APPURL."/renew?package=".$SelectedPackage->get("id") ?>"
+                              data-stripe-key="<?= htmlchars($Integrations->get("data.stripe.publishable_key")) ?>"
+                              data-stripe-img="<?= APPURL."/assets/img/shield.png" ?>"
+                              data-stripe-panel-label = "<?= __("Pay {{amount}}") ?>"
+                              data-email="<?= $AuthUser->get("email") ?>"
+                              data-site="<?= htmlchars($Settings->get("data.site_name")) ?>"
+                              data-currency="<?= $Settings->get("data.currency") ?>">
+                            <div class="container-1100">
+                                <div class="row clearfix">
+                                    <div class="options">
+                                        <div class="option-group">
+                                            <label class="group-label">
+                                                <span class="sli sli-social-dropbox icon"></span>
+                                                <?= __("Please select your plan") ?>
+                                            </label>
 
-                                    <td>
-                                        <?= $SelectedPackage->get("monthly_price")." ".$Settings->get("data.currency"); ?>
-                                    </td>
+                                            <div class="clearfix">
+                                                <div class="col s6 m6 l4">
+                                                    <label>
+                                                        <input class="custom-radio" name="plan" 
+                                                               data-amount="<?= round($SelectedPackage->get("monthly_price"), 2) * 100 ?>" 
+                                                               data-desc="<?= htmlchars($SelectedPackage->get("title"))." - ".__("Monthly Plan") ?>"
+                                                               type="radio" value="monthly" checked>
+                                                        <div>
+                                                            <div>
+                                                                <div class="price">
+                                                                    <span class="number"><?= format_price($SelectedPackage->get("monthly_price")) ?></span>
+                                                                    <?= $Settings->get("data.currency") ?>
+                                                                </div>
 
-                                    <td>
-                                        1 Month
-                                    </td>
+                                                                <div class="title"><?= __("Monthly plan") ?></div>
+                                                            </div>
+                                                        </div>
+                                                    </label>
+                                                </div>
 
-                                    <td>
-                                        <a href="<?= APPURL."/renew/pay/".$SelectedPackage->get("id")."?l=m" ?>" class="small oval green button">
-                                            <?= __("Purchase") ?>
-                                        </a>
-                                    </td> 
-                                </tr>
+                                                <div class="col s6 s-last m6 m-last l4">
+                                                    <label>
+                                                        <?php 
+                                                            $annual_price = $SelectedPackage->get("annual_price");
+                                                            if ($annual_price <= 0) {
+                                                                $annual_price = 12 * $SelectedPackage->get("monthly_price");
+                                                            }
+                                                        ?>
+                                                        <input class="custom-radio" name="plan" 
+                                                               data-amount="<?= round($annual_price, 2) * 100 ?>" 
+                                                               data-desc="<?= htmlchars($SelectedPackage->get("title"))." - ".__("Annual Plan") ?>"
+                                                               type="radio" value="annual">
+                                                        <div>
+                                                            <div>
+                                                                <div class="price">
+                                                                    <span class="number"><?= format_price($annual_price) ?></span>
+                                                                    <?= $Settings->get("data.currency") ?>
+                                                                </div>
 
-                                <tr>
-                                    <td>
-                                        <?= __("%s Annual", htmlchars($SelectedPackage->get("title"))) ?>
-                                    </td>
+                                                                <div class="title"><?= __("Annual plan") ?></div>
+                                                            </div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
 
-                                    <td>
-                                        <?= $SelectedPackage->get("annual_price")." ".$Settings->get("data.currency"); ?>
-                                    </td>
+                                        <div class="option-group none payment-gateways">
+                                            <label class="group-label">
+                                                <span class="sli sli-credit-card icon"></span>
+                                                <?= __("Choose a payment method") ?>
+                                            </label>
 
-                                    <td>
-                                        1 Year
-                                    </td>
+                                            <div class="clearfix">
+                                                <?php $gateways_count = 0; ?>
+                                                <?php if ($Integrations->get("data.stripe.publishable_key") && $Integrations->get("data.stripe.publishable_key")): ?>
+                                                    <div class="col s6 m6 l4">
+                                                        <label>
+                                                            <input class="custom-radio" name="payment-gateway" 
+                                                                   type="radio" value="stripe" <?= $gateways_count == 0 ? "checked" : "" ?>>
+                                                            <div>
+                                                                <div class="text-c">
+                                                                    <img src="<?= APPURL."/assets/img/cc/visa.svg" ?>" alt="Visa">
+                                                                    <img src="<?= APPURL."/assets/img/cc/mastercard.svg" ?>" alt="MasterCard">
+                                                                </div>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                    <?php $gateways_count++; ?>
+                                                <?php endif ?>
 
-                                    <td>
-                                        <a href="<?= APPURL."/renew/pay/".$SelectedPackage->get("id")."?l=y" ?>" class="small oval green button">
-                                            <?= __("Purchase") ?>
-                                        </a>
-                                    </td> 
-                                </tr>
-                            </tbody>
-                        </table>
+                                                <?php if ($Integrations->get("data.paypal.client_id") && $Integrations->get("data.paypal.client_secret")): ?>
+                                                    <div class="col s6 s-last m6 m-last l4">
+                                                        <label>
+                                                            <input class="custom-radio" name="payment-gateway" 
+                                                                   type="radio" value="paypal" <?= $gateways_count == 0 ? "checked" : "" ?>>
+                                                            <div>
+                                                                <div class="text-c">
+                                                                    <img src="<?= APPURL."/assets/img/cc/paypal.svg" ?>" alt="Visa">
+                                                                </div>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                    <?php $gateways_count++; ?>
+                                                <?php endif ?>
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix">
+                                            <div class="col s12 m6 l4">
+                                                <input class="fluid button button--dark button--oval" type="submit" value="<?= __("Place Order") ?>">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             <?php else: ?>
-                <div class="packages">
-                    <div class="inner">
+                <div class="container-1100">
+                    <div class="row">
                         <div class="header">
-                            <a href="<?= APPURL ?>">
-                                <img class="logo"
-                                     src="<?= site_settings("white_logo") ? site_settings("white_logo") 
-                                                                          : APPURL."/assets/img/logo-white.png" ?>" 
-                                     alt="<?= site_settings("site_name") ?>">
-                            </a>
-
-                            <h1 class="title-theme-2"><?= __('Renew Account') ?></h1>
+                            <h1 class="page-primary-title"><?= __('Renew Account') ?></h1>
                             <p><?= __('Please select one of the packages listed below to subscribe!') ?></p>
                         </div>
 
                         <div class="package-list clearfix">
                             <?php foreach ($Packages->getDataAs("Package") as $p): ?>
-                                <div class="package">
-                                    <div class="head">
+                                <div class="package-list-item">
+                                    <div>
                                         <div class="price">
-                                            <span class="number"><?= number_format($p->get("monthly_price"), 0, ".", "") ?></span>
-                                            <span class="currency">
-                                                <?= htmlchars($Settings->get("data.currency")) ?>
-                                            </span>
-                                            <span class="per"><?= __("per month") ?></span>        
+                                            <span class="number"><?= format_price($p->get("monthly_price")) ?></span>
+                                            <span class="per">
+                                                <?= htmlchars($Settings->get("data.currency")) ?>/<?= __("per month") ?>    
+                                            </span>        
                                         </div>
 
                                         <div class="title"><?= htmlchars($p->get("title")) ?></div>
-                                    </div>
 
-                                    <div class="feature-list">
-                                        <div class="feature">
-                                            <div class="text-c">
-                                                <span class="label"><?= __("Annual Price") ?>:</span>
-                                                <?= $p->get("annual_price")." ".htmlchars($Settings->get("data.currency")) ?>
+                                        <div class="annual">
+                                            <?= __("Annual Price") ?>:
+                                            <?php 
+                                                if ($p->get("annual_price") > 0) {
+                                                    $annual = $p->get("annual_price");
+                                                } else {
+                                                    $annual = 12 * $p->get("monthly_price");
+                                                }
+                                            ?>
+                                            <?= format_price($annual) ?>
+                                            <?= htmlchars($Settings->get("data.currency")) ?>
 
-                                                <div class="annual-save">
+                                            <div class="save">
+                                                <?php 
+                                                    $total = 12 * $p->get("monthly_price");
+                                                    $dif = $total - $p->get("annual_price"); 
+                                                    $save = $dif * 100 / $total;
+
+                                                    if ($save > 0) {
+                                                        echo __("You save %s", "<span>".format_price($dif) ." ".htmlchars($Settings->get("data.currency"))."</span>");
+                                                    }
+                                                ?>
+                                            </div>
+                                        </div>
+
+                                        <div class="features">
+                                            <div class="feature">
+                                                <?php 
+                                                    $max = (int)$p->get("settings.max_accounts");
+                                                    if ($max > 0) {
+                                                        echo n__("Only 1 account", "Up to %s accounts", $max, $max);
+                                                    } else if ($max == "-1") {
+                                                        echo __("Unlimited accounts");
+                                                    } else {
+                                                        echo __("Zero accounts");
+                                                    }
+                                                ?>
+                                            </div>
+
+                                            <div class="feature">
+                                                <div class="feature-title"><?= __("Post Types") ?>:</div>
+
+                                                <div>
+                                                    <span class="<?= $p->get("settings.post_types.timeline_photo") ? "" : "not" ?>"><?= __("Photo") ?></span>, 
+                                                    <span class="<?= $p->get("settings.post_types.timeline_video") ? "" : "not" ?>"><?= __("Video") ?></span>, 
+
+                                                    <br>
+                                                    
                                                     <?php 
-                                                        $total = 12 * $p->get("monthly_price");
-                                                        $dif = $total - $p->get("annual_price"); 
-                                                        $save = $dif * 100 / $total;
-
-                                                        if ($save > 0) {
-                                                            echo __("You save %s", $dif ." ".htmlchars($Settings->get("data.currency")));
-                                                        }
+                                                        $story_photo = $p->get("settings.post_types.story_photo");
+                                                        $story_video = $p->get("settings.post_types.story_video");
                                                     ?>
+                                                    <?php if ($story_photo && $story_video): ?>
+                                                        <span><?= __("Story")." (".__("Photo+Video").")" ?></span>,
+                                                    <?php elseif ($story_photo): ?>
+                                                        <span><?= __("Story")." (".__("Photo only").")" ?></span>,
+                                                    <?php elseif ($story_video): ?>
+                                                        <span><?= __("Story")." (".__("Video only").")" ?></span>,
+                                                    <?php else: ?>
+                                                        <span class="not"><?= __("Story")." (".__("Photo+Video").")" ?></span>,
+                                                    <?php endif ?>
+
+                                                    <br>
+
+                                                    <?php 
+                                                        $album_photo = $p->get("settings.post_types.album_photo");
+                                                        $album_video = $p->get("settings.post_types.album_video");
+                                                    ?>
+                                                    <?php if ($album_photo && $album_video): ?>
+                                                        <span><?= __("Album")." (".__("Photo+Video").")" ?></span>
+                                                    <?php elseif ($album_photo): ?>
+                                                        <span><?= __("Album")." (".__("Photo only").")" ?></span>
+                                                    <?php elseif ($album_video): ?>
+                                                        <span><?= __("Album")." (".__("Video only").")" ?></span>
+                                                    <?php else: ?>
+                                                        <span class="not"><?= __("Album")." (".__("Photo+Video").")" ?></span>
+                                                    <?php endif ?>
                                                 </div>
                                             </div>
-                                        </div>
 
-                                        <div class="feature">
-                                            <div>
-                                                <?= __("Up to %s accounts", (int)$p->get("settings.max_accounts")) ?>
+                                            <div class="feature">
+                                                <div class="feature-title"><?= __("Cloud Import") ?>:</div>
+
+                                                <div style="height: 35px;">
+                                                    <?php $none = true; ?>
+                                                    <?php if ($p->get("settings.file_pickers.google_drive")): ?>
+                                                        <?php $none = false; ?>
+                                                        <span class="icon m-5 mdi mdi-google-drive tippy" title="Google Drive" data-size="small"></span>
+                                                    <?php endif ?>
+
+                                                    <?php if ($p->get("settings.file_pickers.dropbox")): ?>
+                                                        <?php $none = false; ?>
+                                                        <span class="icon m-5 mdi mdi-dropbox tippy" title="Dropbox" data-size="small"></span>
+                                                    <?php endif ?>
+
+                                                    <?php if ($p->get("settings.file_pickers.onedrive")): ?>
+                                                        <?php $none = false; ?>
+                                                        <span class="icon m-5 mdi mdi-onedrive tippy" title="OneDrive" data-size="small"></span>
+                                                    <?php endif ?>
+
+                                                    <?php if ($none): ?>
+                                                        <span class="m-5 inline-block" style="line-height: 24px;"><?= __("Not available") ?></span>
+                                                    <?php endif ?>
+                                                </div>
+                                            </div>
+
+                                            <div class="feature">
+                                                <span class="<?= $p->get("settings.spintax") ? "" : "not" ?>"><?= __("Spintax Support") ?></span>
+                                            </div>
+
+                                            <div class="feature">
+                                                <?= __("Storage") ?>:
+                                                <span class="color-primary fw-500">
+                                                    <?= readableFileSize($p->get("settings.storage.total") * 1024 * 1024) ?>
+                                                </span>
                                             </div>
                                         </div>
 
-                                        <div class="feature">
-                                            <div>
-                                                <span class="icon mdi <?= $p->get("settings.post_types.timeline_photo") ? "mdi-check-circle color-green" : "mdi-close color-red" ?>"></span>
-                                                <?= __("Photo Post") ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="feature">
-                                            <div>
-                                                <span class="icon mdi <?= $p->get("settings.post_types.timeline_video") ? "mdi-check-circle color-green" : "mdi-close color-red" ?>"></span>
-                                                <?= __("Video Post") ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="feature">
-                                            <div>
-                                                <span class="icon mdi <?= $p->get("settings.post_types.story_photo") ? "mdi-check-circle color-green" : "mdi-close color-red" ?>"></span>
-                                                <?= __("Story Photo Post") ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="feature">
-                                            <div>
-                                                <span class="icon mdi <?= $p->get("settings.file_pickers.dropbox") ? "mdi-check-circle color-green" : "mdi-close color-red" ?>"></span>
-                                                <?= __("Dropbox Chooser") ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="feature">
-                                            <div>
-                                                <span class="icon mdi <?= $p->get("settings.file_pickers.onedrive") ? "mdi-check-circle color-green" : "mdi-close color-red" ?>"></span>
-                                                <?= __("OneDrive File Picker") ?>
-                                            </div>
-                                        </div>
-
-                                        <div class="feature">
-                                            <a href="<?= APPURL."/renew?package=".$p->get("id") ?>" class="small oval fluid button"><?= __("Select") ?></a>
+                                        <div class="choose">
+                                            <a href="<?= APPURL."/renew?package=".$p->get("id") ?>" class="button button--dark button--oval"><?= __("Select") ?></a>
                                         </div>
                                     </div>
                                 </div>

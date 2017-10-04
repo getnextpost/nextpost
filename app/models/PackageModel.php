@@ -68,6 +68,7 @@
 	    		"monthly_price" => 0.00,
 	    		"annual_price" => 0.00,
 	    		"settings" => "{}",
+	    		"is_public" => "1",
 	    		"date" => date("Y-m-d H:i:s"),
 	    	);
 
@@ -96,6 +97,7 @@
 		    		"monthly_price" => $this->get("monthly_price"),
 		    		"annual_price" => $this->get("annual_price"),
 		    		"settings" => $this->get("settings"),
+		    		"is_public" => $this->get("is_public"),
 		    		"date" => $this->get("date")
 		    	));
 
@@ -122,6 +124,7 @@
 		    		"monthly_price" => $this->get("monthly_price"),
 		    		"annual_price" => $this->get("annual_price"),
 		    		"settings" => $this->get("settings"),
+		    		"is_public" => $this->get("is_public"),
 		    		"date" => $this->get("date")
 		    	));
 

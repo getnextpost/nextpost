@@ -13,29 +13,35 @@
         <link rel="shortcut icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
 
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/filemanager.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
-
+    
         <title><?= __("Settings") ?></title>
     </head>
 
-    <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
+    <body>
         <?php 
             $Nav = new stdClass;
             $Nav->activeMenu = "settings";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/topbar.fragment.php');  ?>
+        <?php 
+            $TopBar = new stdClass;
+            $TopBar->title = __("Settings");
+            require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
+        ?>
 
-        <div id="main">
-            <?php require_once(APPPATH.'/views/fragments/settings.fragment.php'); ?>
-        </div>
-    
+        <?php require_once(APPPATH.'/views/fragments/settings.fragment.php'); ?>
+        
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= APPURL."/assets/js/filemanager.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
-                //NextPost.Settings();
+                NextPost.Settings();
             })
         </script>
 

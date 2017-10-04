@@ -9,7 +9,9 @@ class ExpiredController extends Controller
      */
     public function process()
     {
-        if (!$this->getVariable("AuthUser") || !$this->getVariable("AuthUser")->isExpired()) {
+        $AuthUser = $this->getVariable("AuthUser");
+
+        if (!$AuthUser || !$AuthUser->isExpired()) {
             header("Location: ".APPURL."/login");
             exit;
         }

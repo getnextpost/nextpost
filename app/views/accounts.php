@@ -18,24 +18,34 @@
         <title><?= __("Saved Accounts") ?></title>
     </head>
 
-    <body class="<?= Input::cookie("mininav") ? "mininav" : "" ?>">
+    <body>
         <?php 
             $Nav = new stdClass;
             $Nav->activeMenu = "accounts";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/topbar.fragment.php');  ?>
+        <?php 
+            $TopBar = new stdClass;
+            $TopBar->title = __("Saved Accounts");
+            if ($AuthUser->get("settings.max_accounts") == -1 || 
+                $AuthUser->get("settings.max_accounts") > $Accounts->getTotalCount()) {
+                $TopBar->btn = array(
+                    "icon" => "sli sli-user-follow",
+                    "title" => __("New Account"),
+                    "link" => APPURL."/accounts/new"
+                );
+            }
+            require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
+        ?>
 
-        <div id="main">
-            <?php require_once(APPPATH.'/views/fragments/accounts.fragment.php'); ?>
-        </div>
-    
+        <?php require_once(APPPATH.'/views/fragments/accounts.fragment.php'); ?>
+        
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
-                NextPost.Accounts();
             })
         </script>
 

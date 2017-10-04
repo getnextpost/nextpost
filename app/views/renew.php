@@ -15,16 +15,19 @@
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
 
-        <title><?= __("Renew Account") ?></title>
+        <title><?= __("Account Renewal") ?></title>
     </head>
 
     <body>
         <?php require_once(APPPATH.'/views/fragments/renew.fragment.php'); ?>
-    
+        
+        <script src="https://checkout.stripe.com/checkout.js"></script>
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
+                NextPost.Renew();
             })
         </script>
 

@@ -1,54 +1,67 @@
-        <div id="accounts">
+        <div class='skeleton' id="accounts">
             <div class="container-1200">
                 <div class="row clearfix">
-                    <header class="clearfix">
-                        <h1 class="title title-theme-1"><?= __("Saved Accounts") ?></h1>
-                    </header>
-
-                    <div class="list-theme-1 clearfix">
-                        <?php if ($AuthUser->get("settings.max_accounts") == -1 || $AuthUser->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
-                            <div class="item btn">
-                                <div>
-                                    <span class="icon mdi mdi-plus-circle"></span>
-                                    <?= __('New Account') ?>
-
-                                    <a href="javascript:void(0)" class="full-link add-new open-modal" data-modal=".new-account-modal"></a>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-
-                        <?php if ($Accounts->getTotalCount() > 0): ?>
+                    <?php if ($Accounts->getTotalCount() > 0): ?>
+                        <div class="box-list clearfix js-loadmore-content" data-loadmore-id="1">
+                            <?php $number = ($Accounts->getPage() - 1) * $Accounts->getPageSize() + 1 ?>
                             <?php foreach($Accounts->getDataAs("Account") as $a): ?>
-                                <div class="item load-more-content" data-load-more-id="1">
-                                    <div>
-                                        <div class="circle"><?= mb_substr($a->get("username"), 0, 1) ?></div>
-
+                                <div class="box-list-item text-c js-list-item">
+                                    <div class="inner">
+                                        <div class="circle"><span><?= $number++ ?></span></div>
                                         <div class="title"><?= htmlchars($a->get("username")) ?></div>
-                                        <div class="sub"><?= htmlchars($a->get("instagram_id")) ?></div>
-
-                                        <div class="options context-menu-wrapper">
-                                            <span class="mdi mdi-dots-vertical"></span>
-
-                                            <div class="context-menu">
-                                                <ul>
-                                                    <li>
-                                                        <a href="javascript:void(0)" 
-                                                           class="delete-account" 
-                                                           data-id="<?= $a->get("id") ?>" 
-                                                           data-url="<?= APPURL."/accounts" ?>">
-                                                            <?= __("Delete Account") ?>
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
+                                        <?php 
+                                            $date = new Moment\Moment($a->get("date"), date_default_timezone_get());
+                                            $date->setTimezone($AuthUser->get("preferences.timezone"));
+                                            $format = $AuthUser->get("preferences.dateformat");
+                                        ?>
+                                        <div class="sub" title="<?= $date->format("c") ?>">
+                                            <?= __("Added on %s", $date->format($format)) ?>
                                         </div>
+
+                                        <div class="quick-info">
+                                            <?php if ($a->get("login_required")): ?>
+                                                <a class="color-danger" href="<?= APPURL."/accounts/".$a->get("id") ?>">
+                                                    <span class='mdi mdi-information'></span>
+                                                    <?= __("Re-login required!") ?>
+                                                </a>
+                                            <?php endif ?>
+                                        </div>    
+                                    </div>
+
+                                    <div class="options context-menu-wrapper">
+                                        <a href="javascript:void(0)" class="mdi mdi-dots-vertical"></a>
+
+                                        <div class="context-menu">
+                                            <ul>
+                                                <li>
+                                                    <a href="<?= APPURL."/accounts/".$a->get("id") ?>">
+                                                        <?= __("Edit") ?>
+                                                    </a>
+                                                </li>
+
+                                                <li>
+                                                    <a href="javascript:void(0)" 
+                                                       class="js-remove-list-item" 
+                                                       data-id="<?= $a->get("id") ?>" 
+                                                       data-url="<?= APPURL."/accounts" ?>">
+                                                        <?= __("Delete") ?>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <a class="fluid button button--footer" href="<?= "https://instagram.com/".$a->get("username") ?>" target="_blank">
+                                            <?= __("View timeline") ?>
+                                        </a>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
-                        <?php endif; ?>
+                        </div>
 
                         <?php if($Accounts->getPage() < $Accounts->getPageCount()): ?>
-                            <div class="item btn load-more" data-load-more-id="1" data-where="before">
+                            <div class="loadmore">
                                 <?php 
                                     $url = parse_url($_SERVER["REQUEST_URI"]);
                                     $path = $url["path"];
@@ -61,46 +74,23 @@
                                         $url = $path."?page=";
                                     }
                                 ?>
-                                <div>
-                                    <span class="icon mdi mdi-reload"></span>
+                                <a class="fluid button button--light-outline js-loadmore-btn" data-loadmore-id="1" href="<?= $url.($Accounts->getPage()+1) ?>">
+                                    <span class="icon sli sli-refresh"></span>
                                     <?= __("Load More") ?>
-
-                                    <a href="<?= $url.($Accounts->getPage()+1) ?>" class="full-link load-more"></a>
-                                </div>
+                                </a>
                             </div>
                         <?php endif; ?>
-                    </div>
-
-
-                    <?php if ($AuthUser->get("settings.max_accounts") || $AuthUser->get("settings.max_accounts") > $Accounts->getTotalCount()): ?>
-                        <div class="modal new-account-modal none">
-                            <a href="javascript:void(0)" class="mdi mdi-close close-modal"></a>
-
-                            <div class="wrapper">
-                                <form action="<?= APPURL."/accounts" ?>" class="new-account-form" autocomplete="off">
-                                    <div class="title"><?= __("New Account") ?></div>
-                                    <div class="sub">
-                                        <?= 
-                                            __('Add new Instagram account.') ." ".
-                                            __('All fields are required')
-                                        ?>    
-                                    </div>
-
-                                    <div class="form-result mb-10"></div>
-
-                                    <div class="mb-10">
-                                        <input type="text" name="username" class="input required" value="" placeholder="<?= __('Username') ?>">
-                                    </div>
-
-                                    <div class="mb-10">
-                                        <input type="password" name="password" class="input required" value="" placeholder="<?= __('Password') ?>">
-                                    </div>
-
-                                    <div>
-                                        <input type="submit" class="fluid button" value="<?= __('Add Account') ?>">
-                                    </div>
-                                </form>
-                            </div>
+                    <?php else: ?>
+                        <div class="no-data">
+                            <?php if ($AuthUser->get("settings.max_accounts") == -1 || $AuthUser->get("settings.max_accounts") > 0): ?>
+                                <p><?= __("You haven't add any Instagram account yet. Click the button below to add your first account.") ?></p>
+                                <a class="small button" href="<?= APPURL."/accounts/new" ?>">
+                                    <span class="sli sli-user-follow"></span>
+                                    <?= __("New Account") ?>
+                                </a>
+                            <?php else: ?>
+                                <p><?= __("You don't have a permission to add any Instagram account.") ?></p>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
                 </div>

@@ -19,12 +19,14 @@ class PostsModel extends DataList
     public function fetchData()
     {
         $this->getQuery()
-             ->leftJoin(
-                    TABLE_PREFIX.TABLE_USERS,
-                    TABLE_PREFIX.TABLE_POSTS.".user_id",
-                    "=",
-                    TABLE_PREFIX.TABLE_USERS.".id"
-                );
+             ->leftJoin(TABLE_PREFIX.TABLE_USERS,
+                        TABLE_PREFIX.TABLE_POSTS.".user_id",
+                        "=",
+                        TABLE_PREFIX.TABLE_USERS.".id")
+             ->leftJoin(TABLE_PREFIX.TABLE_ACCOUNTS,
+                        TABLE_PREFIX.TABLE_POSTS.".account_id",
+                        "=",
+                        TABLE_PREFIX.TABLE_ACCOUNTS.".id");
         $this->paginate();
 
         $this->getQuery()
