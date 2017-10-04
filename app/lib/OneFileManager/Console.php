@@ -20,8 +20,8 @@ class Console
     private $clauses;
     private $raw_clauses;
 
-    // Output data holder
-    public $outdata;
+    // Input data
+    private $input_data;
 
 
     /**
@@ -42,6 +42,27 @@ class Console
 
         $this->outdata = new \stdClass;
     }
+
+    /**
+     * Set input data
+     * @param mixed $data Input data, generally stdClass instance
+     */
+    public function setInputData($data)
+    {
+        $this->input_data = $data;
+        return $this;
+    }
+
+
+    /**
+     * Get input data
+     * @return mixed Input data
+     */
+    public function getInputData()
+    {
+        return $this->input_data;
+    }
+
 
     /**
      * Run SQL query
@@ -140,10 +161,9 @@ class Console
 
     /**
      * Command: init
-     * @param   $input 
      * @return void        
      */
-    public function init($input)
+    public function init()
     {
         // Get total amount of files
         $sql = "SELECT COUNT(id) AS total FROM ".$this->connector->getOption("table_name")." {clauses_sql};";
@@ -163,11 +183,12 @@ class Console
 
     /**
      * Retrieve files
-     * @param  $input 
      * @return void
      */
-    public function retrieve($input) 
+    public function retrieve() 
     {
+        $input = $this->getInputData();
+
         // Get retrieve files
         $clauses = $this->clauses;
         $raw_clauses = $this->raw_clauses;
@@ -237,11 +258,12 @@ class Console
 
     /**
      * Remove file
-     * @param  $input 
      * @return void
      */
-    public function remove($input) 
+    public function remove() 
     {
+        $input = $this->getInputData();
+
         if (!isset($input->id)) {
             return Common::error("File ID is required");
         }
@@ -277,11 +299,12 @@ class Console
 
     /**
      * Upload file
-     * @param  $input 
      * @return void
      */
-    public function upload($input) 
+    public function upload() 
     {
+        $input = $this->getInputData();
+
         if (!isset($input->type) || !in_array($input->type, array("url", "file"))) {
             return Common::error("Missing/Invalid type");
         }
@@ -348,37 +371,11 @@ class Console
             return Common::error(__("Couldn't save uploaded file."));
         }
 
-        // Validate images
-        if ($ext == "png") {
-             $image = new \claviska\SimpleImage;
-             try {
-                $new_filename = uniqid(readableRandomString(8)."-") . ".jpg";
-                $image->fromFile($this->manager->getOption("path") . $filename)
-                       ->toFile($this->manager->getOption("path") . $new_filename, "image/jpeg");
-                @unlink($this->manager->getOption("path") . $filename);
-                $ext = "jpg";
-                $filename = $new_filename;
-             } catch (\Exception $e) {
-                 return Common::error($e->getMessage());
-             }
-        }
-
-        if ($ext == "jpeg" || $ext == "jpg") {
-            $image = new \claviska\SimpleImage;
-            $image->fromFile($this->manager->getOption("path") . $filename);
-            $width = $image->getWidth();
-            if ($width < 320) {
-                unlink($this->manager->getOption("path") . $filename);
-                return Common::error(__("Image is to small!"));
-            } else if ($width > \InstagramAPI\MediaAutoResizer::MAX_WIDTH) {
-                try {
-                    $image->resize(\InstagramAPI\MediaAutoResizer::MAX_WIDTH)
-                          ->toFile($this->manager->getOption("path") . $filename);
-                } catch (Exception $e) {
-                    return Common::error($e->getMessage());
-                }
-            }
-        }
+        // Process the media
+        $filename = $this->processMedia($filename);
+        // File type might be changed, 
+        // Get file extension again
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
 
         // Add file data to filed data table
@@ -421,5 +418,89 @@ class Console
         $grabber = new FileGrabber($this);
         $grabber->setUrl($url);
         return $grabber->grab();
+    }
+
+    /**
+     * Process the media file
+     * Resize, convert, crop, watermark etc..
+     * @param  string $filename Basename of the file
+     * @return string           Processed media filename (not full path)
+     */
+    public function processMedia($filename)
+    {
+        $input = $this->getInputData();
+
+        if (isset($input->keep_original_file) && $input->keep_original_file) {
+            // Keep this file as original
+            // There is no need to process this file
+            return $filename;
+        }
+
+
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if (in_array($ext, ["jpeg", "jpg", "png"])) {
+            $filename = $this->processImage($filename);
+        } else if (in_array($ext, ["mp4"])) {
+            $filename = $this->processVideo($filename);
+        }
+
+        return $filename;
+    }
+
+    /**
+     * Process the images
+     * @param  string $filename Base name of the file 
+     * @return string           Processed media filename (not full path)
+     */
+    private function processImage($filename) 
+    {
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if ($ext == "png") {
+             $image = new \claviska\SimpleImage;
+             try {
+                $new_filename = uniqid(readableRandomString(8)."-") . ".jpg";
+                $image->fromFile($this->manager->getOption("path") . $filename)
+                       ->toFile($this->manager->getOption("path") . $new_filename, "image/jpeg");
+                @unlink($this->manager->getOption("path") . $filename);
+                $ext = "jpg";
+                $filename = $new_filename;
+             } catch (\Exception $e) {
+                 return Common::error($e->getMessage());
+             }
+        }
+
+        if ($ext == "jpeg" || $ext == "jpg") {
+            $image = new \claviska\SimpleImage;
+            $image->fromFile($this->manager->getOption("path") . $filename);
+            $width = $image->getWidth();
+            if ($width < 320) {
+                unlink($this->manager->getOption("path") . $filename);
+                return Common::error(__("Image is to small!"));
+            } else if ($width > \InstagramAPI\MediaAutoResizer::MAX_WIDTH) {
+                try {
+                    $image->resize(\InstagramAPI\MediaAutoResizer::MAX_WIDTH)
+                          ->toFile($this->manager->getOption("path") . $filename);
+                } catch (Exception $e) {
+                    return Common::error($e->getMessage());
+                }
+            }
+        }
+
+        return $filename;
+    }
+
+
+    /**
+     * Process the videos
+     * @param  string $filename Basename of the file
+     * @return string           Processed media filename (not full path)
+     */
+    private function processVideo($filename)
+    {
+        // There is nothing to do here, for now
+        // Return same $filename
+        return $filename;
     }
 }

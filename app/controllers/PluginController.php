@@ -109,7 +109,7 @@ class PluginController extends Controller
 
         // Create a directory for plugin
         $plugin_dir = PLUGINS_PATH . "/" . $idname;
-        mkdir($plugin_dir, "0777", true);
+        mkdir($plugin_dir, 0777, true);
 
         // Extract plugin files from archive
         $zip = new ZipArchive;

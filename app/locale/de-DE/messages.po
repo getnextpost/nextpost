@@ -194,7 +194,7 @@ msgstr "Plugin is already active!"
 
 #: 
 msgid "Success!"
-msgstr "Success!"
+msgstr "Erfolg"
 
 #: 
 msgid "Plugin activated!"
@@ -406,11 +406,11 @@ msgstr "Reset Password"
 
 #: 
 msgid "Annual Plan"
-msgstr "Annual Plan"
+msgstr "Jahrestarif"
 
 #: 
 msgid "Monthly Plan"
-msgstr "Monthly Plan"
+msgstr "MonatlichPlanen"
 
 #: 
 msgid "Payment for Order #%s"
@@ -434,87 +434,87 @@ msgstr "Couldn't approve the payment!"
 
 #: 
 msgid "You must have FFprobe to analyze video details."
-msgstr "You must have FFprobe to analyze video details."
+msgstr "Sie müssen FFprobe müssen Video-Informationen zu analysieren."
 
 #: 
 msgid "The video file \"%s\" does not exist on disk."
-msgstr "The video file \"%s\" does not exist on disk."
+msgstr "Die Videodatei \"%s\" existiert nicht auf der Festplatte."
 
 #: 
 msgid "FFprobe failed to analyze your video file \"%s\"."
-msgstr "FFprobe failed to analyze your video file \"%s\"."
+msgstr "FFprobe fehlgeschlagen Ihre Video-Datei „%s“ zu analysieren."
 
 #: 
 msgid "FFprobe gave us invalid JSON for \"%s\"."
-msgstr "FFprobe gave us invalid JSON for \"%s\"."
+msgstr "FFprobe gab uns ungültige JSON für \"%s\"."
 
 #: 
 msgid "FFprobe failed to detect any video format details. Is \"%s\" a valid video file?"
-msgstr "FFprobe failed to detect any video format details. Is \"%s\" a valid video file?"
+msgstr "FFprobe konnte keine Videoformatdetails erkennen. Ist \"%s\" eine gültige Videodatei?"
 
 #: 
 msgid "Instagram only accepts story videos that are between 3 and 15 seconds long. Your story video \"%s\" is %.3f seconds long."
-msgstr "Instagram only accepts story videos that are between 3 and 15 seconds long. Your story video \"%s\" is %.3f seconds long."
+msgstr "Instagram akzeptiert nur Story-Videos, die zwischen 3 und 15 Sekunden lang sind. Ihre Geschichte Video \"%s\" ist %.3f Sekunden lang."
 
 #: 
 msgid "Instagram only accepts direct videos that are between 0.1 and 15 seconds long. Your direct video \"%s\" is %.3f seconds long."
-msgstr "Instagram only accepts direct videos that are between 0.1 and 15 seconds long. Your direct video \"%s\" is %.3f seconds long."
+msgstr "Instagram akzeptiert nur direkte Videos, die zwischen 0,1 und 15 Sekunden lang sind. Ihr direktes Video \"%s\" ist %.3f Sekunden lang."
 
 #: 
 msgid "Instagram only accepts videos that are between 3 and 60 seconds long. Your video \"%s\" is %.3f seconds long."
-msgstr "Instagram only accepts videos that are between 3 and 60 seconds long. Your video \"%s\" is %.3f seconds long."
+msgstr "Instagram akzeptiert nur Videos, die zwischen 3 und 60 Sekunden lang sind. Ihr Video \"%s\" ist %.3f Sekunden lang."
 
 #: 
 msgid "You must have FFmpeg to generate video thumbnails."
-msgstr "You must have FFmpeg to generate video thumbnails."
+msgstr "Sie müssen FFmpeg haben, um Video-Thumbnails zu erzeugen."
 
 #: 
 msgid "FFmpeg failed to generate a video thumbnail."
-msgstr "FFmpeg failed to generate a video thumbnail."
+msgstr "FFmpeg ist fehlgeschlagen ein Video-Thumbnail zu erzeugen."
 
 #: 
 msgid "New Account"
-msgstr "New Account"
+msgstr "Neues Konto"
 
 #: 
 msgid "Saved Accounts"
-msgstr "Saved Accounts"
+msgstr "Gespart  Konten"
 
 #: 
 msgid "New Caption"
-msgstr "New Caption"
+msgstr "Neu Bildunterschrift"
 
 #: 
 msgid "Caption Templates"
-msgstr "Caption Templates"
+msgstr "Bildunterschrift Vorlagen"
 
 #: 
 msgid "Add new"
-msgstr "Add new"
+msgstr "Neue hinzufügen"
 
 #: 
 msgid "Checkout Result"
-msgstr "Checkout Result"
+msgstr "Auschecken  Resultat"
 
 #: 
 msgid "Account Expired"
-msgstr "Account Expired"
+msgstr "Konto abgelaufen"
 
 #: 
 msgid "Username"
-msgstr "Username"
+msgstr "Benutzername"
 
 #: 
 msgid "Enter username"
-msgstr "Enter username"
+msgstr "Benutzernamen eingeben"
 
 #: 
 msgid "Password"
-msgstr "Password"
+msgstr "Passwort"
 
 #: 
 msgid "Enter password"
-msgstr "Enter password"
+msgstr "Passwort eingeben"
 
 #: 
 msgid "Proxy"
@@ -522,147 +522,147 @@ msgstr "Proxy"
 
 #: 
 msgid "Proxy for your country"
-msgstr "Proxy for your country"
+msgstr "Proxy für Ihr Land"
 
 #: 
 msgid "Proxy should match following pattern: http://ip:port OR http://username:password@ip:port"
-msgstr "Proxy should match following pattern: http://ip:port OR http://username:password@ip:port"
+msgstr "Proxy sollte dem folgenden Muster entsprechen: http: // ip: Port ODER http: // Benutzername: Passwort @ ip: Port"
 
 #: 
 msgid "It's recommended to to use a proxy belongs to the country where you've logged in this acount in Instagram's official app or website."
-msgstr "It's recommended to to use a proxy belongs to the country where you've logged in this acount in Instagram's official app or website."
+msgstr "Es wird empfohlen, ein Proxy für das Land gehört zu verwenden, wo Sie in diesem Konto in Instagram offizieller App oder Website angemeldet haben."
 
 #: 
 msgid "Save changes"
-msgstr "Save changes"
+msgstr "Änderungen speichern"
 
 #: 
 msgid "Add account"
-msgstr "Add account"
+msgstr "Konto hinzufügen"
 
 #: 
 msgid "Added on %s"
-msgstr "Added on %s"
+msgstr "Hinzugefügt am %s"
 
 #: 
 msgid "Re-login required!"
-msgstr "Re-login required!"
+msgstr "Erneut anmelden erforderlich!"
 
 #: 
 msgid "Edit"
-msgstr "Edit"
+msgstr "Bearbeiten"
 
 #: 
 msgid "Delete"
-msgstr "Delete"
+msgstr "Löschen"
 
 #: 
 msgid "View timeline"
-msgstr "View timeline"
+msgstr "Ansicht Timeline"
 
 #: 
 msgid "Load More"
-msgstr "Load More"
+msgstr "Mehr laden"
 
 #: 
 msgid "You haven't add any Instagram account yet. Click the button below to add your first account."
-msgstr "You haven't add any Instagram account yet. Click the button below to add your first account."
+msgstr "Sie haben noch kein Instagram-Konto hinzugefügt. Klicken Sie auf die Schaltfläche unten, um Ihr erstes Konto hinzuzufügen."
 
 #: 
 msgid "You don't have a permission to add any Instagram account."
-msgstr "You don't have a permission to add any Instagram account."
+msgstr "Sie haben keine Berechtigung, ein Instagram-Konto hinzuzufügen."
 
 #: 
 msgid "Title"
-msgstr "Title"
+msgstr "Titel"
 
 #: 
 msgid "Enter caption title"
-msgstr "Enter caption title"
+msgstr "Eingeben Bildunterschrift title"
 
 #: 
 msgid "Caption"
-msgstr "Caption"
+msgstr "Bildunterschrift"
 
 #: 
 msgid "Write a caption"
-msgstr "Write a caption"
+msgstr "Schreiben Sie eine Beschriftung"
 
 #: 
 msgid "Save caption"
-msgstr "Save caption"
+msgstr "speichern Bildunterschrift"
 
 #: 
 msgid "Use caption"
-msgstr "Use caption"
+msgstr "Benutze Bildunterschrift"
 
 #: 
 msgid "You haven't add any caption template yet. Click the button below to create your first caption template."
-msgstr "You haven't add any caption template yet. Click the button below to create your first caption template."
+msgstr "Sie haben keine hinzufügen  Bildunterschrift Vorlage noch. Klicken Sie auf die Schaltfläche unten, um Ihre erste Beschriftungsvorlage zu erstellen."
 
 #: 
 msgid "Add New"
-msgstr "Add New"
+msgstr "Neu hinzufügen"
 
 #: 
 msgid "Payment Error!"
-msgstr "Payment Error!"
+msgstr "Zahlungsfehler!"
 
 #: 
 msgid "An error occured during the payment process! Please try again later!"
-msgstr "An error occured during the payment process! Please try again later!"
+msgstr "Beim Zahlungsvorgang ist ein Fehler aufgetreten! Bitte versuchen Sie es später noch einmal!"
 
 #: 
 msgid "Try Again"
-msgstr "Try Again"
+msgstr "Versuch es noch einmal"
 
 #: 
 msgid "Go to Home"
-msgstr "Go to Home"
+msgstr "Geh nach Hause"
 
 #: 
 msgid "Payment accepted successfully! Your account will be active until %s"
-msgstr "Payment accepted successfully! Your account will be active until %s"
+msgstr "Zahlung erfolgreich angenommen! Ihr Konto wird bis %s aktiv sein"
 
 #: 
 msgid "Add post"
-msgstr "Add post"
+msgstr "Hinzufügen  Post"
 
 #: 
 msgid "Go to Account"
-msgstr "Go to Account"
+msgstr "Gehen Sie zu Konto"
 
 #: 
 msgid "Get Started"
-msgstr "Get Started"
+msgstr "Sich aufmachen"
 
 #: 
 msgid "Please click \"View Plans\" button to view pricing packages. After choosing appropriate package you can start to use the app."
-msgstr "Please click \"View Plans\" button to view pricing packages. After choosing appropriate package you can start to use the app."
+msgstr "Bitte klicken Sie auf „Ansicht Pläne“, um Preispakete anzuzeigen. Nach entsprechendem Paket wählen, können Sie beginnen, um die App zu verwenden."
 
 #: 
 msgid "View Plans"
-msgstr "View Plans"
+msgstr "Ansicht Pläne"
 
 #: 
 msgid "Your account has been expired! <br> Please renew your account to use the app."
-msgstr "Your account has been expired! <br> Please renew your account to use the app."
+msgstr "Ihr Konto ist abgelaufen ist! <br> Bitte erneuern Sie Ihr Konto, um die App zu benutzen."
 
 #: 
 msgid "Renew Account"
-msgstr "Renew Account"
+msgstr "erneuern Konto"
 
 #: 
 msgid "Logout"
-msgstr "Logout"
+msgstr "Ausloggen"
 
 #: 
 msgid "Upload Media"
-msgstr "Upload Media"
+msgstr "Medien hochladen"
 
 #: 
 msgid "Your PC"
-msgstr "Your PC"
+msgstr "Dein PC"
 
 #: 
 msgid "URL"
@@ -670,87 +670,87 @@ msgstr "URL"
 
 #: 
 msgid "Submit"
-msgstr "Submit"
+msgstr "einreichen"
 
 #: 
 msgid "Cancel"
-msgstr "Cancel"
+msgstr "Stornieren"
 
 #: 
 msgid "Add Post"
-msgstr "Add Post"
+msgstr "hinzufügen Post"
 
 #: 
 msgid "Scheduled Posts"
-msgstr "Scheduled Posts"
+msgstr "Geplante Beiträge"
 
 #: 
 msgid "Captions"
-msgstr "Captions"
+msgstr "Bildunterschriften"
 
 #: 
 msgid "Accounts"
-msgstr "Accounts"
+msgstr "Konten"
 
 #: 
 msgid "Statistics"
-msgstr "Statistics"
+msgstr "Statistiken"
 
 #: 
 msgid "Modules"
-msgstr "Modules"
+msgstr "Module"
 
 #: 
 msgid "Packages"
-msgstr "Packages"
+msgstr "Pakete"
 
 #: 
 msgid "Users"
-msgstr "Users"
+msgstr "Benutzer"
 
 #: 
 msgid "Settings"
-msgstr "Settings"
+msgstr "Einstellungen"
 
 #: 
 msgid "Trial Package"
-msgstr "Trial Package"
+msgstr "Testpaket"
 
 #: 
 msgid "Size (days)"
-msgstr "Size (days)"
+msgstr "Größe (Tage)"
 
 #: 
 msgid "Possible values: -1, 0 and any positive integer"
-msgstr "Possible values: -1, 0 and any positive integer"
+msgstr "Mögliche Werte: -1, 0 und jede positiv  ganze Zahl"
 
 #: 
 msgid "Include -1 for unlimited, 0 to completely disable trial mode"
-msgstr "Include -1 for unlimited, 0 to completely disable trial mode"
+msgstr "Fügen Sie -1 für unbegrenzt, 0 bis vollständig zu deaktivieren Testmodus"
 
 #: 
 msgid "Max. storage size (MB)"
-msgstr "Max. storage size (MB)"
+msgstr "Max. Lagerung Größe (MB)"
 
 #: 
 msgid "Max. file size (MB)"
-msgstr "Max. file size (MB)"
+msgstr "Max. Dateigröße (MB)"
 
 #: 
 msgid "Include -1 for unlimted"
-msgstr "Include -1 for unlimted"
+msgstr "umfassen -1 für unbegrenzt"
 
 #: 
 msgid "Number of accounts"
-msgstr "Number of accounts"
+msgstr "Anzahl der Konten"
 
 #: 
 msgid "Include -1 for unlimited"
-msgstr "Include -1 for unlimited"
+msgstr "umfassen -1 für unbegrenzt"
 
 #: 
 msgid "File Pickers"
-msgstr "File Pickers"
+msgstr "Datei-Pickers"
 
 #: 
 msgid "Dropbox"
@@ -758,19 +758,19 @@ msgstr "Dropbox"
 
 #: 
 msgid "OneDrive"
-msgstr "OneDrive"
+msgstr "EinsFahren"
 
 #: 
 msgid "Google Drive"
-msgstr "Google Drive"
+msgstr "Google fahren"
 
 #: 
 msgid "Post Types"
-msgstr "Post Types"
+msgstr "Post-Typen"
 
 #: 
 msgid "Photo Post"
-msgstr "Photo Post"
+msgstr "Foto Post"
 
 #: 
 msgid "Video Post"
@@ -778,11 +778,11 @@ msgstr "Video Post"
 
 #: 
 msgid "Story Photo"
-msgstr "Story Photo"
+msgstr "Geschichte foto"
 
 #: 
 msgid "Story Video"
-msgstr "Story Video"
+msgstr "Geschichte video"
 
 #: 
 msgid "Album"
@@ -798,59 +798,59 @@ msgstr "Spintax"
 
 #: 
 msgid "Subscribers with this option enabled, can use spintax syntax in post captions."
-msgstr "Subscribers with this option enabled, can use spintax syntax in post captions."
+msgstr "Abonnenten mit dieser Option aktiviert, können Spintax-Syntax in Posten-Beschriftungen verwenden."
 
 #: 
 msgid "Save"
-msgstr "Save"
+msgstr "speichern"
 
 #: 
 msgid "Save and update subscribers"
-msgstr "Save and update subscribers"
+msgstr "Speichern und aktualisieren Sie Abonnenten"
 
 #: 
 msgid "New Package"
-msgstr "New Package"
+msgstr "Neues Paket"
 
 #: 
 msgid "Package Name"
-msgstr "Package Name"
+msgstr "Paketname"
 
 #: 
 msgid "Monthly Price"
-msgstr "Monthly Price"
+msgstr "monatlicher Preis"
 
 #: 
 msgid "Annual Price"
-msgstr "Annual Price"
+msgstr "Jahres preis"
 
 #: 
 msgid "Invisible Package"
-msgstr "Invisible Package"
+msgstr "Unsichtbares Paket"
 
 #: 
 msgid "Will be visible only by admins inside the app"
-msgstr "Will be visible only by admins inside the app"
+msgstr "Wird nur von Admins in der App zu sehen sein"
 
 #: 
 msgid "Free Trial"
-msgstr "Free Trial"
+msgstr "Kostenlose Testversion"
 
 #: 
 msgid "Trial package for new users"
-msgstr "Trial package for new users"
+msgstr "Testpaket für neue Benutzer"
 
 #: 
 msgid "Public Package"
-msgstr "Public Package"
+msgstr "Öffentliches Paket"
 
 #: 
 msgid "Package for admins only"
-msgstr "Package for admins only"
+msgstr "Paket nur für Admins"
 
 #: 
 msgid "Please select a package from left side list to view or modify it's details."
-msgstr "Please select a package from left side list to view or modify it's details."
+msgstr "Bitte wählen Sie ein Paket aus der linken Seite aus, um die Details anzuzeigen oder zu ändern."
 
 #: 
 msgid "Choose your module and click \"Install\" button"
@@ -906,7 +906,7 @@ msgstr "You haven't installed any module yet. Click the button below to install 
 
 #: 
 msgid "This post has been failed to publish previously because of the following reason:"
-msgstr "This post has been failed to publish previously because of the following reason:"
+msgstr "Dieser Beitrag wurde Nicht gelungen veröffentlichen zuvor wegen dem folgenden Grund:"
 
 #: 
 msgid "Video"
@@ -914,7 +914,7 @@ msgstr "Video"
 
 #: 
 msgid "Photo"
-msgstr "Photo"
+msgstr "Foto"
 
 #: 
 msgid "Post"
@@ -922,15 +922,15 @@ msgstr "Post"
 
 #: 
 msgid "Add Story"
-msgstr "Add Story"
+msgstr "Hinzufügen Geschichte"
 
 #: 
 msgid "Story"
-msgstr "Story"
+msgstr "Geschichte"
 
 #: 
 msgid "Add Album"
-msgstr "Add Album"
+msgstr "Album hinzufügen"
 
 #: 
 msgid "Pick a file from your device"
@@ -938,47 +938,47 @@ msgstr "Pick a file from your device"
 
 #: 
 msgid "Drop here"
-msgstr "Drop here"
+msgstr "Tropfen Hier"
 
 #: 
 msgid "Drag media here to post"
-msgstr "Drag media here to post"
+msgstr "Ziehen Medien hier Zu posten"
 
 #: 
 msgid "Choose Accounts"
-msgstr "Choose Accounts"
+msgstr "Wählen Konten"
 
 #: 
 msgid "Schedule"
-msgstr "Schedule"
+msgstr "Zeitplan"
 
 #: 
 msgid "Post now"
-msgstr "Post now"
+msgstr "Jetzt posten"
 
 #: 
 msgid "Schedule the post"
-msgstr "Schedule the post"
+msgstr "Zeitplan Post"
 
 #: 
 msgid "Firstname"
-msgstr "Firstname"
+msgstr "Vorname"
 
 #: 
 msgid "Lastname"
-msgstr "Lastname"
+msgstr "Nachname"
 
 #: 
 msgid "Language"
-msgstr "Language"
+msgstr "Sprache"
 
 #: 
 msgid "Timezone"
-msgstr "Timezone"
+msgstr "Zeitzone"
 
 #: 
 msgid "Date format"
-msgstr "Date format"
+msgstr "Datumsformat"
 
 #: 
 msgid "01 November, 2017"
@@ -998,15 +998,15 @@ msgstr "Nov 03, 2017"
 
 #: 
 msgid "Time format"
-msgstr "Time format"
+msgstr "Zeitformat"
 
 #: 
 msgid "24 hours"
-msgstr "24 hours"
+msgstr "24 Stunden"
 
 #: 
 msgid "12 hours"
-msgstr "12 hours"
+msgstr "12studen"
 
 #: 
 msgid "Email"
@@ -1014,225 +1014,227 @@ msgstr "Email"
 
 #: 
 msgid "New Password"
-msgstr "New Password"
+msgstr "Neues Kennwort"
 
 #: 
 msgid "Confirm Password"
-msgstr "Confirm Password"
+msgstr "Kennwort bestätigen"
 
 #: 
 msgid "If you don't want to change password then leave these password fields empty!"
-msgstr "If you don't want to change password then leave these password fields empty!"
+msgstr "Wenn du kein Passwort ändern willst, dann lass diese Passwortfelder leer!"
 
 #: 
 msgid "Your account is subscribed to %s and will be expired on %s at %s"
-msgstr "Your account is subscribed to %s and will be expired on %s at %s"
+msgstr "Ihr Konto ist abonniert %s und wird abgelaufen \n"
+"Auf %s bei %s"
 
 #: 
 msgid "Your account is in trial mode and will be expired on %s at %s"
-msgstr "Your account is in trial mode and will be expired on %s at %s"
+msgstr "Ihr Konto befindet sich im Testmodus und wird bei %s bei %s abgelaufen"
 
 #: 
 msgid "Upgrade Account"
-msgstr "Upgrade Account"
+msgstr "Konto aktualisieren"
 
 #: 
 msgid "Your account will be expired on %s at %s"
-msgstr "Your account will be expired on %s at %s"
+msgstr "Ihr Konto wird sein abgelaufen\n"
+" Auf %s bei %s"
 
 #: 
 msgid "Used once"
 msgid_plural "Used %s times"
-msgstr[0] "Used once"
-msgstr[1] "Used %s times"
+msgstr[0] "Einmal verwendet"
+msgstr[1] "Gebrauchte %s mal"
 
 #: 
 msgid "There is not any proxy address yet. Click the button below to add your first proxy address."
-msgstr "There is not any proxy address yet. Click the button below to add your first proxy address."
+msgstr "Es gibt keine Proxy-Adresse noch. Klicken Sie auf die Schaltfläche unten, um Ihre erste Proxy-Adresse hinzuzufügen."
 
 #: 
 msgid "Please select a proxy from left side list to view or modify it's details."
-msgstr "Please select a proxy from left side list to view or modify it's details."
+msgstr "Bitte wählen Sie einen Proxy aus der linken Seitenliste aus, um die Details anzuzeigen oder zu ändern."
 
 #: 
 msgid "New Proxy"
-msgstr "New Proxy"
+msgstr "Neuer Proxy"
 
 #: 
 msgid "Country"
-msgstr "Country"
+msgstr "Land"
 
 #: 
 msgid "Unknown"
-msgstr "Unknown"
+msgstr "Unbekannt"
 
 #: 
 msgid "You've already subscribed to %s. <br> Please select package options and payment gateway to renew your account!"
-msgstr "You've already subscribed to %s. <br> Please select package options and payment gateway to renew your account!"
+msgstr "Sie haben bereits %s abonniert. <br> Bitte wählen Paketoptionen und Zahlung-Gateway Ihr Konto zu erneuern!"
 
 #: 
 msgid "Great! You've selected %s. <br> Now please select package options and payment gateway to renew your account!"
-msgstr "Great! You've selected %s. <br> Now please select package options and payment gateway to renew your account!"
+msgstr "Großartig! Sie haben %s ausgewählt. <br> Wählen Sie jetzt bitte Paketoptionen und Zahlung-Gateway Ihr Konto zu erneuern!"
 
 #: 
 msgid "Pay {{amount}}"
-msgstr "Pay {{amount}}"
+msgstr "Bezahlen {{Menge}}"
 
 #: 
 msgid "Please select your plan"
-msgstr "Please select your plan"
+msgstr "Bitte wählen Sie Ihre planen"
 
 #: 
 msgid "Monthly plan"
-msgstr "Monthly plan"
+msgstr "MonatlichPlanen"
 
 #: 
 msgid "Annual plan"
-msgstr "Annual plan"
+msgstr "Jahrestarif"
 
 #: 
 msgid "Choose a payment method"
-msgstr "Choose a payment method"
+msgstr "Wählen Sie eine Bezahlungsart"
 
 #: 
 msgid "Place Order"
-msgstr "Place Order"
+msgstr "Ort  Bestellung"
 
 #: 
 msgid "Please select one of the packages listed below to subscribe!"
-msgstr "Please select one of the packages listed below to subscribe!"
+msgstr "Bitte wählen Sie eine der unten aufgeführten Pakete abonnieren!"
 
 #: 
 msgid "per month"
-msgstr "per month"
+msgstr "pro Monat"
 
 #: 
 msgid "You save %s"
-msgstr "You save %s"
+msgstr "Sie sparen %s"
 
 #: 
 msgid "Only 1 account"
 msgid_plural "Up to %s accounts"
-msgstr[0] "Only 1 account"
-msgstr[1] "Up to %s accounts"
+msgstr[0] "Nur 1 Konto"
+msgstr[1] "Plural: Bis zu %s Konten"
 
 #: 
 msgid "Unlimited accounts"
-msgstr "Unlimited accounts"
+msgstr "Unbegrenzte Konten"
 
 #: 
 msgid "Zero accounts"
-msgstr "Zero accounts"
+msgstr "Nullkonten"
 
 #: 
 msgid "Photo+Video"
-msgstr "Photo+Video"
+msgstr "Foto + Video"
 
 #: 
 msgid "Photo only"
-msgstr "Photo only"
+msgstr "Foto nur"
 
 #: 
 msgid "Video only"
-msgstr "Video only"
+msgstr "Video nur"
 
 #: 
 msgid "Cloud Import"
-msgstr "Cloud Import"
+msgstr "Wolke  Importieren"
 
 #: 
 msgid "Not available"
-msgstr "Not available"
+msgstr "Nicht verfügbar"
 
 #: 
 msgid "Spintax Support"
-msgstr "Spintax Support"
+msgstr "Spintax Unterstützung"
 
 #: 
 msgid "Storage"
-msgstr "Storage"
+msgstr "Lagerung"
 
 #: 
 msgid "Select"
-msgstr "Select"
+msgstr "Wählen"
 
 #: 
 msgid "Select Account"
-msgstr "Select Account"
+msgstr "Konto auswählen"
 
 #: 
 msgid "In Progress"
-msgstr "In Progress"
+msgstr "In Arbeit"
 
 #: 
 msgid "Processing now..."
-msgstr "Processing now..."
+msgstr "Jetzt verarbeiten ..."
 
 #: 
 msgid "In a few moments"
-msgstr "In a few moments"
+msgstr "In ein paar Momenten"
 
 #: 
 msgid "System task error"
-msgstr "System task error"
+msgstr "Systemaufgabefehler"
 
 #: 
 msgid "Regular Post"
-msgstr "Regular Post"
+msgstr "RegulärPosten"
 
 #: 
 msgid "Completed"
-msgstr "Completed"
+msgstr "Abgeschlossen"
 
 #: 
 msgid "View on Instagram"
-msgstr "View on Instagram"
+msgstr "Auf Instagram anzeigen"
 
 #: 
 msgid "Published"
-msgstr "Published"
+msgstr "Veröffentlicht"
 
 #: 
 msgid "Failed"
-msgstr "Failed"
+msgstr "Gescheitert"
 
 #: 
 msgid "You don't have any Instagram account."
-msgstr "You don't have any Instagram account."
+msgstr "Sie haben kein Instagram-Konto."
 
 #: 
 msgid "Mon"
-msgstr "Mon"
+msgstr "Montag"
 
 #: 
 msgid "Tue"
-msgstr "Tue"
+msgstr "Dienstag"
 
 #: 
 msgid "Wed"
-msgstr "Wed"
+msgstr "Mittwoch"
 
 #: 
 msgid "Thu"
-msgstr "Thu"
+msgstr "Donnerstag"
 
 #: 
 msgid "Fri"
-msgstr "Fri"
+msgstr "Freitag"
 
 #: 
 msgid "Sat"
-msgstr "Sat"
+msgstr "Samstag"
 
 #: 
 msgid "Sun"
-msgstr "Sun"
+msgstr "Sonntag"
 
 #: 
 msgid "%s scheduled post"
 msgid_plural "%s scheduled posts"
-msgstr[0] "%s scheduled post"
-msgstr[1] "%s scheduled posts"
+msgstr[0] "%s geplant Post"
+msgstr[1] "%s geplant  posts"
 
 #: 
 msgid "Dropbox Chooser"
@@ -1240,47 +1242,49 @@ msgstr "Dropbox Chooser"
 
 #: 
 msgid "Dropbox API Key"
-msgstr "Dropbox API Key"
+msgstr "Dropbox-API-Schlüssel"
 
 #: 
 msgid "Leave this field empty if you don't want to enable Dropbox Chooser."
-msgstr "Leave this field empty if you don't want to enable Dropbox Chooser."
+msgstr "Lassen Sie dieses Feld leer, wenn Sie Dropbox Chooser nicht aktivieren möchten."
 
 #: 
 msgid "Facebook Login"
-msgstr "Facebook Login"
+msgstr "Facebook  Einloggen"
 
 #: 
 msgid "App ID"
-msgstr "App ID"
+msgstr "App-ID"
 
 #: 
 msgid "App Secret"
-msgstr "App Secret"
+msgstr "App Geheimnis"
 
 #: 
 msgid "Google Analytics"
-msgstr "Google Analytics"
+msgstr "GoogleAnalytik"
 
 #: 
 msgid "Google Analytics Property ID"
-msgstr "Google Analytics Property ID"
+msgstr "Google Analytik  Immobilien-ID"
 
 #: 
 msgid "Leave this field empty if you don't want to enable Google Analytics"
-msgstr "Leave this field empty if you don't want to enable Google Analytics"
+msgstr "Verlassen dieses Feld\n"
+"  leer Wenn Sie Google nicht aktivieren möchten  Analytik"
 
 #: 
 msgid "Google Drive Picker"
-msgstr "Google Drive Picker"
+msgstr "Google Drive Picker\n"
+""
 
 #: 
 msgid "Leave both of these fields empty if you don't want to enable Google Drive file picker."
-msgstr "Leave both of these fields empty if you don't want to enable Google Drive file picker."
+msgstr "Lassen Sie beide Felder leer, wenn Sie Google Drive Datei Picker nicht aktivieren möchten."
 
 #: 
 msgid "Google API Key"
-msgstr "Google API Key"
+msgstr "Google API Schlüssel"
 
 #: 
 msgid "Google Client ID"
@@ -1296,31 +1300,31 @@ msgstr "Logo"
 
 #: 
 msgid "Logomark"
-msgstr "Logomark"
+msgstr "LogoKennzeichen"
 
 #: 
 msgid "Will be used as minimized menu and favicon"
-msgstr "Will be used as minimized menu and favicon"
+msgstr "Wird als minimiertes Menü und Favicon verwendet"
 
 #: 
 msgid "128px x 128px PNG image is recomended"
-msgstr "128px x 128px PNG image is recomended"
+msgstr "128px x 128px PNG Bild wird empfohlen"
 
 #: 
 msgid "General Settings"
-msgstr "General Settings"
+msgstr "Allgemeine Einstellungen"
 
 #: 
 msgid "Site Settings"
-msgstr "Site Settings"
+msgstr "Standort Einstellungen"
 
 #: 
 msgid "Other Settings"
-msgstr "Other Settings"
+msgstr "Andere Einstellungen"
 
 #: 
 msgid "Proxy Addresses"
-msgstr "Proxy Addresses"
+msgstr "Proxy-Adressen"
 
 #: 
 msgid "SMTP"
@@ -1328,87 +1332,88 @@ msgstr "SMTP"
 
 #: 
 msgid "Email Notifications"
-msgstr "Email Notifications"
+msgstr "E-Mail Benachrichtigungen"
 
 #: 
 msgid "Integrations"
-msgstr "Integrations"
+msgstr "Integrationen"
 
 #: 
 msgid "OneDrive File Picker"
-msgstr "OneDrive File Picker"
+msgstr "Onedrive Datei  Pflücker"
 
 #: 
 msgid "PayPal Integration"
-msgstr "PayPal Integration"
+msgstr "PayPal Integrationen"
 
 #: 
 msgid "Stripe Integration"
-msgstr "Stripe Integration"
+msgstr "Streifen Integrationen"
 
 #: 
 msgid "Email Addresses"
-msgstr "Email Addresses"
+msgstr "E-mailadressen"
 
 #: 
 msgid "Notification emails will be sent to these email addresses. Separate emails with comma sign."
-msgstr "Notification emails will be sent to these email addresses. Separate emails with comma sign."
+msgstr "Benachrichtigungs-E-Mails werden an diese E-Mail-Adressen gesendet. Trennen Sie E-Mails mit Komma Schild"
 
 #: 
 msgid "New User"
-msgstr "New User"
+msgstr "Neuer Benutzer"
 
 #: 
 msgid "Receive notification when a new user registers to the site"
-msgstr "Receive notification when a new user registers to the site"
+msgstr "Benachrichtigung erhalten, wenn sich ein neuer Benutzer auf der Website registriert"
 
 #: 
 msgid "Accunt Renew (New payment)"
-msgstr "Accunt Renew (New payment)"
+msgstr "Konto erneuern (neue Zahlung)"
 
 #: 
 msgid "Receive notification when new payment received successfully to renew the user account."
-msgstr "Receive notification when new payment received successfully to renew the user account."
+msgstr "Benachrichtigung erhalten, wenn neue Zahlung erfolgreich erhalten wurde, um das Benutzerkonto zu erneuern."
 
 #: 
 msgid "OneDrive Client ID"
-msgstr "OneDrive Client ID"
+msgstr "\n"
+" OneDrive Client ID"
 
 #: 
 msgid "Leave this field empty if you don't want to enable OneDrive file picker."
-msgstr "Leave this field empty if you don't want to enable OneDrive file picker."
+msgstr "Lassen Sie dieses Feld leer, wenn Sie keine OneDrive-Dateiauswahl aktivieren möchten."
 
 #: 
 msgid "SSL certificate is required for OneDrive interation"
-msgstr "SSL certificate is required for OneDrive interation"
+msgstr "SSL-Zertifikat ist für die OneDrive-Integration erforderlich"
 
 #: 
 msgid "Default Currency"
-msgstr "Default Currency"
+msgstr "Standard währung"
 
 #: 
 msgid "Geonames Username"
-msgstr "Geonames Username"
+msgstr "Geonamen Benutzername"
 
 #: 
 msgid "Enter your geonames.org username"
-msgstr "Enter your geonames.org username"
+msgstr "Geben Sie Ihren geonames.org Benutzernamen ein"
 
 #: 
 msgid "Required for getting correct data for user's location to use in proxy and timezones detection"
-msgstr "Required for getting correct data for user's location to use in proxy and timezones detection"
+msgstr "Erforderlich, um korrekte Daten für den Standort des Benutzers zu erhalten, um die Proxy- und Zeitzonenerkennung zu verwenden"
 
 #: 
 msgid "Environment"
-msgstr "Environment"
+msgstr "Umwelt"
 
 #: 
 msgid "Sandbox (Test mode)"
-msgstr "Sandbox (Test mode)"
+msgstr "Sandbox (Testmodus)"
 
 #: 
 msgid "Live"
-msgstr "Live"
+msgstr "Wohnen"
 
 #: 
 msgid "PayPal Client ID"
@@ -1416,47 +1421,47 @@ msgstr "PayPal Client ID"
 
 #: 
 msgid "PayPal Client Secret"
-msgstr "PayPal Client Secret"
+msgstr "PayPal-Client Geheimnis"
 
 #: 
 msgid "Proxy Settings"
-msgstr "Proxy Settings"
+msgstr "Proxy-Einstellungen"
 
 #: 
 msgid "Enable System Proxy"
-msgstr "Enable System Proxy"
+msgstr "Systemproxy aktivieren"
 
 #: 
 msgid "If you enable this option, system will try use most appropriate proxy from your proxy list while new acount is being added."
-msgstr "If you enable this option, system will try use most appropriate proxy from your proxy list while new acount is being added."
+msgstr "Wenn Sie diese Option aktivieren, wird das System versuchen, am besten geeignete Proxy von Ihrer Proxy-Liste verwenden, während neuer acount zugegeben wird."
 
 #: 
 msgid "Users can add their own proxy address."
-msgstr "Users can add their own proxy address."
+msgstr "Benutzer können ihre eigene Proxy-Adresse hinzufügen."
 
 #: 
 msgid "Site name"
-msgstr "Site name"
+msgstr "Website-Namen"
 
 #: 
 msgid "Enter site name here"
-msgstr "Enter site name here"
+msgstr "Geben Sie Site-Namen hier"
 
 #: 
 msgid "Site description"
-msgstr "Site description"
+msgstr "site beschreibung"
 
 #: 
 msgid "Recommended length of the description is 150-160 characters"
-msgstr "Recommended length of the description is 150-160 characters"
+msgstr "Die empfohlene Länge der Beschreibung beträgt 150-160 Zeichen"
 
 #: 
 msgid "Keywords"
-msgstr "Keywords"
+msgstr "Schlüsselwörter"
 
 #: 
 msgid "SMTP Settings"
-msgstr "SMTP Settings"
+msgstr "SMTP Einstellungen"
 
 #: 
 msgid "SMTP Server"
@@ -1464,19 +1469,19 @@ msgstr "SMTP Server"
 
 #: 
 msgid "If you left this field empty then other field values will be ignored and server's default configuration will be used."
-msgstr "If you left this field empty then other field values will be ignored and server's default configuration will be used."
+msgstr "Wenn du dieses Feld leer gelassen hast, werden andere Feldwerte ignoriert und die Standardkonfiguration des Servers wird verwendet."
 
 #: 
 msgid "Port"
-msgstr "Port"
+msgstr "Hafen"
 
 #: 
 msgid "Encryption"
-msgstr "Encryption"
+msgstr "Verschlüsselung"
 
 #: 
 msgid "None"
-msgstr "None"
+msgstr "Keiner"
 
 #: 
 msgid "SMTP Auth"
@@ -1484,67 +1489,68 @@ msgstr "SMTP Auth"
 
 #: 
 msgid "Auth. username"
-msgstr "Auth. username"
+msgstr "Auth. Benutzername"
 
 #: 
 msgid "Auth. password"
-msgstr "Auth. password"
+msgstr "Auth. Passwort"
 
 #: 
 msgid "From"
-msgstr "From"
+msgstr "Von"
 
 #: 
 msgid "All emails will be sent from this email address."
-msgstr "All emails will be sent from this email address."
+msgstr "Alle E-Mails werden von dieser E-Mail-Adresse gesendet."
 
 #: 
 msgid "Publishable Key"
-msgstr "Publishable Key"
+msgstr "publizierbar Schlüssel"
 
 #: 
 msgid "Secret Key"
-msgstr "Secret Key"
+msgstr "Geheimer Schlüssel"
 
 #: 
 msgid "Account Summary"
-msgstr "Account Summary"
+msgstr "Kontoübersicht"
 
 #: 
 msgid "Post Summary"
-msgstr "Post Summary"
+msgstr "Post Zusammenfassung\n"
+""
 
 #: 
 msgid "Last 30 days"
-msgstr "Last 30 days"
+msgstr "Letzte 30 Tage"
 
 #: 
 msgid "Posts"
-msgstr "Posts"
+msgstr "Beiträge"
 
 #: 
 msgid "Search Modules"
-msgstr "Search Modules"
+msgstr "Regelmäßiger Benutzer"
 
 #: 
 msgid "Search"
-msgstr "Search"
+msgstr "Suche"
 
 #: 
 msgid "Hi, %s!"
-msgstr "Hi, %s!"
+msgstr "Hallo, %s!"
 
 #: 
 msgid "Profile"
-msgstr "Profile"
+msgstr "Profil"
 
 #: 
 msgid "Account Type"
-msgstr "Account Type"
+msgstr "Konto Typ"
 
 #: 
 msgid "Regular User"
-msgstr "Regular User"
+msgstr "Regelmäßiger Benutzer"
 
 #: 
 msgid "Admin"
@@ -1556,47 +1562,47 @@ msgstr "Status"
 
 #: 
 msgid "Active"
-msgstr "Active"
+msgstr "Aktiv"
 
 #: 
 msgid "Deactive"
-msgstr "Deactive"
+msgstr "Deaktivieren"
 
 #: 
 msgid "Expire date"
-msgstr "Expire date"
+msgstr "Ablaufdatum"
 
 #: 
 msgid "Package"
-msgstr "Package"
+msgstr "Paket"
 
 #: 
 msgid "Subscribe to changes in package settings"
-msgstr "Subscribe to changes in package settings"
+msgstr "Abonnieren Sie die Änderungen der Paketeinstellungen"
 
 #: 
 msgid "Users with this option enabled, can use spintax syntax in post captions."
-msgstr "Users with this option enabled, can use spintax syntax in post captions."
+msgstr "Benutzer mit dieser Option aktiviert, können Spintax-Syntax in Post-Beschriftungen verwenden."
 
 #: 
 msgid "Your account"
-msgstr "Your account"
+msgstr "Ihr Konto"
 
 #: 
 msgid "Expire date: %s"
-msgstr "Expire date: %s"
+msgstr "Verfallen Datum: %s"
 
 #: 
 msgid "Regular user"
-msgstr "Regular user"
+msgstr "Regelmäßiger Benutzer"
 
 #: 
 msgid "Expired"
-msgstr "Expired"
+msgstr "Abgelaufen"
 
 #: 
 msgid "Please select a user from left side list to view or modify it's details."
-msgstr "Please select a user from left side list to view or modify it's details."
+msgstr "Bitte auswählen ein Benutzer von der linken Seite Liste zum Anzeigen Oder modifizieren es ist Details."
 
 #: 
 msgid "Install Module"
@@ -1604,15 +1610,15 @@ msgstr "Install Module"
 
 #: 
 msgid "Edit Post"
-msgstr "Edit Post"
+msgstr "Beitrag bearbeiten"
 
 #: 
 msgid "New Post"
-msgstr "New Post"
+msgstr "Neuer posten"
 
 #: 
 msgid "Dashboard"
-msgstr "Dashboard"
+msgstr "Instrumententafel"
 
 #: 
 msgid "Proxies"
@@ -1620,11 +1626,11 @@ msgstr "Proxies"
 
 #: 
 msgid "Account Renewal"
-msgstr "Account Renewal"
+msgstr "Kontoerneuerung"
 
 #: 
 msgid "Schedule Calendar"
-msgstr "Schedule Calendar"
+msgstr "Zeitplan Kalender"
 
 #: 
 msgid "File size exceeds max allowed file size."

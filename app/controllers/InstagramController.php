@@ -248,7 +248,13 @@ class InstagramController extends Controller
                     }
                     $resp = $Instagram->story->uploadVideo($file_path, ["caption" => $caption]);
                 } else {
-                    $resp = $Instagram->story->uploadPhoto($file_path, ["caption" => $caption]);
+                    $img = new \InstagramAPI\MediaAutoResizer($file_path, [
+                        "targetFeed" => \InstagramAPI\Constants::FEED_STORY,
+                        "operation" => \InstagramAPI\MediaAutoResizer::CROP,
+                        "minAspectRatio" => \InstagramAPI\MediaAutoResizer::BEST_MIN_STORY_RATIO,
+                        "maxAspectRatio" => \InstagramAPI\MediaAutoResizer::BEST_MAX_STORY_RATIO
+                    ]);
+                    $resp = $Instagram->story->uploadPhoto($img->getFile(), ["caption" => $caption]);
                 }
             } else if ($type == "album") {
                 $album_media = [];
@@ -272,6 +278,7 @@ class InstagramController extends Controller
                         $media_type = "photo";
 
                         $temp_files_handlers[] = new \InstagramAPI\MediaAutoResizer($file_path, [
+                            "targetFeed" => \InstagramAPI\Constants::FEED_TIMELINE_ALBUM,
                             "operation" => \InstagramAPI\MediaAutoResizer::CROP,
                             "minAspectRatio" => 1,
                             "maxAspectRatio" => 1

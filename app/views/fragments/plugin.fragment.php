@@ -20,7 +20,7 @@
                                             <label>
                                                 <input class="fileinp" name="file" 
                                                        data-label="<?= __("Choose Zip Archive") ?>" 
-                                                       type="file" accept=".zip" value="">
+                                                       type="file" value="">
                                                 <div>
                                                     <?= __("Choose Zip Archive") ?>
                                                 </div>

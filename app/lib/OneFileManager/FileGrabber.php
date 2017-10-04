@@ -75,142 +75,6 @@ class FileGrabber
 
 
     /**
-     * Grab a file from general URL
-     * @return [type] [description]
-     */
-    private function grabFromUrl()
-    {
-        $headers = @get_headers(urldecode($this->url), 1);
-
-        if (!$headers) {
-            return Common::error(__("Couldn't find the image!"));
-        }
-
-        if (empty($headers["Content-Type"])) {
-            return Common::error(__("Couldn't get file type!"));
-        }
-
-        $mime = $headers["Content-Type"];
-        if (is_array($mime)) {
-            $mime = array_pop($mime);
-        }
-        $ext = Common::mimeToExt($mime);
-        if (!$ext) {
-            return Common::error(__("Couldn't detect file extension!"));
-        }
-
-        if (substr($ext, 0, 1) == ".") {
-            $ext = substr($ext, 1);
-        }
-
-        // Check file extension
-        $denied_exts = $this->manager->getOption("deny");
-        $allowed_exts = $this->manager->getOption("allow");
-
-        $allowed = true;
-        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
-            $allowed = false;
-        } else if ($allowed_exts && !in_array($ext, $allowed_exts)) {
-            $allowed = false;
-        }
-
-        if (!$allowed) { 
-            return Common::error(__("File type is not allowed."));
-        }
-
-        $filename = uniqid(readableRandomString(8)."-").".".$ext;
-        $downres = file_put_contents($this->manager->getOption("path") . $filename, @file_get_contents($this->url));
-
-        if (!$downres) {
-            return Common::error("Couldn't download the file");
-        }
-
-        // Check file size
-        $filesize = filesize($this->manager->getOption("path") . $filename);
-        if ($this->manager->getOption("max_file_size") && 
-            $this->manager->getOption("max_file_size") > 0 &&
-            $this->manager->getOption("max_file_size") < $filesize)
-        {
-            return Common::error(__("File size exceeds max allowed file size."));
-        } 
-
-        if ($filesize < 1) {
-            return Common::error("Empty file");
-        } 
-
-        if ($this->manager->getOption("max_storage_size") && 
-            $this->manager->getOption("max_storage_size") > 0 &&
-            $this->manager->getOption("max_storage_size") < $this->console->getUsedStorageSize() + $filesize)
-        {
-            return Common::error(__("There is not enough storage to upload this file"));
-        }
-
-
-        // Validate images
-        if ($ext == "png") {
-             $image = new \claviska\SimpleImage;
-             try {
-                $new_filename = uniqid(readableRandomString(8)."-") . ".jpg";
-                $image->fromFile($this->manager->getOption("path") . $filename)
-                       ->toFile($this->manager->getOption("path") . $new_filename, "image/jpeg");
-                @unlink($this->manager->getOption("path") . $filename);
-                $ext = "jpg";
-                $filename = $new_filename;
-             } catch (\Exception $e) {
-                 return Common::error($e->getMessage());
-             }
-        }
-
-        if ($ext == "jpeg" || $ext == "jpg") {
-            $image = new \claviska\SimpleImage;
-            $image->fromFile($this->manager->getOption("path") . $filename);
-            $width = $image->getWidth();
-            if ($width < 320) {
-                unlink($this->manager->getOption("path") . $filename);
-                return Common::error(__("Image is to small!"));
-            } else if ($width > \InstagramAPI\MediaAutoResizer::MAX_WIDTH) {
-                try {
-                    $image->resize(\InstagramAPI\MediaAutoResizer::MAX_WIDTH)
-                          ->toFile($this->manager->getOption("path") . $filename);
-                } catch (Exception $e) {
-                    return Common::error($e->getMessage());
-                }
-            }
-        }
-
-
-        $file = $this->console->addDBRecord([
-            "title" => basename($this->url),
-            "filename" => $filename,
-            "filesize" => $filesize
-        ]);
-
-        if (!$file) {
-            unlink($this->manager->getOption("path") . $filename);
-            return Common::error(__("Couldn't save uploaded file data."));
-        }
-
-        
-        $this->console->outdata->file = [
-            "id" => $file->id,
-            "title" => $file->title,
-            "info" => $file->info,
-            "filename" => $file->filename,
-            "filesize" => $file->filesize,
-            "ext" => $ext,
-            "url" => $this->manager->getOption("url") . $file->filename,
-            "date" => $file->date,
-            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
-        ];
-
-        $this->console->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
-        $this->console->outdata->used_storage_size = $this->console->getUsedStorageSize();
-
-        return Common::success($this->console->outdata);
-    }
-
-
-    /**
      * Grab a file from Instagram
      * @return [type] [description]
      */
@@ -342,37 +206,11 @@ class FileGrabber
             return Common::error(__("Couldn't download the file"));
         }
 
-        // Validate images
-        if ($ext == "png") {
-             $image = new \claviska\SimpleImage;
-             try {
-                $new_filename = uniqid(readableRandomString(8)."-") . ".jpg";
-                $image->fromFile($this->manager->getOption("path") . $filename)
-                       ->toFile($this->manager->getOption("path") . $new_filename, "image/jpeg");
-                @unlink($this->manager->getOption("path") . $filename);
-                $ext = "jpg";
-                $filename = $new_filename;
-             } catch (\Exception $e) {
-                 return Common::error($e->getMessage());
-             }
-        }
-
-        if ($ext == "jpeg" || $ext == "jpg") {
-            $image = new \claviska\SimpleImage;
-            $image->fromFile($this->manager->getOption("path") . $filename);
-            $width = $image->getWidth();
-            if ($width < 320) {
-                unlink($this->manager->getOption("path") . $filename);
-                return Common::error(__("Image is to small!"));
-            } else if ($width > \InstagramAPI\MediaAutoResizer::MAX_WIDTH) {
-                try {
-                    $image->resize(\InstagramAPI\MediaAutoResizer::MAX_WIDTH)
-                          ->toFile($this->manager->getOption("path") . $filename);
-                } catch (Exception $e) {
-                    return Common::error($e->getMessage());
-                }
-            }
-        }
+        // Process the media
+        $filename = $this->console->processMedia($filename);
+        // File type might be changed, 
+        // Get file extension again
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
 
         $file = $this->console->addDBRecord([
@@ -383,6 +221,116 @@ class FileGrabber
         if (!$file) {
             unlink($this->manager->getOption("path") . $filename);
             return Common::error("Couldn't save uploaded file data.");
+        }
+
+        
+        $this->console->outdata->file = [
+            "id" => $file->id,
+            "title" => $file->title,
+            "info" => $file->info,
+            "filename" => $file->filename,
+            "filesize" => $file->filesize,
+            "ext" => $ext,
+            "url" => $this->manager->getOption("url") . $file->filename,
+            "date" => $file->date,
+            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
+        ];
+
+        $this->console->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
+        $this->console->outdata->used_storage_size = $this->console->getUsedStorageSize();
+
+        return Common::success($this->console->outdata);
+    }
+
+
+    /**
+     * Grab a file from general URL
+     * @return [type] [description]
+     */
+    private function grabFromUrl()
+    {
+        $headers = @get_headers(urldecode($this->url), 1);
+
+        if (!$headers) {
+            return Common::error(__("Couldn't find the image!"));
+        }
+
+        if (empty($headers["Content-Type"])) {
+            return Common::error(__("Couldn't get file type!"));
+        }
+
+        $mime = $headers["Content-Type"];
+        if (is_array($mime)) {
+            $mime = array_pop($mime);
+        }
+        $ext = Common::mimeToExt($mime);
+        if (!$ext) {
+            return Common::error(__("Couldn't detect file extension!"));
+        }
+
+        if (substr($ext, 0, 1) == ".") {
+            $ext = substr($ext, 1);
+        }
+
+        // Check file extension
+        $denied_exts = $this->manager->getOption("deny");
+        $allowed_exts = $this->manager->getOption("allow");
+
+        $allowed = true;
+        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
+            $allowed = false;
+        } else if ($allowed_exts && !in_array($ext, $allowed_exts)) {
+            $allowed = false;
+        }
+
+        if (!$allowed) { 
+            return Common::error(__("File type is not allowed."));
+        }
+
+        $filename = uniqid(readableRandomString(8)."-").".".$ext;
+        $downres = file_put_contents($this->manager->getOption("path") . $filename, @file_get_contents($this->url));
+
+        if (!$downres) {
+            return Common::error("Couldn't download the file");
+        }
+
+        // Check file size
+        $filesize = filesize($this->manager->getOption("path") . $filename);
+        if ($this->manager->getOption("max_file_size") && 
+            $this->manager->getOption("max_file_size") > 0 &&
+            $this->manager->getOption("max_file_size") < $filesize)
+        {
+            return Common::error(__("File size exceeds max allowed file size."));
+        } 
+
+        if ($filesize < 1) {
+            return Common::error("Empty file");
+        } 
+
+        if ($this->manager->getOption("max_storage_size") && 
+            $this->manager->getOption("max_storage_size") > 0 &&
+            $this->manager->getOption("max_storage_size") < $this->console->getUsedStorageSize() + $filesize)
+        {
+            return Common::error(__("There is not enough storage to upload this file"));
+        }
+
+
+        // Process the media
+        $filename = $this->console->processMedia($filename);
+        // File type might be changed, 
+        // Get file extension again
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+
+        $file = $this->console->addDBRecord([
+            "title" => basename($this->url),
+            "filename" => $filename,
+            "filesize" => $filesize
+        ]);
+
+        if (!$file) {
+            unlink($this->manager->getOption("path") . $filename);
+            return Common::error(__("Couldn't save uploaded file data."));
         }
 
         

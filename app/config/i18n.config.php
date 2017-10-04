@@ -10,12 +10,12 @@ $langs[] = [
 ];
 
 // German
-/*$langs[] = [
+$langs[] = [
     "code" => "de-DE",
     "shortcode" => "de",
     "name" => "German",
     "localname" => "Deutsch"
-];*/
+];
 
 // Spanish
 $langs[] = [

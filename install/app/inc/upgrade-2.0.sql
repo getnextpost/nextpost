@@ -1,5 +1,6 @@
     ALTER TABLE `TABLE_ACCOUNTS` 
         ADD `login_required` BOOLEAN NOT NULL AFTER `password`;
+    UPDATE `TABLE_ACCOUNTS` SET `login_required` = 1;
 
     ALTER TABLE `TABLE_USERS` CHANGE `time_zone` 
         `preferences` TEXT CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL;
@@ -37,6 +38,13 @@
     ALTER TABLE `TABLE_POSTS` DROP `title`;
     ALTER TABLE `TABLE_POSTS` CHANGE `accounts` `account_id` INT NOT NULL;
     ALTER TABLE `TABLE_POSTS` ADD INDEX (`account_id`);
+
+    DELETE FROM `TABLE_POSTS` WHERE `user_id` NOT IN (SELECT `id` FROM `TABLE_USERS`);
+    ALTER TABLE `TABLE_POSTS` 
+        ADD CONSTRAINT `posts_ibfk_1` FOREIGN KEY (`user_id`) 
+        REFERENCES `TABLE_USERS`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+    DELETE FROM `TABLE_POSTS` WHERE `account_id` NOT IN (SELECT `id` FROM `TABLE_ACCOUNTS`);
     ALTER TABLE `TABLE_POSTS` 
         ADD CONSTRAINT `posts_ibfk_2` FOREIGN KEY (`account_id`) 
         REFERENCES `TABLE_ACCOUNTS`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
@@ -52,6 +60,11 @@
 
     ALTER TABLE `TABLE_ACCOUNTS` 
         ADD `proxy` VARCHAR(255) NOT NULL AFTER `password`;
+
+    DELETE FROM `TABLE_ACCOUNTS` WHERE `user_id` NOT IN (SELECT `id` FROM `TABLE_USERS`);
+    ALTER TABLE `TABLE_ACCOUNTS`
+        ADD CONSTRAINT `accounts_ibfk_1` FOREIGN KEY (`user_id`) 
+        REFERENCES `TABLE_USERS` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
     INSERT INTO `TABLE_GENERAL_DATA` (`id`, `name`, `data`) 
     VALUES (NULL, 'email-settings', '{}');

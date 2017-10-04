@@ -18,7 +18,7 @@
 
                 <div class="filepicker-wrp">
                     <div id="filemanager" 
-                         data-connector-url="<?= APPURL."/file-manager/connector" ?>"
+                         data-connector-url="<?= APPURL."/file-manager/connector?keep_original_file=true" ?>"
                          data-page-size="28"
                          data-multiselect="false"
                          data-img-assets-url="<?= APPURL."/assets/img/" ?>"></div>

@@ -212,6 +212,7 @@ class FileManager
             return Common::error("Invalid command");
         } 
 
-        $console->$cmd($data);
+        $console->setInputData($data);
+        $console->$cmd();
     }
 }

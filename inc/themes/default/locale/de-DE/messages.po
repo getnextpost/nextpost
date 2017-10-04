@@ -10,281 +10,285 @@ msgstr ""
 
 #: 
 msgid "About"
-msgstr ""
+msgstr "Über"
 
 #: 
 msgid "Features"
-msgstr ""
+msgstr "Eigenschaften"
 
 #: 
 msgid "Prices"
-msgstr ""
+msgstr "Preise"
 
+#. %s is the first name of the users. Ex: Hi, John
 #: 
 msgid "Hi, %s"
-msgstr ""
+msgstr "Hallo, %s"
 
 #: 
 msgid "Login"
-msgstr ""
+msgstr "Einloggen"
 
 #: 
 msgid "Sign up"
-msgstr ""
+msgstr "unterschreiben"
 
 #: 
 msgid "A Smarter way to <br> Auto Post on Instagram"
-msgstr ""
+msgstr "Ein kluger Weg zu <br> Auto Post auf Instagram"
 
 #: 
 msgid "Save time managing your Instagram accounts, publish and analyze all your posts in one panel."
-msgstr ""
+msgstr "Sparen Sie Zeit, Ihre Instagram-Konten zu verwalten, alle Beiträge in einem Panel zu veröffentlichen und zu analysieren."
 
 #: 
 msgid "Get started"
-msgstr ""
+msgstr "Sich aufmachen"
 
 #: 
 msgid "Free trial available"
-msgstr ""
+msgstr "Kostenlose Testversion verfügbar"
 
+#. %s is the number of the days. Ex: 5 days free trial or 1 day free trial. Plural forms should be considered
 #: 
 msgid "%s day free trial"
 msgid_plural "%s days free trial"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "% S Tag\n"
+"Kostenlose Testversion"
+msgstr[1] "%s Tage kostenlos testen"
 
 #: 
 msgid "Here is features for you"
-msgstr ""
+msgstr "Hier sind Features für Sie"
 
 #: 
 msgid "Unique Design"
-msgstr ""
+msgstr "Einzigartig  Entwurf"
 
 #: 
 msgid "Multi Accounts"
-msgstr ""
+msgstr "Multi-Konten"
 
 #: 
 msgid "Auto Post Content"
-msgstr ""
+msgstr "Auto Posten Inhalt"
 
 #: 
 msgid "Schedule Calendar"
-msgstr ""
+msgstr "Zeitplan Kalender"
 
 #: 
 msgid "Free Trial"
-msgstr ""
+msgstr "Kostenlose Testversion"
 
 #: 
 msgid "Safe to use"
-msgstr ""
+msgstr "Sicher in der Anwendung"
 
 #: 
 msgid "Mobile Responsive"
-msgstr ""
+msgstr "Mobile Responsive"
 
 #: 
 msgid "Could Import"
-msgstr ""
+msgstr "Konnte importieren"
 
 #: 
 msgid "Relevant prices for you"
-msgstr ""
+msgstr "Relevante Preise für Sie"
 
 #: 
 msgid "per month"
-msgstr ""
+msgstr "pro Monat"
 
 #: 
 msgid "Annual Price"
-msgstr ""
+msgstr "JährlichPreis"
 
+#. %s is the amount of saving. Ex: You save 5USD
 #: 
 msgid "You save %s"
-msgstr ""
+msgstr "Sie sparen %s"
 
 #: 
 msgid "Only 1 account"
 msgid_plural "Up to %s accounts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Nur 1 Konto"
+msgstr[1] "Bis zu %s Konten"
 
 #: 
 msgid "Unlimited accounts"
-msgstr ""
+msgstr "Unbegrenzte Konten"
 
 #: 
 msgid "Zero accounts"
-msgstr ""
+msgstr "Nullkonten"
 
 #: 
 msgid "Post Types"
-msgstr ""
+msgstr "Posten-Typen"
 
 #: 
 msgid "Photo"
-msgstr ""
+msgstr "Foto"
 
 #: 
 msgid "Video"
-msgstr ""
+msgstr "Video"
 
 #: 
 msgid "Story"
-msgstr ""
+msgstr "Geschichte"
 
 #: 
 msgid "Photo+Video"
-msgstr ""
+msgstr "foto+video"
 
 #: 
 msgid "Photo only"
-msgstr ""
+msgstr "Nur Foto"
 
 #: 
 msgid "Video only"
-msgstr ""
+msgstr "Nur video"
 
 #: 
 msgid "Album"
-msgstr ""
+msgstr "Album"
 
 #: 
 msgid "Cloud Import"
-msgstr ""
+msgstr "Wolke  Importieren"
 
 #: 
 msgid "Not available"
-msgstr ""
+msgstr "Nicht verfügbar"
 
 #: 
 msgid "Spintax Support"
-msgstr ""
+msgstr "Spintax Unterstützung"
 
 #: 
 msgid "Storage"
-msgstr ""
+msgstr "Lagerung"
 
 #: 
 msgid "Copyright"
-msgstr ""
+msgstr "Urheberrecht"
 
 #: 
 msgid "Login credentials didn't match!"
-msgstr ""
+msgstr "Anmeldeinformationen stimmen nicht überein!"
 
 #: 
 msgid "Login with Facebook"
-msgstr ""
+msgstr "Mit Facebook einloggen"
 
 #: 
 msgid "Email address"
-msgstr ""
+msgstr "E-Mail-Addresse"
 
 #: 
 msgid "Password"
-msgstr ""
+msgstr "Passwort"
 
 #: 
 msgid "Remember me"
-msgstr ""
+msgstr "Erinnere dich an mich"
 
 #: 
 msgid "Forgot your password?"
-msgstr ""
+msgstr "Passwort vergessen?"
 
 #: 
 msgid "Sign in"
-msgstr ""
+msgstr "Anmelden"
 
 #: 
 msgid "Password Reset"
-msgstr ""
+msgstr "Passwort zurücksetzen"
 
 #: 
 msgid "New Password"
-msgstr ""
+msgstr "Neues Passwort"
 
 #: 
 msgid "Password confirm"
-msgstr ""
+msgstr "Passwort bestätigen Sie"
 
 #: 
 msgid "Reset Password"
-msgstr ""
+msgstr "Passwort zurücksetzen"
 
 #: 
 msgid "Success!"
-msgstr ""
+msgstr "Erfolg!"
 
 #: 
 msgid "You've successfully reset your password!"
-msgstr ""
+msgstr "Sie haben Ihr Passwort erfolgreich zurückgesetzt!"
 
 #: 
 msgid "Password Recovery"
-msgstr ""
+msgstr "Passwort-Wiederherstellung"
 
 #: 
 msgid "Your e-mail address"
-msgstr ""
+msgstr "Deine Emailadresse"
 
 #: 
 msgid "Submit"
-msgstr ""
+msgstr "Einreichen"
 
 #: 
 msgid "Enter your registration email address to receive password reset instructions."
-msgstr ""
+msgstr "Geben Sie Ihre Registrierungs-E-Mail-Adresse ein, um Kennwortrücksetzanweisungen zu erhalten"
 
 #: 
 msgid "Email Sent!"
-msgstr ""
+msgstr "E-Mail gesendet!"
 
 #: 
 msgid "Password reset instruction sent to your email address."
-msgstr ""
+msgstr "Passwort-Reset-Befehl  An Ihre E-Mail-Adresse geschickt."
 
 #: 
 msgid "Signup"
-msgstr ""
+msgstr "Anmelden"
 
 #: 
 msgid "Sign up to <br> managing Instagram!"
-msgstr ""
+msgstr "Einloggen Zu <br> Verwalten Instagram!"
 
 #: 
 msgid "Firstname"
-msgstr ""
+msgstr "Zuerst Namen"
 
 #: 
 msgid "Lastname"
-msgstr ""
+msgstr "Nachname"
 
 #: 
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 #: 
 msgid "Confirm password"
-msgstr ""
+msgstr "Kennwort bestätigen"
 
 #: 
 msgid "Select your timezone"
-msgstr ""
+msgstr "Wählen Sie Ihre Zeitzone aus"
 
 #: 
 msgid "Get Started"
-msgstr ""
+msgstr "Sich aufmachen"
 
 #: 
 msgid "By creating an acount you agree to our terms of service."
-msgstr ""
+msgstr "Durch die Erstellung eines Kontos erklären Sie sich mit unseren Nutzungsbedingungen einverstanden."
 
 #: 
 msgid "Already have an account?"
-msgstr ""
+msgstr "Habe schon einen konto?"
 
