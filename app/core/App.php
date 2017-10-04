@@ -90,10 +90,12 @@ class App
                 "languages" => [] // Spoken languages in the country
                                   // Will be user to auto-detect user language
             ];
-            foreach ($res as $key => $value) {
-                $key = explode("_", $key, 2);
-                if (isset($key[1])) {
-                    $ipinfo[$key[1]] = $value;
+            if (is_array($res)) {
+                foreach ($res as $key => $value) {
+                    $key = explode("_", $key, 2);
+                    if (isset($key[1])) {
+                        $ipinfo[$key[1]] = $value;
+                    }
                 }
             }
 
@@ -368,6 +370,7 @@ class App
     private function addInternalRoutes()
     {
         $this->router->map("POST", "/mg/?", "MediaGrabber");
+        $this->router->map("GET|POST", "/webhooks/payments/[a:gateway]/?", "PaymentWebhook");
     }
 
 
@@ -378,6 +381,10 @@ class App
      */
     public function process()
     {
+        // Define global variables
+        $GLOBALS["PaymentGateways"] = [];
+
+
         /**
          * Create database connection
          */

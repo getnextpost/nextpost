@@ -313,10 +313,14 @@ class SettingsController extends Controller
         if ($environment != "live") {
             $environment = "sandbox";
         }
+        $recurring = (bool)Input::post("recurring");
+        $webhook_key = Input::post("webhook-key");
 
         $Integrations->set("data.stripe.environment", $environment)
                      ->set("data.stripe.publishable_key", $publishable_key)
                      ->set("data.stripe.secret_key", $secret_key)
+                     ->set("data.stripe.recurring", $recurring)
+                     ->set("data.stripe.webhook_key", $webhook_key)
                      ->save();
 
         $this->resp->result = 1;
@@ -410,14 +414,25 @@ class SettingsController extends Controller
                 $this->jsonecho();
             }
 
-
             // Check SMTP Connection
             $smtp = new SMTP;
             $connected = false;
+            // $smtp->do_debug = SMTP::DEBUG_CONNECTION;
 
             try {
                 //Connect to an SMTP server
-                if (!$smtp->connect($host, $port)) {
+                $options = [];
+
+                // If your mail server is on GoDaddy
+                // Probably you should uncomment following 5 lines
+                // 
+                // $options["ssl"] = [
+                //     'verify_peer' => false,
+                //     'verify_peer_name' => false,
+                //     'allow_self_signed' => true
+                // ];
+
+                if (!$smtp->connect($host, $port, 30, $options)) {
                     $this->resp->msg = __("Connection failed");
                     $this->jsonecho();
                 }

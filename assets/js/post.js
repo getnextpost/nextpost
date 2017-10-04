@@ -438,9 +438,9 @@ NextPost.Post = function()
 
                     $placeholder.css("background-image", "url("+file.url+")");
                     if (h > w) {
-                        $placeholder.css("padding-top", (h/w > 1.25 ? 125 : h*100/w) + "%");
+                        $placeholder.css("padding-top", (h/w > 1.25 ? 1.25 : h/w) * 100 + "%");
                     } else {
-                        $placeholder.css("padding-top", (w/h > 1.91 ? 100/191 : h*100/w) + "%");
+                        $placeholder.css("padding-top", (w/h > 1.91 ? 100/191 : h/w) * 100 + "%");
                     }
 
                     $preview.removeClass("onprogress");

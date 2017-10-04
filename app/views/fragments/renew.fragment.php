@@ -35,7 +35,7 @@
                                             </label>
 
                                             <div class="clearfix">
-                                                <div class="col s6 m6 l4">
+                                                <div class="option-group-item">
                                                     <label>
                                                         <input class="custom-radio" name="plan" 
                                                                data-amount="<?= round($SelectedPackage->get("monthly_price"), 2) * 100 ?>" 
@@ -54,7 +54,7 @@
                                                     </label>
                                                 </div>
 
-                                                <div class="col s6 s-last m6 m-last l4">
+                                                <div class="option-group-item">
                                                     <label>
                                                         <?php 
                                                             $annual_price = $SelectedPackage->get("annual_price");
@@ -81,19 +81,17 @@
                                             </div>
                                         </div>
 
-                                        <div class="option-group none payment-gateways">
+                                        <div class="option-group none payment-gateways" style="margin-bottom:45px">
                                             <label class="group-label">
                                                 <span class="sli sli-credit-card icon"></span>
                                                 <?= __("Choose a payment method") ?>
                                             </label>
 
                                             <div class="clearfix">
-                                                <?php $gateways_count = 0; ?>
                                                 <?php if ($Integrations->get("data.stripe.publishable_key") && $Integrations->get("data.stripe.publishable_key")): ?>
-                                                    <div class="col s6 m6 l4">
+                                                    <div class="option-group-item">
                                                         <label>
-                                                            <input class="custom-radio" name="payment-gateway" 
-                                                                   type="radio" value="stripe" <?= $gateways_count == 0 ? "checked" : "" ?>>
+                                                            <input class="custom-radio" name="payment-gateway" type="radio" value="stripe" data-recurring="<?= $Integrations->get("data.stripe.recurring") ? "true" : "false" ?>">
                                                             <div>
                                                                 <div class="text-c">
                                                                     <img src="<?= APPURL."/assets/img/cc/visa.svg" ?>" alt="Visa">
@@ -102,14 +100,12 @@
                                                             </div>
                                                         </label>
                                                     </div>
-                                                    <?php $gateways_count++; ?>
                                                 <?php endif ?>
 
                                                 <?php if ($Integrations->get("data.paypal.client_id") && $Integrations->get("data.paypal.client_secret")): ?>
-                                                    <div class="col s6 s-last m6 m-last l4">
+                                                    <div class="option-group-item">
                                                         <label>
-                                                            <input class="custom-radio" name="payment-gateway" 
-                                                                   type="radio" value="paypal" <?= $gateways_count == 0 ? "checked" : "" ?>>
+                                                            <input class="custom-radio" name="payment-gateway" type="radio" value="paypal" data-recurring="<?= $Integrations->get("data.paypal.recurring") ? "true" : "false" ?>">
                                                             <div>
                                                                 <div class="text-c">
                                                                     <img src="<?= APPURL."/assets/img/cc/paypal.svg" ?>" alt="Visa">
@@ -117,8 +113,44 @@
                                                             </div>
                                                         </label>
                                                     </div>
-                                                    <?php $gateways_count++; ?>
                                                 <?php endif ?>
+
+                                                <?php Event::trigger("renew.add_custom_payment_gateways"); ?>
+                                            </div>
+                                        </div>
+
+                                        <div class="option-group none payment-cycle">
+                                            <label class="group-label">
+                                                <span class="sli sli-reload icon"></span>
+                                                <?= __("Payment Cycle") ?>
+                                            </label>
+
+                                            <div class="clearfix">
+                                                <div class="option-group-item">
+                                                    <label>
+                                                        <input class="custom-radio" name="payment-cycle" type="radio" value="onetime" checked>
+                                                        
+                                                        <div>
+                                                            <div>
+                                                                <div class="price fz-26"><?= __("One time") ?></div>
+                                                                <div class="fz-12 mt-5"><?= __("This is one time payment") ?><br><br></div>
+                                                            </div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+
+                                                <div class="option-group-item">
+                                                    <label>
+                                                        <input class="custom-radio" name="payment-cycle" type="radio" value="recurring">
+                                                        
+                                                        <div>
+                                                            <div>
+                                                                <div class="price fz-26"><?= __("Recurring Payment") ?></div>
+                                                                <div class="fz-12 mt-5"><?= __("You'll be charged at the end of each cycle automatically") ?></div>
+                                                            </div>
+                                                        </div>
+                                                    </label>
+                                                </div>
                                             </div>
                                         </div>
 

@@ -1198,6 +1198,10 @@ tr:nth-child(even) td {
   font-size: 18px;
   line-height: 25px; }
 
+.minipage .small-text {
+  font-size: 12px;
+  line-height: 17px; }
+
 .minipage .system-error {
   padding: 10px;
   margin-bottom: 20px;
@@ -1256,7 +1260,7 @@ nav {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  padding: 90px 0 90px;
+  padding: 90px 0 20px;
   font-size: 14px;
   line-height: 30px; }
   .nav-menu > div {
@@ -2425,7 +2429,14 @@ nav {
   border-radius: 8px; }
 
 #renew .option-group {
-  margin-bottom: 95px; }
+  margin-bottom: 60px; }
+
+#renew .option-group-item {
+  float: left;
+  width: 31.33%;
+  margin: 0 3% 3% -0px; }
+  #renew .option-group-item:nth-child(3n) {
+    margin-right: 0; }
 
 #renew .group-label {
   position: relative;

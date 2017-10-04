@@ -729,6 +729,9 @@ class MediaAutoResizer
                 // This is safe since the height will always be lower than its
                 // original even via ceil(), since we've reduced the width.
                 $height = $targetAspectRatio > 1 ? ceil($width / $targetAspectRatio) : floor($width / $targetAspectRatio);
+            } else if ($width < 320) {
+                $width = 320;
+                $height = floor($width / $targetAspectRatio);
             }
         }
 

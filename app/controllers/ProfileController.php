@@ -12,14 +12,22 @@ class ProfileController extends Controller
         $AuthUser = $this->getVariable("AuthUser");
         $Route = $this->getVariable("Route");
 
-        // Auth
         if (!$AuthUser){
+            // Auth
             header("Location: ".APPURL."/login");
             exit;
-        } else if ($AuthUser->isExpired()) {
-            header("Location: ".APPURL."/expired");
-            exit;
-        }
+        } else {
+            if (\Input::post("action") == "cancel-recurring") {
+                // Cancel recurring payment subscption
+                $this->cancelRecurringPayments();
+            }
+            
+            if ($AuthUser->isExpired()) {
+                // Expired
+                header("Location: ".APPURL."/expired");
+                exit;
+            }
+        } 
 
         // Get Package
         $Package = Controller::model("Package", $AuthUser->get("package_id"));
@@ -29,8 +37,41 @@ class ProfileController extends Controller
 
         if (Input::post("action") == "save") {
             $this->save();
+        } else {
+            // Check recurring payments
+            $this->checkRecurringPayments();
         }
         $this->view("profile");
+    }
+
+
+    /**
+     * Check if user is subscribed to recurring payments
+     * @return [type] [description]
+     */
+    private function checkRecurringPayments()
+    {
+        $AuthUser = $this->getVariable("AuthUser");
+        $recurring = false;
+        $gateway = $AuthUser->get("data.recurring_payments.gateway");
+
+        $PaymentGateway = \Payments\Gateway::choose($gateway);
+        if ($PaymentGateway && method_exists($PaymentGateway, "retrieveSubscription")) {
+            try {
+                $subscription = $PaymentGateway->retrieveSubscription($AuthUser);
+                if ($subscription) {
+                    $recurring = true;
+
+                    $this->setVariable("recurring_gateway", $gateway)
+                         ->setVariable("recurring_subscription", $subscription);
+                }
+            } catch (\Exception $e) {
+                // Couldn't retrieve the subscription data
+                // Might be invalid subscription id
+            }
+        }
+
+        $this->setVariable("recurring_payments", $recurring);
     }
 
 
@@ -130,6 +171,34 @@ class ProfileController extends Controller
 
         $this->resp->result = 1;
         $this->resp->msg = __("Changes saved!");
+        $this->jsonecho();
+    }
+
+
+    /**
+     * Cancel Recurring payments
+     */
+    private function cancelRecurringPayments()
+    {
+        $this->resp->result = 0;
+        $AuthUser = $this->getVariable("AuthUser");
+        $gateway = $AuthUser->get("data.recurring_payments.gateway");
+
+        $PaymentGateway = \Payments\Gateway::choose($gateway);
+        if ($PaymentGateway && method_exists($PaymentGateway, "cancelSubscription")) {
+            try {
+                if ($gateway == "stripe") {
+                    $PaymentGateway->cancelSubscription($AuthUser);
+                }
+                
+                $AuthUser->refresh();
+            } catch (\Exception $e) {
+                $this->resp->msg = $e->getMessage();
+                $this->jsonecho();
+            }
+        }
+        
+        $this->resp->result = 1;
         $this->jsonecho();
     }
 }

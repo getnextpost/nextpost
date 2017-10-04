@@ -12,22 +12,23 @@ class Gateway
 {
     /**
      * Gateway
-     * @param [type] $gateway [description]
+     * @param [type] $gw [description]
      */
-    public static function choose($gateway = null)
+    public static function choose($gw = null)
     {
-        switch ($gateway) {
-            case "stripe":
-                return new Stripe;
-                break;
+        $gateways = np_get_payment_gateways();
 
-            case "paypal":
-                return new Paypal;
-                break;
-
-            default: 
-                return false;
-                break;
+        if (!isset($gateways[$gw])) {
+            return false;
         }
+
+        if (is_array($gateways[$gw])) {
+            require_once $gateways[$gw][0];
+            $instance = $gateways[$gw][1];
+        } else {
+            $instance = $gateways[$gw];
+        }
+
+        return new $instance;
     }
 }

@@ -19,6 +19,7 @@ class CheckoutResultController extends Controller
             }
 
             $Order = Controller::model("Order", $Route->params->id);
+            $this->setVariable("Order", $Order);
 
             if ($Order->isAvailable() && 
                 $Order->get("user_id") == $AuthUser->get("id") && 

@@ -71,6 +71,26 @@
  *         
  *         This will add same option to user and package settings
  * @param array $package_modules An array of currently enabled modules of the package (or User)
- * 
+ *
+ *
+ *
+ * @event  renew.add_custom_payment_gateways
+ * @desc   Add a new payment gateway to the renew page
+ *
+ *
+ *
+ * @event  user.signup
+ * @desc   Event is being fired when new user registers
+ * @param  \UserModel $User New User model data
+ *
+ *
+ * @event  user.signin
+ * @desc   Event is being fired when someone logs into the system successfully
+ * @param  \UserModel $User User model data
+ *
+ *
+ * @event  user.signout
+ * @desc   Event is being fired when someone logs out of system successfully
+ * @param  \UserModel $User User model data
  */
 

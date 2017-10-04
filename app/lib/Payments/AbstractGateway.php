@@ -13,6 +13,12 @@ abstract class AbstractGateway
      */
     private $order;
 
+    /**
+     * Order payer user account
+     * @var UserModel
+     */
+    private $user = null;
+
 
     /**
      * Set order
@@ -40,6 +46,27 @@ abstract class AbstractGateway
     public function getOrder()
     {
         return $this->order;
+    }
+
+
+    /**
+     * Get order payer user account
+     * @param  bool $force_new If true, then get new data
+     * @return UserModel            
+     */
+    public function getUser($force_new = false)
+    {
+        if ($force_new || is_null($this->user)) {
+            $Order = $this->getOrder();
+            if (!$Order) {
+                throw new \Exception('Set order before calling AbstractGateway::getUser()');
+            }
+
+            $User = \Controller::model("User", $Order->get("user_id"));
+            $this->user = $User;
+        }
+
+        return $this->user;
     }
 
 

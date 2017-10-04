@@ -17,6 +17,7 @@ class RenewController extends Controller
             exit;
         }
 
+
         // Get Packages...
         $Packages = Controller::model("Packages");
         $Packages->where("is_public", "=", 1)
@@ -43,11 +44,47 @@ class RenewController extends Controller
              ->setVariable("Settings", Controller::model("GeneralData", "settings"))
              ->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
 
+        $this->checkRecurringPayments();
+
         if (Input::post("action") == "pay") {
             $this->pay();
         } 
 
         $this->view("renew");
+    }
+
+
+
+    /**
+     * Check if user is subscribed to recurring payments
+     * @return [type] [description]
+     */
+    private function checkRecurringPayments()
+    {
+        $AuthUser = $this->getVariable("AuthUser");
+        $recurring = false;
+        $gateway = $AuthUser->get("data.recurring_payments.gateway");
+
+        $PaymentGateway = \Payments\Gateway::choose($gateway);
+        if ($PaymentGateway && method_exists($PaymentGateway, "retrieveSubscription")) {
+            try {
+                $subscription = $PaymentGateway->retrieveSubscription($AuthUser);
+                if ($subscription) {
+                    $recurring = true;
+                }
+            } catch (\Exception $e) {
+                // Couldn't retrieve the subscription data
+                // Might be invalid subscription id
+            }
+        }
+
+        if ($recurring) {
+            // User cannot renew the account manually,
+            // Needs to cancel the recurring payments first
+            // Redirect to the profile page
+            header("Location: ".APPURL."/profile");
+            exit;
+        }
     }
 
 
@@ -76,11 +113,15 @@ class RenewController extends Controller
             $this->jsonecho();
         }
 
+        $gateways = np_get_payment_gateways();
         $payment_gateway = Input::post("payment_gateway");
-        if (!in_array($payment_gateway, ["stripe", "paypal"])) {
+        if (!isset($gateways[$payment_gateway])) {
             $this->resp->msg = __("Invalid payment gateway");
             $this->jsonecho();
         }
+
+        $is_subscription = strtolower(Input::post("payment_cycle")) == "recurring"
+                   ? true : false;
 
 
         $data = [
@@ -91,8 +132,11 @@ class RenewController extends Controller
                 "annual_price" => $SelectedPackage->get("annual_price"),
                 "settings" => $SelectedPackage->get("settings")
             ],
-            "plan" => $plan
+            "plan" => $plan,
+            "is_subscription" => $is_subscription,
+            "is_subscription_payment" => false
         ];
+
 
 
         if ($ActivePackage->isAvailable()) {
@@ -135,26 +179,29 @@ class RenewController extends Controller
             $total = $SelectedPackage->get("monthly_price");
         }
 
+        $status = $is_subscription ? "subscription_processing" : "payment_processing";
+
         // Create order
         $Order = Controller::model("Order");
         $Order->set("user_id", $AuthUser->get("id"))
               ->set("data", json_encode($data))
-              ->set("status", "payment_processing")
+              ->set("status", $status) // payment_processing: Started order, but not processed the payment yet
+                                       // paid: Order paid and processed successfully
+                                       // subscription_processing: Order created to store recurring payment subscription data
+                                       // subscribed: Subscribed to the recurring payments successfully
+                                       // unsubscribed: User unsubscribed from the recurring payments
               ->set("payment_gateway", $payment_gateway)
               ->set("total", $total)
               ->set("currency", $Settings->get("data.currency"))
               ->save();
 
+
         // Place order
-        $place_order_params = [];
-        if (Input::post("token")) {
-            $place_order_params["token"] = Input::post("token");
-        }
         $PaymentGateway = Payments\Gateway::choose($payment_gateway);
         $PaymentGateway->setOrder($Order);
         
         try {
-            $url = $PaymentGateway->placeOrder($place_order_params);
+            $url = $PaymentGateway->placeOrder($_POST);
         } catch (Exception $e) {
             $this->resp->msg = $e->getMessage();
             $this->jsonecho();

@@ -336,6 +336,10 @@ class Console
             return Common::error(__("File size exceeds max allowed file size."));
         } 
 
+        if ($this->manager->getOption("max_file_size") <= 0) {
+            return Common::error(__("File size exceeds max allowed file size."));  
+        }
+
         if ($_FILES["file"]["size"] < 1) {
             return Common::error("Empty file");
         } 

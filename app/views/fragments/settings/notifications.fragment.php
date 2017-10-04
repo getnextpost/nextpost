@@ -60,7 +60,7 @@
                                         <span class="icon unchecked">
                                             <span class="mdi mdi-check"></span>
                                         </span>
-                                        <?= __('Accunt Renew (New payment)') ?>
+                                        <?= __('Account Renew (New payment)') ?>
                                         
                                         <ul class="field-tips">
                                             <li><?= __("Receive notification when new payment received successfully to renew the user account.") ?></li>

@@ -132,7 +132,7 @@
 
                             <?php \Event::trigger("navigation.add_admin_menu", $Nav, $AuthUser) ?>
 
-                            <li class="featured <?= $Nav->activeMenu == "settings" ? "active" : "" ?>">
+                            <li class="<?= $Nav->activeMenu == "settings" ? "active" : "" ?>">
                                 <a href="<?= APPURL."/settings" ?>">
                                     <span class="sli sli-settings menu-icon"></span>
                                     <span class="label"><?= __('Settings') ?></span>

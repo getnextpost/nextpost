@@ -86,8 +86,8 @@
 
                                             <select class="input" name="time-format">
                                                 <?php $tf = $AuthUser->get("preferences.timeformat") == "12" ? "12" : "24" ?>
-                                                <option value="24" <?= $t == "24" ? "selected" : "" ?>><?= __("24 hours") ?></option>
-                                                <option value="12" <?= $t == "12" ? "selected" : "" ?>><?= __("12 hours") ?></option>
+                                                <option value="24" <?= $tf == "24" ? "selected" : "" ?>><?= __("24 hours") ?></option>
+                                                <option value="12" <?= $tf == "12" ? "selected" : "" ?>><?= __("12 hours") ?></option>
                                             </select>
                                         </div>
                                     </div>
@@ -129,47 +129,96 @@
                         </div>
 
                         <div class="col s12 m6 m-last l8 l-last">
-                            <section class="section">
-                                <div class="section-content text-c">
-                                    <?php 
-                                        $expire_date = new \Moment\Moment($AuthUser->get("expire_date"), date_default_timezone_get());
-                                        $expire_date->setTimezone($AuthUser->get("preferences.timezone"));
-                                    ?>
+                            <?php   
+                                $expire_date = new \Moment\Moment($AuthUser->get("expire_date"), date_default_timezone_get());
+                                $expire_date->setTimezone($AuthUser->get("preferences.timezone"));
+                            ?>
 
-                                    <?php if ($Package->isAvailable()): ?>
-                                        <div class="mb-20">
-                                            <?= 
-                                                __("Your account is subscribed to %s and will be expired on %s at %s", 
-                                                   htmlchars($Package->get("title")),
-                                                   $expire_date->format($AuthUser->get("preferences.dateformat")),
-                                                   $expire_date->format($AuthUser->get("preferences.timeformat") == "12" ? "h:iA" : "H:i"))
-                                            ?>
-                                        </div>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="table-big-text"><?= __("Your Package") ?></div>
 
-                                        <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Renew Account") ?></a>
-                                    <?php elseif ($AuthUser->get("package_id") == 0): ?>
-                                        <div class="mb-20">
-                                            <?= 
-                                                __("Your account is in trial mode and will be expired on %s at %s", 
-                                                   $expire_date->format($AuthUser->get("preferences.dateformat")),
-                                                   $expire_date->format($AuthUser->get("preferences.timeformat") == "12" ? "h:iA" : "H:i"))
-                                            ?>
-                                        </div>
+                                            <div>
+                                                <?php if ($Package->isAvailable()): ?>
+                                                    <?= htmlchars($Package->get("title")) ?>
+                                                <?php elseif ($AuthUser->get("package_id") == 0): ?>
+                                                    <em><?= __("Trial Mode") ?></em>
+                                                <?php else: ?>
+                                                    <em><?= __("Unknown Package") ?></em>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
 
-                                        <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Upgrade Account") ?></a>
-                                    <?php else: ?>
-                                        <div class="mb-20">
-                                            <?= 
-                                                __("Your account will be expired on %s at %s", 
-                                                   $expire_date->format($AuthUser->get("preferences.dateformat")),
-                                                   $expire_date->format($AuthUser->get("preferences.timeformat") == "12" ? "h:iA" : "H:i"))
-                                            ?>
-                                        </div>
+                                        <td>
+                                            <div class="table-big-text"><?= __("Expire Date") ?></div>
 
-                                        <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Upgrade Account") ?></a>
-                                    <?php endif ?>
-                                </div>
-                            </section>
+                                            <div>
+                                                <?= $expire_date->format($AuthUser->get("preferences.dateformat")) ?>
+                                                <?= $expire_date->format($AuthUser->get("preferences.timeformat") == "12" ? "h:iA" : "H:i") ?>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>
+                                            <div class="table-big-text"><?= __("Payment Model") ?></div>
+                                            <div>
+                                                <?php
+                                                    if ($recurring_payments) {
+                                                        echo __("Automatic") . " (".($recurring_subscription->plan->interval == "year" ? __("Annual") : __("Monthly")).")";
+                                                    } else {
+                                                        echo __("Manual");
+                                                    }
+                                                ?>  
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <?php if ($recurring_payments): ?>
+                                                <?php if ($recurring_gateway == "stripe"): ?>
+                                                    <div class="table-big-text"><?= __("Upcoming invoice") ?></div>
+                                                    <div class="mb-20">
+                                                        <?php 
+                                                            $amount = $recurring_subscription->plan->amount / 100;
+                                                            $currency = strtoupper($recurring_subscription->plan->currency);
+                                                            $invoice_date = new \Moment\Moment(date("Y-m-d H:i:s", $recurring_subscription->current_period_end), 
+                                                                                       date_default_timezone_get());
+                                                            $invoice_date->setTimezone($AuthUser->get("preferences.timezone"));
+
+                                                            $date = $invoice_date->format($AuthUser->get("preferences.dateformat"));
+                                                            $time = $invoice_date->format($AuthUser->get("preferences.timeformat") == "12" ? "h:iA" : "H:i");
+
+                                                            echo __("%s on %s at %s", $amount.$currency, $date, $time);
+                                                        ?>
+                                                    </div>
+
+                                                    <?= __("We'll charge your credit card automatically at the account expire date.") ?>
+                                                <?php endif; ?>
+                                            <?php else: ?>
+                                                <?= __("After the expire date, your account will be locked until you renew your account.") ?>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <td colspan="2">
+                                            <?php if ($recurring_payments): ?>
+                                                <a class="small button js-cancel-recurring-payments" href="javascript:void(0)"><?= __("Cancel Automatic Payments") ?></a>
+                                            <?php else: ?>
+                                                <?php if ($Package->isAvailable()): ?>
+                                                    <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Renew Account") ?></a>
+                                                <?php elseif ($AuthUser->get("package_id") == 0): ?>
+                                                    <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Upgrade Account") ?></a>
+                                                <?php else: ?>
+                                                    <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Upgrade Account") ?></a>
+                                                <?php endif; ?>
+                                            <?php endif ?>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>    
                         </div>
                     </div>
                 </div>

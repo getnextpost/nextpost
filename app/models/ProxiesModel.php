@@ -49,6 +49,17 @@ class ProxiesModel extends DataList
             $resp = $query->get();
         }
 
+        if (count($resp) != 1) {
+            // Still not found the proxy
+            // Select randomly
+            $query = DB::table(TABLE_PREFIX.TABLE_PROXIES);
+            $query->orderBy("use_count","ASC")
+                  ->limit(1)
+                  ->select("*");
+                  
+            $resp = $query->get();
+        }
+
         if (count($resp) == 1) {
             $r = $resp[0];
 

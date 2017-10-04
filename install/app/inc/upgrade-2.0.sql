@@ -40,9 +40,7 @@
     ALTER TABLE `TABLE_POSTS` ADD INDEX (`account_id`);
 
     DELETE FROM `TABLE_POSTS` WHERE `user_id` NOT IN (SELECT `id` FROM `TABLE_USERS`);
-    ALTER TABLE `TABLE_POSTS` 
-        ADD CONSTRAINT `posts_ibfk_1` FOREIGN KEY (`user_id`) 
-        REFERENCES `TABLE_USERS`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+    
 
     DELETE FROM `TABLE_POSTS` WHERE `account_id` NOT IN (SELECT `id` FROM `TABLE_ACCOUNTS`);
     ALTER TABLE `TABLE_POSTS` 
@@ -62,9 +60,6 @@
         ADD `proxy` VARCHAR(255) NOT NULL AFTER `password`;
 
     DELETE FROM `TABLE_ACCOUNTS` WHERE `user_id` NOT IN (SELECT `id` FROM `TABLE_USERS`);
-    ALTER TABLE `TABLE_ACCOUNTS`
-        ADD CONSTRAINT `accounts_ibfk_1` FOREIGN KEY (`user_id`) 
-        REFERENCES `TABLE_USERS` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
     INSERT INTO `TABLE_GENERAL_DATA` (`id`, `name`, `data`) 
     VALUES (NULL, 'email-settings', '{}');
@@ -84,20 +79,3 @@
 
     ALTER TABLE `TABLE_ACCOUNTS` 
         ADD `last_login` DATETIME NOT NULL AFTER `date`;
-
-    ALTER TABLE `TABLE_USERS` 
-        ADD `settings` TEXT NOT NULL AFTER `package_id`;
-
-    ALTER TABLE `TABLE_ORDERS` 
-        ADD `data` TEXT NOT NULL AFTER `user_id`;
-
-    ALTER TABLE `TABLE_ORDERS` 
-        ADD `payment_gateway` VARCHAR(20) NOT NULL AFTER `status`;
-
-    ALTER TABLE `TABLE_ORDERS` 
-        CHANGE `txn_id` `payment_id` VARCHAR(100) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL;
-
-    ALTER TABLE `TABLE_ORDERS` DROP `package_id`;
-
-    ALTER TABLE `TABLE_ACCOUNTS` 
-        CHANGE `instagram_id` `instagram_id` VARCHAR(255) NOT NULL;

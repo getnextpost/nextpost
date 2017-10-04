@@ -22,19 +22,26 @@
                         <span class="sli sli-like color-success"></span>
                     </span>
                     <h1 class="page-primary-title"><?= __('Success!') ?></h1>
-                    <p>
-                        <?php 
-                            $expire_date = new \Moment\Moment($AuthUser->get("expire_date"), date_default_timezone_get());
-                            $expire_date->setTimezone($AuthUser->get("preferences.timezone"));
+                    <?php if ($Order->get("status") == "subscribed"): ?>
+                        <p>
+                            <?= __("You've successfully activated the Automatic Payment Model for your account.") ?>
+                        </p>
+                        <p class="small-text"><?= __("We'll renew your account as soon as payment processing finished successfully.") ?></p>
+                    <?php else: ?>
+                        <p>
+                            <?php 
+                                $expire_date = new \Moment\Moment($AuthUser->get("expire_date"), date_default_timezone_get());
+                                $expire_date->setTimezone($AuthUser->get("preferences.timezone"));
 
-                            $format = $AuthUser->get("preferences.dateformat");
-                        ?>
+                                $format = $AuthUser->get("preferences.dateformat");
+                            ?>
 
-                        <?= 
-                            __('Payment accepted successfully! Your account will be active until %s', 
-                               $expire_date->format($format));
-                        ?>           
-                   </p>
+                            <?= 
+                                __('Payment accepted successfully! Your account will be active until %s', 
+                                   $expire_date->format($format));
+                            ?>           
+                       </p>
+                    <?php endif ?>
 
                     <a href="<?= APPURL."/post" ?>" class="small button"><?= __("Add post") ?></a>
                     <a href="<?= APPURL."/profile/" ?>" class="small button button--simple"><?= __('Go to Account') ?></a>

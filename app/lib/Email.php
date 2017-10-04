@@ -58,7 +58,7 @@ class Email extends PHPMailer{
 
 
             // If your mail server is on GoDaddy
-            // Probably you should un comment following 7 lines
+            // Probably you should uncomment following 7 lines
 
             // $this->SMTPOptions = array(
             //     'ssl' => array(

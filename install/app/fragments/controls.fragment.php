@@ -37,9 +37,9 @@
 
                         <div class="col s12 m6 m-last l6 l-last">
                             <select name="upgrade" class="input">
-                                <option value="">No, I'm not upgrading</option>
-                                <option value="1.0">Yes, uprade from version 1.0</option>
-                                <option value="2.0">Yes, uprade from version 2.0</option>
+                                <option value="">No, do clean install</option>
+                                <option value="1.0">Yes, upgrade from version 1.0</option>
+                                <option value="2.0">Yes, upgrade from version 2.0</option>
                             </select>
                         </div>
                     </div>

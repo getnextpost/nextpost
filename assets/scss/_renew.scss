@@ -36,7 +36,17 @@
 }
 
 #renew .option-group {
-    margin-bottom: 95px;
+    margin-bottom: 60px;
+}
+
+#renew .option-group-item {
+    float: left;
+    width: 31.33%;
+    margin: 0 3% 3% -0px;
+
+    &:nth-child(3n) {
+        margin-right: 0;
+    }
 }
 
 #renew .group-label {

@@ -134,7 +134,7 @@ class FileGrabber
         
         $file_id = isset($query["id"]) ? $query["id"] : false;
         $token = isset($query["token"]) ? $query["token"] : false;
-        $ext = isset($query["ext"]) ? $query["ext"] : false;
+        $ext = isset($query["ext"]) ? strtolower($query["ext"]) : false;
         $filesize = isset($query["size"]) ? $query["size"] : false;
 
         if (!$file_id || !$token || !$ext || !$filesize) {
@@ -164,6 +164,10 @@ class FileGrabber
         {
             return Common::error(__("File size exceeds max allowed file size."));
         } 
+
+        if ($this->manager->getOption("max_file_size") <= 0) {
+            return Common::error(__("File size exceeds max allowed file size."));  
+        }
         
         if ($filesize < 1) {
             return Common::error("Empty file");
@@ -302,6 +306,10 @@ class FileGrabber
         {
             return Common::error(__("File size exceeds max allowed file size."));
         } 
+
+        if ($this->manager->getOption("max_file_size") <= 0) {
+            return Common::error(__("File size exceeds max allowed file size."));  
+        }
 
         if ($filesize < 1) {
             return Common::error("Empty file");

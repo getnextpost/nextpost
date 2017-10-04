@@ -31,7 +31,10 @@
         'Total Posts': '<?= js_str_format(__("Total Posts")) ?>',
         'Followers': '<?= js_str_format(__("Followers")) ?>',
         'Following': '<?= js_str_format(__("Following")) ?>',
-        'Uploading...': '<?= js_str_format(__("Uploading...")) ?>'
+        'Uploading...': '<?= js_str_format(__("Uploading...")) ?>',
+        'Do you really want to cancel automatic payments?': '<?= js_str_format(__("Do you really want to cancel automatic payments?")) ?>',
+        'Yes, cancel automatic payments': '<?= js_str_format(__("Yes, cancel automatic payments")) ?>',
+        'No': '<?= js_str_format(__("No")) ?>',
     };
 
     $.fn.datepicker.language['<?= ACTIVE_LANG ?>'] = {

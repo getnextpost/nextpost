@@ -821,6 +821,22 @@ var NextPost = {};
                 }
             }).trigger("change");
         }
+
+        if ($("#stripe-form").length == 1) {
+            $("#stripe-form :input[name='recurring']").on("change", function() {
+                if ($(this).is(":checked")) {
+                    $("#stripe-form :input[name='webhook-key']")
+                    .prop("disabled", false);
+
+                    $("#stripe-form :input[name='webhook-key']").parent().css("opacity", 1);
+                } else {
+                    $("#stripe-form :input[name='webhook-key']")
+                    .prop("disabled", true);
+
+                    $("#stripe-form :input[name='webhook-key']").parent().css("opacity", 0.2);
+                }
+            }).trigger("change");
+        }
     }
 
 
@@ -902,9 +918,23 @@ var NextPost = {};
         var $form = $(".payment-form");
         if ($form.length == 1) {
             if ($form.find(":input[name='payment-gateway']").length > 0) {
-                $form.find(".payment-gateways").removeClass("none");
+                $form.find(".payment-gateways, .payment-cycle").removeClass("none");
                 $form.find(":input[name='payment-gateway']").eq(0).prop("checked", true);
             }
+
+
+            $form.find(":input[name='payment-gateway']").on("change", function() {
+                if (!$form.find(":input[name='payment-gateway']:checked").data("recurring")) {
+                    $form.find(":input[name='payment-cycle'][value='recurring']").parents(".option-group-item").addClass('none');
+                } else {
+                    $form.find(":input[name='payment-cycle'][value='recurring']").parents(".option-group-item").removeClass('none');
+                }
+
+                if ($form.find(":input[name='payment-cycle']:checked").parents(".option-group-item").hasClass('none')) {
+                    $form.find(":input[name='payment-cycle']").eq(0).prop("checked", true);
+                }
+            });
+            $form.find(":input[name='payment-gateway']").eq(0).trigger("change");
 
 
             // Initialize Stripe
@@ -930,6 +960,7 @@ var NextPost = {};
             $form.on("submit", function() {
                 data.plan = $form.find(":input[name='plan']:checked").val();
                 data.payment_gateway = $form.find(":input[name='payment-gateway']:checked").val();
+                data.payment_cycle = $form.find(":input[name='payment-cycle']:checked").val();
 
                 if (data.payment_gateway == "paypal") {
                     _placeOrder();
@@ -973,6 +1004,52 @@ var NextPost = {};
                 }
             });
         }
+    }
+
+
+    /**
+     * Expired
+     */
+    NextPost.CancelRecurringPayments = function()
+    {
+        $(".js-cancel-recurring-payments").on("click", function() {
+            var $this = $(this);
+
+            NextPost.Confirm({
+                title: __("Are you sure?"),
+                content: __("Do you really want to cancel automatic payments?"),
+                confirmText: __("Yes, cancel automatic payments"),
+                cancelText: __("No"),
+                confirm: function() {
+                    $("body").addClass("onprogress");
+
+                    $.ajax({
+                        url: $this.data("url"),
+                        type: 'POST',
+                        dataType: 'jsonp',
+                        data: {
+                            "action": "cancel-recurring"
+                        },
+                        error: function(){
+                            NextPost.Alert();
+                            $("body").removeClass("onprogress");
+                        },
+
+                        success: function(resp) {
+                            if (resp.result == 1) {
+                                window.location.reload();
+                            } else {
+                                NextPost.Alert({
+                                    content: resp.msg
+                                });
+
+                                $("body").removeClass("onprogress");
+                            }
+                        }
+                    });
+                }
+            });
+        });
     }
 
 

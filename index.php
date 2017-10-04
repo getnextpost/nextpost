@@ -3,8 +3,8 @@
 session_start();
 
 // Define basic constants
-define("VERSION", "030002"); // Used for cache control
-define("APP_VERSION", "3.0");
+define("VERSION", "030003"); // Used for cache control
+define("APP_VERSION", "3.0.3");
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 
 // Path to root directory of app.
@@ -102,23 +102,23 @@ $Router = new AltoRouter();
 
 
     // New|Edit Post
-    $Router->map("GET|POST", "/".$langslug."?/post/[i:id]?/?", "Post");
+    $Router->map("GET|POST", "/post/[i:id]?/?", "Post");
 
 
     // Instagram Accounts
-    $Router->map("GET|POST", "/".$langslug."?/accounts/?", "Accounts");
+    $Router->map("GET|POST", "/accounts/?", "Accounts");
     // New Instagram Account
-    $Router->map("GET|POST", "/".$langslug."?/accounts/new/?", "Account");
+    $Router->map("GET|POST", "/accounts/new/?", "Account");
     // Edit Instagram Account
-    $Router->map("GET|POST", "/".$langslug."?/accounts/[i:id]/?", "Account");
+    $Router->map("GET|POST", "/accounts/[i:id]/?", "Account");
 
 
     // Caption Templates
-    $Router->map("GET|POST", "/".$langslug."?/captions/?", "Captions");
+    $Router->map("GET|POST", "/captions/?", "Captions");
     // New Caption Template
-    $Router->map("GET|POST", "/".$langslug."?/captions/new/?", "Caption");
+    $Router->map("GET|POST", "/captions/new/?", "Caption");
     // Edit Caption Template
-    $Router->map("GET|POST", "/".$langslug."?/captions/[i:id]/?", "Caption");
+    $Router->map("GET|POST", "/captions/[i:id]/?", "Caption");
 
     
     // Settings
@@ -129,71 +129,71 @@ $Router = new AltoRouter();
 
       "notifications", "smtp"
     ];
-    $Router->map("GET|POST", "/".$langslug."?/settings/[".implode("|", $settings_pages).":page]?/?", "Settings");
+    $Router->map("GET|POST", "/settings/[".implode("|", $settings_pages).":page]?/?", "Settings");
 
 
     // Packages
-    $Router->map("GET|POST", "/".$langslug."?/packages/?", "Packages");
+    $Router->map("GET|POST", "/packages/?", "Packages");
     // New Package
-    $Router->map("GET|POST", "/".$langslug."?/packages/new/?", "Package");
+    $Router->map("GET|POST", "/packages/new/?", "Package");
     // Edit Package
-    $Router->map("GET|POST", "/".$langslug."?/packages/[i:id]/?", "Package");
+    $Router->map("GET|POST", "/packages/[i:id]/?", "Package");
     // Free Trial Package
-    $Router->map("GET|POST", "/".$langslug."?/packages/trial/?", "TrialPackage");
+    $Router->map("GET|POST", "/packages/trial/?", "TrialPackage");
 
 
     // Users
-    $Router->map("GET|POST", "/".$langslug."?/users/?", "Users");
+    $Router->map("GET|POST", "/users/?", "Users");
     // New User
-    $Router->map("GET|POST", "/".$langslug."?/users/new/?", "User");
+    $Router->map("GET|POST", "/users/new/?", "User");
     // Edit User
-    $Router->map("GET|POST", "/".$langslug."?/users/[i:id]/?", "User");
-    $Router->map("GET|POST", "/".$langslug."?/profile/?", "Profile");
+    $Router->map("GET|POST", "/users/[i:id]/?", "User");
+    $Router->map("GET|POST", "/profile/?", "Profile");
 
 
     // File Manager (Connector for inline)
-    $Router->map("GET|POST", "/".$langslug."?/file-manager/connector/?", "FileManager");
+    $Router->map("GET|POST", "/file-manager/connector/?", "FileManager");
 
 
     // Schedule Calendar
-    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/?", "ScheduleCalendar");
-    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/[i:year]/[i:month]/?", "ScheduleCalendar");
+    $Router->map("GET|POST", "/schedule-calendar/?", "ScheduleCalendar");
+    $Router->map("GET|POST", "/schedule-calendar/[i:year]/[i:month]/?", "ScheduleCalendar");
     // Scheduled Posts
-    $Router->map("GET|POST", "/".$langslug."?/schedule-calendar/[i:year]/[i:month]/[i:day]?", "ScheduleCalendar");
+    $Router->map("GET|POST", "/schedule-calendar/[i:year]/[i:month]/[i:day]?", "ScheduleCalendar");
 
 
     // Proxies
-    $Router->map("GET|POST", "/".$langslug."?/proxies/?", "Proxies");
+    $Router->map("GET|POST", "/proxies/?", "Proxies");
     // New Proxy
-    $Router->map("GET|POST", "/".$langslug."?/proxies/new/?", "Proxy");
+    $Router->map("GET|POST", "/proxies/new/?", "Proxy");
     // Edit Proxy
-    $Router->map("GET|POST", "/".$langslug."?/proxies/[i:id]/?", "Proxy");
+    $Router->map("GET|POST", "/proxies/[i:id]/?", "Proxy");
 
 
     // Statistics
-    $Router->map("GET|POST", "/".$langslug."?/statistics/?", "Statistics");
+    $Router->map("GET|POST", "/statistics/?", "Statistics");
 
     // Expired
-    $Router->map("GET", "/".$langslug."?/expired/?", "Expired");
+    $Router->map("GET", "/expired/?", "Expired");
     // Renew
-    $Router->map("GET|POST", "/".$langslug."?/renew/?", "Renew");
+    $Router->map("GET|POST", "/renew/?", "Renew");
 
     
     // Checkout Results
-    $Router->map("GET|POST", "/".$langslug."?/checkout/[i:id].[a:hash]/?", "CheckoutResult");
-    $Router->map("GET|POST", "/".$langslug."?/checkout/error/?", "CheckoutResult");
+    $Router->map("GET|POST", "/checkout/[i:id].[a:hash]/?", "CheckoutResult");
+    $Router->map("GET|POST", "/checkout/error/?", "CheckoutResult");
 
 
     // Cron
-    $Router->map("GET", "/".$langslug."?/cron/?", "Cron");
+    $Router->map("GET", "/cron/?", "Cron");
 
 
     // Plugins (Modules)
-    $Router->map("GET|POST", "/".$langslug."?/plugins/?", "Plugins");
+    $Router->map("GET|POST", "/plugins/?", "Plugins");
     // Upload plugin
-    $Router->map("GET|POST", "/".$langslug."?/plugins/install/?", "Plugin");
+    $Router->map("GET|POST", "/plugins/install/?", "Plugin");
     // Install plugin
-    $Router->map("GET|POST", "/".$langslug."?/plugins/install/[a:hash]/?", "Plugin");
+    $Router->map("GET|POST", "/plugins/install/[a:hash]/?", "Plugin");
 
 
 $App = new App;

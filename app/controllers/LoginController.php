@@ -53,6 +53,9 @@ class LoginController extends Controller
                     setcookie("nplrmm", "1", time() - 30*86400, "/");
                 }
 
+                // Fire user.signin event
+                Event::trigger("user.signin", $User);
+
                 header("Location: ".APPURL."/post");
                 exit;
             }

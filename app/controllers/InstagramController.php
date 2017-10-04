@@ -231,7 +231,11 @@ class InstagramController extends Controller
                     }
                     $resp = $Instagram->timeline->uploadVideo($file_path, ["caption" => $caption]);
                 } else {
-                    $resp = $Instagram->timeline->uploadPhoto($file_path, ["caption" => $caption]);
+                    $img = new \InstagramAPI\MediaAutoResizer($file_path, [
+                        "targetFeed" => \InstagramAPI\Constants::FEED_TIMELINE,
+                        "operation" => \InstagramAPI\MediaAutoResizer::CROP
+                    ]);
+                    $resp = $Instagram->timeline->uploadPhoto($img->getFile(), ["caption" => $caption]);
                 }
             } else if ($type == "story") {
                 $media = $media_data[$media_ids[0]];

@@ -22,6 +22,7 @@
                                                     <span class="mr-5">
                                                         <?= htmlchars(empty($config["plugin_name"]) ? $p->get("idname") : $config["plugin_name"]) ?>
                                                     </span>
+
                                                     <?php if (!empty($config["plugin_uri"])): ?>
                                                         <a class="mdi mdi-link" href="<?= htmlchars($config["plugin_uri"]) ?>" target='_blank'></a>
                                                     <?php endif ?>
@@ -44,6 +45,14 @@
                                                         echo implode(" | ", $sub);
                                                     }
                                                 ?>
+
+                                                <?php if (!empty($config["settings_page_uri"])): ?>
+                                                    <div class="mt-15">
+                                                        <a href="<?= htmlchars($config["settings_page_uri"]) ?>">
+                                                            <?= __("Module Settings") ?>
+                                                        </a>
+                                                    </div>
+                                                <?php endif ?>
                                             </td>
 
                                             <td>

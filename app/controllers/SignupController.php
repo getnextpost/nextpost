@@ -116,6 +116,10 @@ class SignupController extends Controller
                 }
 
 
+                // Fire user.signup event
+                Event::trigger("user.signup", $User);
+
+
                 $Package = Controller::model("Package", Input::post("package"));
                 if ($Package->isAvailable()) {
                     $continue = APPURL . "/renew?package=" . $Package->get("id");
