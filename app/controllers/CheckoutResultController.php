@@ -26,7 +26,13 @@ class CheckoutResultController extends Controller
                 $PaymentGateway = PaymentGateway\PaymentGateway::gateway($Order->get("payment_gateway"));
                 $PaymentGateway->setOrder($Order);
 
-                if ($PaymentGateway->pay(Input::get("paymentId"))) {
+                try {
+                    $payment_result = $PaymentGateway->pay(Input::get("paymentId"));
+                } catch (Exception $e) {
+                    //
+                }
+
+                if (!empty($payment_result)) {
                     $this->setVariable("Success", true);
                 }
             }

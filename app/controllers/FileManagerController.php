@@ -65,9 +65,9 @@ class FileManagerController extends Controller
                     "alias" => "My Files",
                     "path" => $path_to_users_directory,
                     "URL" => $user_dir_url,
-                    /*"uploadDeny" => array("all"),
-                    "uploadAllow" => array("image", "video"),
-                    "uploadOrder" => array("deny", "allow"),*/
+                    "uploadDeny" => array("all"),
+                    "uploadAllow" => array("image/png", "image/jpeg", "video/mp4"),
+                    "uploadOrder" => array("deny", "allow"),
                     "accessControl" => "elfinder_access_control"
                 )
             )

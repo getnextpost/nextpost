@@ -55,7 +55,13 @@ class InstagramController extends Controller
 
                                 $response = $Instagram->uploadPhotoStory($media_url, $caption);
                             } else if ($Post->get("type") == "video") {
-                                $response = $Instagram->uploadVideo($media_url, $caption);
+                                // Fix for transcode timeout error
+                                try {
+                                    $response = $Instagram->uploadVideo($media_url, $caption);
+                                } catch (\Exception $e) {
+                                    sleep(10);
+                                    $response = $Instagram->uploadVideo($media_url, $caption);
+                                }
                             }
                         } catch (Exception $e){
                             $response = $e->getMessage();
