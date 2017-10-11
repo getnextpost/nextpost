@@ -13,12 +13,10 @@ app/sessions/*
 !app/sessions/.gitkeep
 
 # Uploads directory
-assets/uploads/*.*
-assets/uploads/*/
-!assets/uploads/.gitkeep
-!assets/uploads/temp/
+assets/uploads/*
 assets/uploads/temp/*
-!assets/uploads/temp/.gitkeep
+!assets/uploads/**/.gitkeep
+!assets/uploads/temp/
 
 # License file
 app/inc/license
