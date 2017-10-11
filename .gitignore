@@ -1,0 +1,21 @@
+# Glue terminal files
+**/terminal.glue
+
+# Plugins
+inc/plugins/*
+!inc/plugins/index.php
+
+# Dev config files
+**/*-dev.php
+
+# Sessions directory
+app/sessions/*
+!app/sessions/.gitkeep
+
+# Uploads directory
+assets/uploads/*
+!assets/uploads/.gitkeep
+!assets/uploads/temp/.gitkeep
+
+# License file
+app/inc/license
