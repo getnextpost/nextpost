@@ -53,7 +53,14 @@ class Email extends PHPMailer{
             if ($emailSettings->get("data.smtp.auth")) {
                 $this->SMTPAuth = true;
                 $this->Username = $emailSettings->get("data.smtp.username");
-                $this->Password = $emailSettings->get("data.smtp.password");
+
+                try {
+                    $password = \Defuse\Crypto\Crypto::decrypt($emailSettings->get("data.smtp.password"), 
+                                \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+                } catch (Exception $e) {
+                    $password = $emailSettings->get("data.smtp.password");
+                }
+                $this->Password = $password;
             }
 
 

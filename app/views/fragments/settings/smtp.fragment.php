@@ -82,10 +82,19 @@
                             <div class="mb-20">
                                 <label class="form-label"><?= __("Auth. password") ?></label>
 
+                                <?php 
+                                    try {
+                                        $password = \Defuse\Crypto\Crypto::decrypt($EmailSettings->get("data.smtp.password"), 
+                                                    \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+                                    } catch (Exception $e) {
+                                        $password = $EmailSettings->get("data.smtp.password");
+                                    }
+                                ?>
+
                                 <input class="input"
                                        name="password" 
                                        type="text" 
-                                       value="<?= htmlchars($EmailSettings->get("data.smtp.password")) ?>" 
+                                       value="<?= htmlchars($password) ?>" 
                                        maxlength="200">
                             </div>
                         </div>

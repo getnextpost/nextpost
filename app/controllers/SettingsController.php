@@ -487,13 +487,23 @@ class SettingsController extends Controller
             }
 
 
+            // Encrypt the password
+            try {
+                $passhash = Defuse\Crypto\Crypto::encrypt($password, 
+                            Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+            } catch (\Exception $e) {
+                $this->resp->msg = $e->getMessage();
+                $this->jsonecho();
+            }
+
+
             $settings = [
                 "host" => $host,
                 "port" => $port,
                 "encryption" => $encryption,
                 "auth" => $auth,
                 "username" => $username,
-                "password" => $password,
+                "password" => $passhash,
                 "from" => $from
             ];
         } else {
