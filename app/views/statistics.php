@@ -129,7 +129,7 @@
                                     label: '<?= __("Failed") ?>',
                                     data: [
                                         <?php foreach ($PostsByMonths as $set): ?>
-                                            <?= readableNumber($set->data->published) ?>,
+                                            <?= readableNumber($set->data->failed) ?>,
                                         <?php endforeach; ?>
                                     ],
 
