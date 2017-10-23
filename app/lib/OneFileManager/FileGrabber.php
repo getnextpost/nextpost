@@ -141,43 +141,12 @@ class FileGrabber
             return Common::error("Missing data");
         }
 
-        // Check file extension
-        $denied_exts = $this->manager->getOption("deny");
-        $allowed_exts = $this->manager->getOption("allow");
-
-        $allowed = true;
-        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
-            $allowed = false;
-        } else if ($allowed_exts && !in_array($ext, $allowed_exts)) {
-            $allowed = false;
-        }
-
-        if (!$allowed) { 
-            return Common::error(__("File type is not allowed."));
-        }
-
-
-        // Check file size
-        if ($this->manager->getOption("max_file_size") && 
-            $this->manager->getOption("max_file_size") > 0 &&
-            $this->manager->getOption("max_file_size") < $filesize)
-        {
-            return Common::error(__("File size exceeds max allowed file size."));
-        } 
-
-        if ($this->manager->getOption("max_file_size") <= 0) {
-            return Common::error(__("File size exceeds max allowed file size."));  
-        }
         
-        if ($filesize < 1) {
-            return Common::error("Empty file");
-        } 
-
-        if ($this->manager->getOption("max_storage_size") && 
-            $this->manager->getOption("max_storage_size") > 0 &&
-            $this->manager->getOption("max_storage_size") < $this->console->getUsedStorageSize() + $filesize)
-        {
-            return Common::error("There is not enough storage to upload this file");
+        try {
+            $this->console->validateFileSize($filesize);
+            $this->console->validateFileExt($ext);
+        } catch (\Exception $e) {
+            return Common::error($e->getMessage());
         }
 
 
@@ -268,28 +237,13 @@ class FileGrabber
             $mime = array_pop($mime);
         }
         $ext = Common::mimeToExt($mime);
-        if (!$ext) {
-            return Common::error(__("Couldn't detect file extension!"));
+
+        try {
+            $this->console->validateFileExt($ext);
+        } catch (\Exception $e) {
+            return Common::error($e->getMessage());
         }
 
-        if (substr($ext, 0, 1) == ".") {
-            $ext = substr($ext, 1);
-        }
-
-        // Check file extension
-        $denied_exts = $this->manager->getOption("deny");
-        $allowed_exts = $this->manager->getOption("allow");
-
-        $allowed = true;
-        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
-            $allowed = false;
-        } else if ($allowed_exts && !in_array($ext, $allowed_exts)) {
-            $allowed = false;
-        }
-
-        if (!$allowed) { 
-            return Common::error(__("File type is not allowed."));
-        }
 
         $filename = uniqid(readableRandomString(8)."-").".".$ext;
         $downres = file_put_contents($this->manager->getOption("path") . $filename, @file_get_contents($this->url));
@@ -300,26 +254,10 @@ class FileGrabber
 
         // Check file size
         $filesize = filesize($this->manager->getOption("path") . $filename);
-        if ($this->manager->getOption("max_file_size") && 
-            $this->manager->getOption("max_file_size") > 0 &&
-            $this->manager->getOption("max_file_size") < $filesize)
-        {
-            return Common::error(__("File size exceeds max allowed file size."));
-        } 
-
-        if ($this->manager->getOption("max_file_size") <= 0) {
-            return Common::error(__("File size exceeds max allowed file size."));  
-        }
-
-        if ($filesize < 1) {
-            return Common::error("Empty file");
-        } 
-
-        if ($this->manager->getOption("max_storage_size") && 
-            $this->manager->getOption("max_storage_size") > 0 &&
-            $this->manager->getOption("max_storage_size") < $this->console->getUsedStorageSize() + $filesize)
-        {
-            return Common::error(__("There is not enough storage to upload this file"));
+        try {
+            $this->console->validateFileSize($filesize);
+        } catch (\Exception $e) {
+            return Common::error($e->getMessage());
         }
 
 

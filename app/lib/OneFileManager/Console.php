@@ -328,44 +328,15 @@ class Console
         }
 
 
-        // Check file size
-        if ($this->manager->getOption("max_file_size") && 
-            $this->manager->getOption("max_file_size") > 0 &&
-            $this->manager->getOption("max_file_size") < $_FILES["file"]["size"]) 
-        {
-            return Common::error(__("File size exceeds max allowed file size."));
-        } 
-
-        if ($this->manager->getOption("max_file_size") <= 0) {
-            return Common::error(__("File size exceeds max allowed file size."));  
+        try {
+            $this->validateFileSize($_FILES["file"]["size"]);
+            
+            $ext = strtolower(pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION));
+            $this->validateFileExt($ext);
+        } catch (\Exception $e) {
+            return Common::error($e->getMessage());
         }
 
-        if ($_FILES["file"]["size"] < 1) {
-            return Common::error("Empty file");
-        } 
-
-        if ($this->manager->getOption("max_storage_size") && 
-            $this->manager->getOption("max_storage_size") > 0 &&
-            $this->manager->getOption("max_storage_size") < $this->getUsedStorageSize() + $_FILES["file"]["size"])
-        {
-            return Common::error(__("There is not enough storage to upload this file"));
-        }
-
-        // Check file extension
-        $ext = strtolower(pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION));
-        $denied_exts = $this->manager->getOption("deny");
-        $allowed_exts = $this->manager->getOption("allow");
-
-        $allowed = true;
-        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
-            $allowed = false;
-        } else if ($allowed_exts && !in_array($ext, $allowed_exts)) {
-            $allowed = false;
-        }
-
-        if (!$allowed) { 
-            return Common::error(__("File type is not allowed."));
-        }
 
         // Move uploaded file
         $filename = uniqid(readableRandomString(8)."-") . "." .$ext;
@@ -380,7 +351,6 @@ class Console
         // File type might be changed, 
         // Get file extension again
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
 
         // Add file data to filed data table
         $file = $this->addDBRecord([
@@ -423,6 +393,82 @@ class Console
         $grabber->setUrl($url);
         return $grabber->grab();
     }
+
+
+    /**
+     * Validates file size of the new uploaded (or grabbed) file
+     * @param  string  $filesize 
+     * @return bool           
+     */
+    public function validateFileSize($filesize)
+    {
+        // Check file size
+        if ($filesize < 1) {
+            throw new \Exception("PHP config error. Empty file");
+        } 
+
+        $max_file_size = $this->manager->getOption("max_file_size");
+        if (is_null($max_file_size)) {
+            $max_file_size = "-1";
+        }
+        if ($max_file_size <= 0 && $max_file_size != "-1") {
+            throw new \Exception("Invalid configuration. Max allowed file size value is not valid.");
+        }
+
+        if ($max_file_size < $filesize && $max_file_size != "-1") {
+            throw new \Exception(__("File size exceeds max allowed file size."));
+        }
+
+        // Check storage size
+        $max_storage_size = $this->manager->getOption("max_storage_size");
+        if (is_null($max_storage_size)) {
+            $max_storage_size = "-1";
+        }
+        if ($max_storage_size <= 0 && $max_storage_size != "-1") {
+            throw new \Exception("Invalid configuration. Max allowed storage size value is not valid.");
+        }
+        if ($max_storage_size < $this->getUsedStorageSize() + $filesize &&
+            $max_storage_size != "-1") 
+        {
+            throw new \Exception(__("There is not enough storage to upload this file"));
+        }
+
+        return true;
+    }
+
+    /**
+     * Validates type of the new uploaded (or grabbed) file
+     * @param  string $ext Extension of the file
+     * @return bool
+     */
+    public function validateFileExt($ext)
+    {
+        if (!$ext) {
+            throw new \Exception(__("Couldn't detect file extension!"));
+        }
+
+        if (substr($ext, 0, 1) == ".") {
+            $ext = substr($ext, 1);
+        }
+
+
+        $denied_exts = $this->manager->getOption("deny");
+        $allowed_exts = $this->manager->getOption("allow");
+
+        $allowed = true;
+        if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
+            $allowed = false;
+        } else if ($allowed_exts && is_array($allowed_exts) && !in_array($ext, $allowed_exts)) {
+            $allowed = false;
+        }
+
+        if (!$allowed) { 
+            throw new \Exception(__("File type is not allowed."));
+        }
+
+        return true;
+    }
+
 
     /**
      * Process the media file
