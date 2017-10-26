@@ -194,7 +194,13 @@ class Stripe extends AbstractGateway
             $Order->delete();
             throw new \Exception(__("This is account will already be active for at least 5 years. <br> It's not possible to create a new payment subscription for this account."));
         }
-        $trial_end = "now";
+
+        $ActivePackage = \Controller::model("Package", $User->get("package_id"));
+        if (!$ActivePackage->isAvailable()) {
+            // User package is not available,
+            // User is either is in trial mode or subscribing to the new package
+            $trial_end = "now";
+        }
 
         try {
             $subscription = \Stripe\Subscription::create([
@@ -388,12 +394,14 @@ class Stripe extends AbstractGateway
         try {
             $subscription = \Stripe\Subscription::retrieve($subscription_id);
 
-            if ($subscription->status == "active") {
+            if (in_array($subscription->status, ["active", "trialing"])) {
                 return $subscription;
             }
         } catch (\Exception $e) {
             return $e->getMessage();
         }
+
+        return null;
     }
 
 
