@@ -2,10 +2,10 @@
  * Mini page (expired, checkout result)
  */
 .minipage{
-
     .inner {
         max-width: 400px;
         margin: 80px auto;
+        padding: 0 20px;
 
         text-align: center;
     }
@@ -16,7 +16,6 @@
         
         font-size: 50px;
         color: $color-primary;
-
     }
 
     .page-secondary-title {

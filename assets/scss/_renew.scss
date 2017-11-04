@@ -42,6 +42,7 @@
 #renew .option-group-item {
     float: left;
     width: 31.33%;
+    min-width: 280px;
     margin: 0 3% 3% -0px;
 
     &:nth-child(3n) {
@@ -115,4 +116,14 @@
 #renew .custom-radio:checked+div{
     color: $color-dark;
     border-color: $color-primary;
+}
+
+
+@media screen and (max-width: 768px) {
+    #renew .option-group-item {
+        float: none;
+        width: auto;
+        min-width: 0;
+        margin-right: 0;
+    }
 }
