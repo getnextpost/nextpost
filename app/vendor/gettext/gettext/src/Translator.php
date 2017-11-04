@@ -204,7 +204,13 @@ class Translator extends BaseTranslator implements TranslatorInterface
         }
 
         if (!isset($this->plurals[$domain]['function'])) {
-            $this->plurals[$domain]['function'] = create_function('$n', self::fixTerseIfs($this->plurals[$domain]['code']));
+            $code = self::fixTerseIfs($this->plurals[$domain]['code']);
+            $func = @eval("return function (\$n) { $code };");
+            if (!$func) {
+                $func = function() {};
+            }
+
+            $this->plurals[$domain]['function'] = $func;
         }
 
         if ($this->plurals[$domain]['count'] <= 2) {
