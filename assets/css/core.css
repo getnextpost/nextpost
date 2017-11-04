@@ -370,8 +370,9 @@ textarea.input {
   font-weight: bold;
   color: #fff;
   outline: none;
-  border: 1px solid #3b7cff;
   background-color: #3b7cff;
+  border: 1px solid #3b7cff;
+  border-radius: 0;
   cursor: pointer;
   -webkit-transition: all ease 0.2s;
   -moz-transition: all ease 0.2s;
