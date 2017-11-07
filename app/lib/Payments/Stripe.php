@@ -573,7 +573,7 @@ class Stripe extends AbstractGateway
         }
 
         $order_id = $subscription->metadata->order_id;
-        $Order = \Controller::model("Order", $rder_id);
+        $Order = \Controller::model("Order", $order_id);
         
         if ($Order->isAvailable() && $Order->get("payment_id") == $subscription_id) {
             $Order->set("status", "unsubscribed")
