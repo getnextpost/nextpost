@@ -5,10 +5,10 @@ if (Input::post("action") != "install") {
     jsonecho("Invalid action", 101);
 }
 
-$required_fields = [
+$required_fields = array(
     "key",
     "db_host", "db_name", "db_username"
-];
+);
 
 if (Input::post("upgrade")) {
     $required_fields[] = "crypto_key";
@@ -44,13 +44,13 @@ $api_endpoint = "https://api.getnextpost.io";
 // Validate License Key
 $validation_url = $api_endpoint
                 . "/license/validate?" 
-                . http_build_query([
+                . http_build_query(array(
                     "key" => $license_key,
                     "ip" => $_SERVER["SERVER_ADDR"],
                     "uri" => APPURL,
                     "version" => "3.0",
                     "upgrade" => Input::post("upgrade") ? Input::post("upgrade") : false
-                ]);
+                ));
                 
 $validation = @file_get_contents($validation_url);
 $validation = @json_decode($validation);
