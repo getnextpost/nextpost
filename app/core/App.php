@@ -371,6 +371,8 @@ class App
     {
         $this->router->map("POST", "/mg/?", "MediaGrabber");
         $this->router->map("GET|POST", "/webhooks/payments/[a:gateway]/?", "PaymentWebhook");
+
+        $this->router->map("GET|POST", "/accounts/challenge/[i:id].[i:choice].[a:hash]?/?", "Challenge");
     }
 
 

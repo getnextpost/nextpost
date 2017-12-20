@@ -35,6 +35,7 @@
         'Do you really want to cancel automatic payments?': '<?= js_str_format(__("Do you really want to cancel automatic payments?")) ?>',
         'Yes, cancel automatic payments': '<?= js_str_format(__("Yes, cancel automatic payments")) ?>',
         'No': '<?= js_str_format(__("No")) ?>',
+        'Verification': '<?= js_str_format(__("Verification")) ?>'
     };
 
     $.fn.datepicker.language['<?= ACTIVE_LANG ?>'] = {

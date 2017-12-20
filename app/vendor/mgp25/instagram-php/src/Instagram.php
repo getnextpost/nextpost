@@ -541,6 +541,64 @@ class Instagram
         return $response;
     }
 
+
+
+    public function sendChallengeVerificationCode(
+        $instagram_id,
+        $challenge_id,
+        $choice = 1,
+        $replay = false)
+    {
+        if (empty($this->username)) {
+            throw new \InstagramAPI\Exception\LoginRequiredException(
+                'You must provide a username and password to setUser() before attempting to login.'
+            );
+        }
+
+        if ($replay) {
+            $response = $this->request('https://i.instagram.com/api/v1/challenge/replay'.$instagram_id.'/'.$challenge_id.'/') 
+                ->setNeedsAuth(false)
+                ->getResponse(new Response\LoginResponse());
+        } else {
+            $response = $this->request('https://i.instagram.com/api/v1/challenge/'.$instagram_id.'/'.$challenge_id.'/') 
+                ->setNeedsAuth(false)
+                ->addPost('choice', $choice)
+                ->getResponse(new Response\LoginResponse());
+        }
+
+
+        return $response;
+    }
+
+
+    public function approveChallengeVerificationCode(
+        $instagram_id,
+        $challenge_id,
+        $security_code)
+    {
+        if (empty($this->username)) {
+            throw new \InstagramAPI\Exception\LoginRequiredException(
+                'You must provide a username and password to setUser() before attempting to login.'
+            );
+        }
+
+        $response = $this->request('https://i.instagram.com/api/v1/challenge/'.$instagram_id.'/'.$challenge_id.'/') 
+            ->setNeedsAuth(false)
+            ->addPost('security_code', $security_code)
+            ->getResponse(new Response\LoginResponse());
+
+        $this->isLoggedIn = true;
+        $this->account_id = $instagram_id;
+        $this->settings->set('account_id', $this->account_id);
+        $this->rank_token = $this->account_id.'_'.$this->uuid;
+        $this->settings->set('last_login', time());
+
+        $this->client->saveCookieJar();
+
+        return $response;
+    }
+
+
     /**
      * Updates the internal state after a successful login.
      *

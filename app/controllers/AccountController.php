@@ -69,13 +69,18 @@ class AccountController extends Controller
     private function save()
     {
         $this->resp->result = 0;
+        $Route = $this->getVariable("Route");
         $AuthUser = $this->getVariable("AuthUser");
         $Account = $this->getVariable("Account");
         $Settings = $this->getVariable("Settings");
         $IpInfo = $this->getVariable("IpInfo");
 
-        $username = Input::post("username");
+        $username = strtolower(Input::post("username"));
         $password = Input::post("password");
+
+
+        // Check if this is new or not
+        $is_new = !$Account->isAvailable();
 
 
         // Check required data
@@ -84,9 +89,15 @@ class AccountController extends Controller
             $this->jsonecho();
         }
 
+
+        // Prevent emails as username
+        if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            $this->resp->msg = __("Please include username instead of the email.");
+            $this->jsonecho();
+        }
+
         
         // Check username
-        $username_is_exists = false;
         $check_username = true;
         if ($Account->isAvailable() && $Account->get("username") == $username) {
             $check_username = false;
@@ -94,16 +105,12 @@ class AccountController extends Controller
 
         if ($check_username) {
             foreach ($this->getVariable("Accounts")->getData() as $a) {
-                if ($a->username == strtolower(Input::post("username"))) {
-
-                    $username_is_exists = true;
+                if ($a->username == $username) {
+                    // This account is already exists (for the current user)
+                    $this->resp->msg = __("Account is already exists!");
+                    $this->jsonecho();
                     break;
                 }
-            }
-
-            if ($username_is_exists) {
-                $this->resp->msg = __("Account is already exists!");
-                $this->jsonecho();
             }
         }
 
@@ -133,10 +140,26 @@ class AccountController extends Controller
         }
 
 
-        if ($Account->isAvailable()) {
-            // Data changed, set as logged out for now
-            $Account->set("login_required", 1)->save();
+        // Encrypt the password
+        try {
+            $passhash = Defuse\Crypto\Crypto::encrypt($password, 
+                        Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+        } catch (\Exception $e) {
+            $this->resp->msg = __("Encryption error");
+            $this->jsonecho();
         }
+
+
+        // Account defaults
+        $Account->set("user_id", $AuthUser->get("id"))
+                ->set("password", $passhash)
+                ->set("proxy", $proxy ? $proxy : "")
+                ->set("login_required", 1);
+        if ($Account->get("username") != $username) {
+            $Account->set("instagram_id", uniqid("instagram_"))
+                    ->set("username", $username);
+        }
+        $Account->save();
         
 
         $storageConfig = [
@@ -157,9 +180,67 @@ class AccountController extends Controller
         } catch (InstagramAPI\Exception\SettingsException $e) {
             $this->resp->msg = $e->getMessage();
             $this->jsonecho();
+
+            if ($is_new) {
+                $Account->remove();
+            }
         } catch (InstagramAPI\Exception\CheckpointRequiredException $e) {
-            $this->resp->result = 2;
-            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!");
+            if ($e->getResponse() && !empty($e->getResponse()->challenge->api_path)) {
+                $iresp = $e->getResponse();
+                $challenge_path = $iresp->challenge->api_path;
+                $parts = explode("/", trim($challenge_path, "/"));
+
+                if (empty($parts[1]) || empty($parts[2])) {
+                    $this->resp->msg = __("Couldn't detect account and/or challenge id");
+                    $this->jsonecho();
+                }
+
+                $instagram_id = $parts[1];
+                $challenge_id = $parts[2];
+
+                try {
+                    $this->checkChallengeTable();
+                } catch (\Exception $e) {
+                    $this->resp->msg = $e->getMessage();
+                    $this->jsonecho();
+                }
+
+                $Challenge = Controller::model("Challenge");
+                $Challenge->set("user_id", $AuthUser->get("id"))
+                          ->set("account_id", $Account->get("id"))
+                          ->set("instagram_id", $instagram_id)
+                          ->set("challenge_id", $challenge_id)
+                          ->save();
+
+                $Account->set("instagram_id", $instagram_id)
+                        ->save();
+
+                $this->resp->result = 2;
+                $this->resp->msg = __("Verification code is required for logging in. <br /> Please select a method to receive the verification code.");
+                $this->resp->links = [
+                    [   
+                        "name" => "sms",
+                        "label" => __("Send via SMS"),
+                        "uri" => APPURL."/accounts/challenge/".$Challenge->get("id").".0.".md5($Challenge->get("id").NP_SALT)
+                    ],
+                    [
+                        "name" => "email",
+                        "label" => __("Send via Email"),
+                        "uri" => APPURL."/accounts/challenge/".$Challenge->get("id").".1.".md5($Challenge->get("id").NP_SALT)
+                    ]
+                ];
+            } else {
+                $this->resp->result = 2;
+                $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint. After approving the login click the button below and your account again.");
+                $this->resp->links = [
+                    [
+                        "name" => "ok",
+                        "label" => __("I approved the login"),
+                        "uri" => APPURL."/accounts/".$Account->get("id")
+                    ]
+                ];
+            }
+
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InstagramException $e) {
             $msg = $e->getMessage();
@@ -169,25 +250,27 @@ class AccountController extends Controller
                 $msg = __("The username you entered doesn't appear to belong to an account. Please check your username and try again.");
             }
 
+            if ($is_new) {
+                $Account->remove();
+            }
+
             $this->resp->msg = $msg;
             $this->jsonecho();
         } catch (\Exception $e) {
+
+            if ($is_new) {
+                $Account->remove();
+            }
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
             $this->jsonecho();
         }
 
 
-        // Check if this is new or not
-        $is_new = !$Account->isAvailable();
+        
 
-        $passhash = Defuse\Crypto\Crypto::encrypt(Input::post("password"), 
-                        Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
-
-        $Account->set("user_id", $AuthUser->get("id"))
-                ->set("instagram_id", $Instagram->account_id)
+        // Save data
+        $Account->set("instagram_id", $Instagram->account_id)
                 ->set("username", $login_resp->logged_in_user->username)
-                ->set("password", $passhash)
-                ->set("proxy", $proxy ? $proxy : "")
                 ->set("login_required", 0)
                 ->save();
 
@@ -209,5 +292,55 @@ class AccountController extends Controller
             $this->resp->msg = __("Changes saved!");
         }
         $this->jsonecho();
+    }
+
+
+    /**
+     * Check if table exists,
+     * if not then creat
+     * @return null 
+     */
+    private function checkChallengeTable()
+    {
+        $table_name = TABLE_PREFIX."challenges";
+
+        $pdo = DB::pdo();
+        $stmt = $pdo->prepare("SHOW TABLES LIKE ?");
+        $stmt->execute([$table_name]);
+        if ($stmt->rowCount() > 0) {
+            return true;
+        }
+
+        try {
+            $sql = "CREATE TABLE " . $table_name . " ( 
+                `id` INT NOT NULL AUTO_INCREMENT , 
+                `user_id` INT NOT NULL , 
+                `account_id` INT NOT NULL , 
+                `instagram_id` varchar(255) NOT NULL , 
+                `challenge_id` varchar(255) NOT NULL , 
+                `choice` INT NOT NULL , 
+                `resource_expired` BOOLEAN NOT NULL , 
+                `contact_preview` varchar(100) NOT NULL , 
+                `is_sent` BOOLEAN NOT NULL , 
+                `sent_date` DATETIME NOT NULL , 
+                `date` DATETIME NOT NULL , 
+                PRIMARY KEY (`id`)
+            ) ENGINE = InnoDB;";
+
+            $sql .= "ALTER TABLE `".$table_name."` 
+                ADD CONSTRAINT `".uniqid("ibfk_")."` FOREIGN KEY (`user_id`) 
+                REFERENCES `".TABLE_PREFIX.TABLE_USERS."`(`id`) 
+                ON DELETE CASCADE ON UPDATE CASCADE;";
+
+            $sql .= "ALTER TABLE `".$table_name."` 
+                        ADD CONSTRAINT `".uniqid("ibfk_")."` FOREIGN KEY (`account_id`) 
+                        REFERENCES `".TABLE_PREFIX.TABLE_ACCOUNTS."`(`id`) 
+                        ON DELETE CASCADE ON UPDATE CASCADE;";
+
+
+            DB::query($sql);
+        } catch (\Exception $e) {
+            throw new \Exception(__("Couldn't find or challenges files table"));
+        }
     }
 }

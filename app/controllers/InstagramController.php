@@ -438,7 +438,8 @@ class InstagramController extends Controller
         } catch (\Exception $e) {
             // Couldn't login to Instagram account
             $msg = $e->getMessage();
-            if (stripos($msg, "Login required") !== false) {
+            if (stripos($msg, "Login required") !== false ||
+                stripos($msg, "Challenge required") !== false) {
                 $Account->set("login_required", 1)->update();
                 throw new Exception(__("Re-login required for %s", $Account->get("username")));
             } else {

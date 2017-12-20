@@ -1150,6 +1150,74 @@ var NextPost = {};
     }
 
 
+
+    /**
+     * Account form
+     */
+    NextPost.Account = function()
+    {
+        $(document).ajaxComplete(function(event, xhr, settings) {
+            var rx_edit = new RegExp("(\/accounts\/[0-9]+(\/)?)");
+            var rx_new = new RegExp("(\/accounts\/new(\/)?)");
+
+            if (!rx_new.test(settings.url) && !rx_edit.test(settings.url)) {
+                return;
+            }
+
+            if (!xhr.responseJSON.hasOwnProperty("links")) {
+                return;
+            }
+
+            if (xhr.responseJSON.links.length == 2) {
+                $.confirm({
+                    title: __("Verification"),
+                    content: xhr.responseJSON.msg,
+                    theme: 'supervan',
+                    animation: 'opacity',
+                    closeAnimation: 'opacity',
+                    buttons: {
+                        sms: {
+                            text: xhr.responseJSON.links[0].label,
+                            btnClass: "small button mr-5",
+                            action: function() {
+                                $("body").addClass("onprogress");
+                                window.location.href = xhr.responseJSON.links[0].uri
+                            }
+                        },
+
+                        email: {
+                            text: xhr.responseJSON.links[1].label,
+                            btnClass: "small button",
+                            action: function() {
+                                $("body").addClass("onprogress");
+                                window.location.href = xhr.responseJSON.links[1].uri
+                            }
+                        }
+                    }
+                });
+            } else {
+                $.confirm({
+                    title: __("Verification"),
+                    content: xhr.responseJSON.msg,
+                    theme: 'supervan',
+                    animation: 'opacity',
+                    closeAnimation: 'opacity',
+                    buttons: {
+                        ok: {
+                            text: xhr.responseJSON.links[0].label,
+                            btnClass: "small button",
+                            action: function() {
+                                $("body").addClass("onprogress");
+                                window.location.href = xhr.responseJSON.links[0].uri
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+
 /* Functions */
 
 /**
