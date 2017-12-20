@@ -16,6 +16,10 @@ var App = {};
     App.Init = function()
     {
         $("body").on("click", ".next-btn", function() {
+            if ($(this).hasClass("disabled")) {
+                return false;
+            }
+
             var nextstep = $($(this).data("next"));
 
             $("html, body").animate({
@@ -29,7 +33,20 @@ var App = {};
         });
 
 
+        App.Agreement();
         App.Controls();
+    }
+
+
+    App.Agreement = function()
+    {
+        $("#agree").on("change", function() {
+            if ($(this).is(":checked")) {
+                $("#agreement-next-btn").removeClass("disabled");
+            } else {
+                $("#agreement-next-btn").addClass("disabled");
+            }
+        })
     }
     
 

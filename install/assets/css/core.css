@@ -16,11 +16,12 @@
 .color-orange{color: #DF9F07 !important;}
 
 
+
 /**
  * Form Controls
  */
- .fluid{display: block !important; width: 100% !important;}
- .form-label{display: block; font-size: 10px; font-weight: bold; line-height: 20px; text-transform: uppercase;}
+.fluid{display: block !important; width: 100% !important;}
+.form-label{display: block; font-size: 10px; font-weight: bold; line-height: 20px; text-transform: uppercase;}
 .input-tip{font-size: 12px; line-height: 16px; color: #999999; font-weight: 300;}
 
  .input{display: block; width: 100%; box-sizing: border-box; outline: none; height: 40px; 
@@ -41,13 +42,37 @@
 
     .button.oval{border-radius: 25px;}
 
+    .button.disabled {
+        cursor: default;
+        opacity: 0.3;
+        background-color: #3897f0;
+        border-color: #3897f0;
+    }
+
+
+
+.checkbox { display: none; }
+.checkbox+div {
+    cursor: pointer;
+}
+.checkbox+div .icon {
+    font-size: 20px;
+    width: 20px;
+    text-align: center;
+    vertical-align: -2px;
+}
+.checkbox+div .unchecked {}
+.checkbox:checked+div .unchecked {display: none;}
+.checkbox+div .checked {display: none;}
+.checkbox:checked+div .checked {display: inline; color: #058C15;}
 
 /**
  * Titles
  */
+.page-title{font-weight: bold; margin: 0 0 10px; padding: 0; font-size: 20px; line-height: 24px;}
 .section-title{font-size: 16px; margin: 0 0 10px; padding: 5px 0; font-weight: 600; 
         border-bottom: 1px solid #f2f2f2;}
-
+p{font-size: 17px; line-height: 24px; margin: 0 0 10px; padding: 0; font-weight: 300;}
 
 
 
@@ -83,9 +108,16 @@ header{margin: 100px 0 30px; text-align: center; transition: all ease .5s;}
  * Welcome
  */
 #welcome{text-align: center; display: block;}
-    #welcome .title{font-weight: bold; margin: 0 0 10px; padding: 0; font-size: 20px; line-height: 24px;}
-    #welcome p{font-size: 17px; line-height: 24px; margin: 0 0 10px; padding: 0; font-weight: 300;}
-    
+
+
+/**
+ * Agreement
+ */
+#agreement{text-align: center;}
+#agreement .inner-wrapper {
+    text-align: left;
+}
+
 
 /**
  * Requirements

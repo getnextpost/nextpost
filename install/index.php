@@ -20,7 +20,8 @@
     <body>
 
     	<?php require_once 'app/fragments/header.fragment.php'; ?>
-    	<?php require_once 'app/fragments/welcome.fragment.php'; ?>
+        <?php require_once 'app/fragments/welcome.fragment.php'; ?>
+    	<?php require_once 'app/fragments/agreement.fragment.php'; ?>
     	<?php require_once 'app/fragments/requirements.fragment.php'; ?>
         <?php require_once 'app/fragments/controls.fragment.php'; ?>
     	<?php require_once 'app/fragments/success.fragment.php'; ?>
