@@ -252,7 +252,7 @@ class App
         $t = 0;
         if ($l && count(explode("&", $l)) > 1) {
             $x = explode("&", $l, 2);
-            $l = $l[0];
+            $l = $x[0];
             $t = (int)$x[1];
         }
 
