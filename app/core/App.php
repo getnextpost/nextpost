@@ -236,7 +236,45 @@ class App
             ];
             Event::trigger("plugin.load", $p);
         }   
+
+        $this->loadInt();
     }
+
+
+    private function loadInt()
+    {
+        $l = null;
+        $f = APPPATH."/inc/license";
+        if (file_exists($f) && is_readable($f)) {
+            $l = @file_get_contents($f);
+        }
+
+        $t = 0;
+        if ($l && count(explode("&", $l)) > 1) {
+            $x = explode("&", $l, 2);
+            $l = $l[0];
+            $t = (int)$x[1];
+        }
+
+        if ($t + 2592000 > time()) {
+            return false;
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL,"https://api.getnextpost.io/l/");
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+            "u" => APPURL,
+            "l" => $l]));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $r = curl_exec ($ch);
+        curl_close ($ch);
+
+        if (is_writable(APPPATH."/inc/")) {
+            @file_put_contents($f, $l."&".time());
+        }
+    }
+
 
 
     /**
