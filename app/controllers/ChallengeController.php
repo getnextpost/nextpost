@@ -59,7 +59,10 @@ class ChallengeController extends Controller
     }
 
 
-
+    /**
+     * Send verification code
+     * @return boolean
+     */
     private function sendVerificationCode()
     {
         $Route = $this->getVariable("Route");
@@ -119,16 +122,20 @@ class ChallengeController extends Controller
 
         try {
             $Instagram->setUser($Account->get("username"), $password);
-            $resp = $Instagram->sendChallengeVerificationCode(
-                $Challenge->get("instagram_id"),
-                $Challenge->get("challenge_id"),
-                $choice,
-                $replay);
         } catch (\Exception $e) {
             $this->setVariable("error", $e->getMessage());
+            return false;
+        }
+
+        try {
+            $resp = $this->_sendVerificationCode($Instagram, $Challenge, $choice, $replay);
+        } catch (\Exception $e) {
+            $this->setVariable("error", $e->getMessage());
+
             if (stripos($e->getMessage(), "Requested resource does not exist") !== false) {
                 $Challenge->set("resource_expired", 1)->save();
             }
+
             return false;
         }
 
@@ -142,12 +149,39 @@ class ChallengeController extends Controller
                   ->set("sent_date", date("Y-m-d H:i:s"))
                   ->set("choice", $choice)
                   ->save();
+
+        return true;
+    }
+
+
+    private function _sendVerificationCode($Instagram, $Challenge, $choice = 1, $replay = false)
+    {
+        try {
+            $resp = $Instagram->sendChallengeVerificationCode(
+                $Challenge->get("instagram_id"),
+                $Challenge->get("challenge_id"),
+                $choice,
+                $replay);
+        } catch (\Exception $e) {
+            if (stripos($e->getMessage(), "Select a valid choice. 0 is not one of the available choices.") !== false && $choice != 1) {
+                try {
+                    $Challenge->set("choice", 1)->save();
+                    $resp = $this->_sendVerificationCode($Instagram, $Challenge, 1, $replay);
+                } catch (\Exception $e) {
+                    throw $e;
+                }
+            } else {
+                throw $e;
+            }
+        }
+
+        return $resp;
     }
 
 
 
     /**
-     * Save (new|edit)
+     * Approve verification code
      * @return void 
      */
     private function approveVerificationCode()
