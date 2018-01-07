@@ -222,7 +222,7 @@ class StatisticsController extends Controller
                      ->where("account_id", "=", $ActiveAccount->get("id"))
                      ->where("status", "=", "failed")
                      ->whereBetween("create_date", $start, $end);
-             $res = $query->get();
+            $res = $query->get();
             $failed = $res[0]->total;
 
             $total = $inprogress + $published + $failed;
@@ -237,7 +237,7 @@ class StatisticsController extends Controller
             ];
 
             $month--;
-            if ($month < 0) {
+            if ($month <= 0) {
                 $month = 12;
                 $year--;
             }
