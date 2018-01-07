@@ -3,8 +3,8 @@
 session_start();
 
 // Define basic constants
-define("VERSION", "030005"); // Used for cache control
-define("APP_VERSION", "3.0.5");
+define("VERSION", "030006"); // Used for cache control
+define("APP_VERSION", "3.0.6");
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 
 // Path to root directory of app.
