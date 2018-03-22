@@ -8,39 +8,48 @@ class App
     protected $controller;
     protected $plugins;
 
+    // An array of the URL routes
+    protected static $routes = [];
+
 
     /**
      * summary
      */
     public function __construct()
     {
-        $this->setRouter(new AltoRouter);
         $this->controller = new Controller;
     }
 
 
     /**
-     * Set router
-     * @param AltoRouter $router
+     * Adds a new route to the App:$routes static variable
+     * App::$routes will be mapped on a route 
+     * initializes on App initializes
+     * 
+     * Format: ["METHOD", "/uri/", "Controller"]
+     * Example: App:addRoute("GET|POST", "/post/?", "Post");
      */
-    public function setRouter(AltoRouter $router)
+    public static function addRoute()
     {
-        $this->router = $router;
-        return $this;
-    }
-
-    /**
-     * Get router
-     * @return AltoRouter 
-     */
-    public function getRouter()
-    {
-        return $this->router;
+        $route = func_get_args();
+        if ($route) {
+            self::$routes[] = $route;
+        }
     }
 
 
     /**
-     * Get ipinfo
+     * Get App::$routes
+     * @return array An array of the added routes
+     */
+    public static function getRoutes()
+    {
+        return self::$routes;
+    }
+
+
+    /**
+     * Get IP info
      * @return stdClass 
      */
     private function ipinfo()
@@ -65,7 +74,7 @@ class App
             $res = @json_decode(file_get_contents("http://www.geoplugin.net/json.gp?ip=".$ip), true);
 
             $ipinfo = [
-                "request" => "", // Requestes Ip Address
+                "request" => "", // Requested Ip Address
                 "status" => "", // Status code (200 for success)
                 "credit" => "",
                 "city" => "",
@@ -370,18 +379,32 @@ class App
 
 
     /**
-     * Anaylize route and define controller
+     * Analize route and load proper controller
      * @return App
      */
-    private function defineController()
+    private function route()
     {
+        // Initialize the router
+        $router = new AltoRouter();
+        $router->setBasePath(BASEPATH);
+
+        // Load global routes
+        include APPPATH."/inc/routes.inc.php";
+
+        // Load internal routes
         $this->addInternalRoutes();
 
-        $GLOBALS["_ROUTER_"] = $this->router;
+        // Load plugin routes
+        // TODO: Update router.map in modules to App::addRoute();
+        $GLOBALS["_ROUTER_"] = $router;
         \Event::trigger("router.map", "_ROUTER_");
-        $this->router = $GLOBALS["_ROUTER_"];
+        $router = $GLOBALS["_ROUTER_"];
+        
+        // Map the routes
+        $router->addRoutes(App::getRoutes());
 
-        $route = $this->router->match();
+        // Match the route
+        $route = $router->match();
         $route = json_decode(json_encode($route));
 
         if ($route) {
@@ -407,10 +430,14 @@ class App
      */
     private function addInternalRoutes()
     {
-        $this->router->map("POST", "/mg/?", "MediaGrabber");
-        $this->router->map("GET|POST", "/webhooks/payments/[a:gateway]/?", "PaymentWebhook");
+        // Media Grabber
+        App::addRoute("POST", "/mg/?", "MediaGrabber");
 
-        $this->router->map("GET|POST", "/accounts/challenge/[i:id].[i:choice].[a:hash]?/?", "Challenge");
+        // Webhooks for payment gateways
+        App::addRoute("GET|POST", "/webhooks/payments/[a:gateway]/?", "PaymentWebhook");
+
+        // File Manager (Connector for inline)
+        App::addRoute("GET|POST", "/file-manager/connector/?", "FileManager");
     }
 
 
@@ -447,9 +474,9 @@ class App
 
 
         /**
-         * Find and define controllers
+         * Analize the route
          */
-        $this->defineController();
+        $this->route();
         $this->controller->setVariable("IpInfo", $IpInfo);
         $this->controller->setVariable("AuthUser", $AuthUser);
 
