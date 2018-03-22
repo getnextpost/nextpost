@@ -46,6 +46,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             'Moment\\' => 7,
         ),
+        'L' => 
+        array (
+            'LazyJsonMapper\\' => 15,
+        ),
         'I' => 
         array (
             'InstagramAPI\\' => 13,
@@ -57,6 +61,11 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
             'GuzzleHttp\\' => 11,
             'Gettext\\Languages\\' => 18,
             'Gettext\\' => 8,
+            'GetOptionKit\\' => 13,
+        ),
+        'F' => 
+        array (
+            'Fbns\\Client\\' => 12,
         ),
         'E' => 
         array (
@@ -135,6 +144,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             0 => __DIR__ . '/..' . '/fightbulc/moment/src',
         ),
+        'LazyJsonMapper\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/lazyjsonmapper/lazyjsonmapper/src',
+        ),
         'InstagramAPI\\' => 
         array (
             0 => __DIR__ . '/..' . '/mgp25/instagram-php/src',
@@ -158,6 +171,14 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         'Gettext\\' => 
         array (
             0 => __DIR__ . '/..' . '/gettext/gettext/src',
+        ),
+        'GetOptionKit\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/corneltek/getoptionkit/src',
+        ),
+        'Fbns\\Client\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/valga/fbns-react/src',
         ),
         'Emojione\\' => 
         array (
@@ -209,13 +230,6 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
             'PayPal' => 
             array (
                 0 => __DIR__ . '/..' . '/paypal/rest-api-sdk-php/lib',
-            ),
-        ),
-        'J' => 
-        array (
-            'JsonMapper' => 
-            array (
-                0 => __DIR__ . '/..' . '/netresearch/jsonmapper/src',
             ),
         ),
         'E' => 

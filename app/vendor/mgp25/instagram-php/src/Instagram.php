@@ -3,7 +3,7 @@
 namespace InstagramAPI;
 
 /**
- * Instagram's Private API v3.
+ * Instagram's Private API v4.
  *
  * TERMS OF USE:
  * - This code is in no way affiliated with, authorized, maintained, sponsored
@@ -17,7 +17,7 @@ namespace InstagramAPI;
  * @author mgp25: Founder, Reversing, Project Leader (https://github.com/mgp25)
  * @author SteveJobzniak (https://github.com/SteveJobzniak)
  */
-class Instagram
+class Instagram implements ExperimentsInterface
 {
     /**
      * Experiments refresh interval in sec.
@@ -41,9 +41,9 @@ class Instagram
     public $password;
 
     /**
-     * The Android Device for the currently active user.
+     * The Android device for the currently active user.
      *
-     * @var \InstagramAPI\Devices\Device
+     * @var \InstagramAPI\Devices\DeviceInterface
      */
     public $device;
 
@@ -76,6 +76,23 @@ class Instagram
     public $apiDeveloperDebug = false;
 
     /**
+     * Global flag for users who want to run the library incorrectly online.
+     *
+     * YOU ENABLE THIS AT YOUR OWN RISK! WE GIVE _ZERO_ SUPPORT FOR THIS MODE!
+     * EMBEDDING THE LIBRARY DIRECTLY IN A WEBPAGE (WITHOUT ANY INTERMEDIARY
+     * PROTECTIVE LAYER) CAN CAUSE ALL KINDS OF DAMAGE AND DATA CORRUPTION!
+     *
+     * YOU HAVE BEEN WARNED. ANY DATA CORRUPTION YOU CAUSE IS YOUR OWN PROBLEM!
+     *
+     * The right way to run the library online is described in `webwarning.htm`.
+     *
+     * @var bool
+     *
+     * @see Instagram::__construct()
+     */
+    public static $allowDangerousWebUsageAtMyOwnRisk = false;
+
+    /**
      * UUID.
      *
      * @var string
@@ -102,6 +119,13 @@ class Instagram
     public $device_id;
 
     /**
+     * Phone ID.
+     *
+     * @var string
+     */
+    public $phone_id;
+
+    /**
      * Numerical UserPK ID of the active user account.
      *
      * @var string
@@ -109,18 +133,24 @@ class Instagram
     public $account_id;
 
     /**
-     * Session status.
+     * Our current guess about the session status.
+     *
+     * This contains our current GUESS about whether the current user is still
+     * logged in. There is NO GUARANTEE that we're still logged in. For example,
+     * the server may have invalidated our current session due to the account
+     * password being changed AFTER our last login happened (which kills all
+     * existing sessions for that account), or the session may have expired
+     * naturally due to not being used for a long time, and so on...
+     *
+     * NOTE TO USERS: The only way to know for sure if you're logged in is to
+     * try a request. If it throws a `LoginRequiredException`, then you're not
+     * logged in anymore. The `login()` function will always ensure that your
+     * current session is valid. But AFTER that, anything can happen... It's up
+     * to Instagram, and we have NO control over what they do with your session!
      *
      * @var bool
      */
-    public $isLoggedIn = false;
-
-    /**
-     * Rank token.
-     *
-     * @var string
-     */
-    public $rank_token;
+    public $isMaybeLoggedIn = false;
 
     /**
      * Raw API communication/networking class.
@@ -167,6 +197,8 @@ class Instagram
     public $discover;
     /** @var Request\Hashtag Collection of Hashtag related functions. */
     public $hashtag;
+    /** @var Request\Highlight Collection of Highlight related functions. */
+    public $highlight;
     /** @var Request\Internal Collection of Internal (non-public) functions. */
     public $internal;
     /** @var Request\Live Collection of Live related functions. */
@@ -199,8 +231,46 @@ class Instagram
     public function __construct(
         $debug = false,
         $truncatedDebug = false,
-        $storageConfig = [])
+        array $storageConfig = [])
     {
+        // Disable incorrect web usage by default. People should never embed
+        // this application emulator library directly in a webpage, or they
+        // might cause all kinds of damage and data corruption. They should
+        // use an intermediary layer such as a database or a permanent process!
+        // NOTE: People can disable this safety via the flag at their own risk.
+        if (!self::$allowDangerousWebUsageAtMyOwnRisk && (!defined('PHP_SAPI') || PHP_SAPI !== 'cli')) {
+            // IMPORTANT: We do NOT throw any exception here for users who are
+            // running the library via a webpage. Many webservers are configured
+            // to hide all PHP errors, and would just give the user a totally
+            // blank webpage with "Error 500" if we throw here, which would just
+            // confuse the newbies even more. Instead, we output a HTML warning
+            // message for people who try to run the library on a webpage.
+            echo file_get_contents(__DIR__.'/../webwarning.htm');
+            echo '<p>If you truly want to enable <em>incorrect</em> website usage by directly embedding this application emulator library in your page, then you can do that <strong>AT YOUR OWN RISK</strong> by setting the following flag <em>before</em> you create the <code>Instagram()</code> object:</p>'.PHP_EOL;
+            echo '<p><code>\InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;</code></p>'.PHP_EOL;
+            exit(0); // Exit without error to avoid triggering Error 500.
+        }
+
+        // Prevent people from running this library on ancient PHP versions, and
+        // verify that people have the most critically important PHP extensions.
+        // NOTE: All of these are marked as requirements in composer.json, but
+        // some people install the library at home and then move it somewhere
+        // else without the requirements, and then blame us for their errors.
+        if (!defined('PHP_VERSION_ID') || PHP_VERSION_ID < 50600) {
+            throw new \InstagramAPI\Exception\InternalException(
+                'You must have PHP 5.6 or higher to use the Instagram API library.'
+            );
+        }
+        static $extensions = ['curl', 'mbstring', 'gd', 'exif', 'zlib'];
+        foreach ($extensions as $ext) {
+            if (!@extension_loaded($ext)) {
+                throw new \InstagramAPI\Exception\InternalException(sprintf(
+                    'You must have the "%s" PHP extension to use the Instagram API library.',
+                    $ext
+                ));
+            }
+        }
+
         // Debugging options.
         $this->debug = $debug;
         $this->truncatedDebug = $truncatedDebug;
@@ -213,6 +283,7 @@ class Instagram
         $this->direct = new Request\Direct($this);
         $this->discover = new Request\Discover($this);
         $this->hashtag = new Request\Hashtag($this);
+        $this->highlight = new Request\Highlight($this);
         $this->internal = new Request\Internal($this);
         $this->live = new Request\Live($this);
         $this->location = new Request\Location($this);
@@ -274,7 +345,8 @@ class Instagram
      * @see http://docs.guzzlephp.org/en/latest/request-options.html#proxy
      *
      * @param string|array|null $value String or Array specifying a proxy in
-     *                                 Guzzle format, or NULL to disable proxying.
+     *                                 Guzzle format, or NULL to disable
+     *                                 proxying.
      */
     public function setProxy(
         $value)
@@ -300,8 +372,9 @@ class Instagram
      *
      * @see http://php.net/curl_setopt CURLOPT_INTERFACE
      *
-     * @param string|null $value Interface name, IP address or hostname, or NULL to
-     *                           disable override and let Guzzle use any interface.
+     * @param string|null $value Interface name, IP address or hostname, or NULL
+     *                           to disable override and let Guzzle use any
+     *                           interface.
      */
     public function setOutputInterface(
         $value)
@@ -320,156 +393,99 @@ class Instagram
     }
 
     /**
-     * Set the active account for the class instance.
+     * Login to Instagram or automatically resume and refresh previous session.
      *
-     * You can call this multiple times to switch between multiple accounts.
+     * Sets the active account for the class instance. You can call this
+     * multiple times to switch between multiple Instagram accounts.
      *
-     * @param string $username Your Instagram username.
-     * @param string $password Your Instagram password.
+     * WARNING: You MUST run this function EVERY time your script runs! It
+     * handles automatic session resume and relogin and app session state
+     * refresh and other absolutely *vital* things that are important if you
+     * don't want to be banned from Instagram!
+     *
+     * WARNING: This function MAY return a CHALLENGE telling you that the
+     * account needs two-factor login before letting you log in! Read the
+     * two-factor login example to see how to handle that.
+     *
+     * @param string $username           Your Instagram username.
+     * @param string $password           Your Instagram password.
+     * @param int    $appRefreshInterval How frequently `login()` should act
+     *                                   like an Instagram app that's been
+     *                                   closed and reopened and needs to
+     *                                   "refresh its state", by asking for
+     *                                   extended account state details.
+     *                                   Default: After `1800` seconds, meaning
+     *                                   `30` minutes after the last
+     *                                   state-refreshing `login()` call.
+     *                                   This CANNOT be longer than `6` hours.
+     *                                   Read `_sendLoginFlow()`! The shorter
+     *                                   your delay is the BETTER. You may even
+     *                                   want to set it to an even LOWER value
+     *                                   than the default 30 minutes!
      *
      * @throws \InvalidArgumentException
      * @throws \InstagramAPI\Exception\InstagramException
+     *
+     * @return \InstagramAPI\Response\LoginResponse|null A login response if a
+     *                                                   full (re-)login
+     *                                                   happens, otherwise
+     *                                                   `NULL` if an existing
+     *                                                   session is resumed.
      */
-    public function setUser(
+    public function login(
         $username,
-        $password)
+        $password,
+        $appRefreshInterval = 1800)
     {
         if (empty($username) || empty($password)) {
-            throw new \InvalidArgumentException('You must provide a username and password to setUser().');
+            throw new \InvalidArgumentException('You must provide a username and password to login().');
         }
 
-        // Load all settings from the storage and mark as current user.
-        $this->settings->setActiveUser($username);
-
-        // Generate the user's Device instance, which will be created from the
-        // user's last-used device IF they've got a valid, good one stored.
-        // But if they've got a BAD/none, this will create a brand-new device.
-        $savedDeviceString = $this->settings->get('devicestring');
-        $this->device = new Devices\Device(Constants::IG_VERSION, Constants::USER_AGENT_LOCALE, $savedDeviceString);
-
-        // Save the chosen device string to settings if not already stored.
-        $deviceString = $this->device->getDeviceString();
-        if ($deviceString !== $savedDeviceString) {
-            $this->settings->set('devicestring', $deviceString);
-        }
-
-        // Generate a brand-new device fingerprint if the Device wasn't reused
-        // from settings, OR if any of the stored fingerprints are missing.
-        // NOTE: The regeneration when our device model changes is to avoid
-        // dangerously reusing the "previous phone's" unique hardware IDs.
-        // WARNING TO CONTRIBUTORS: Only add new parameter-checks here if they
-        // are CRITICALLY important to the particular device. We don't want to
-        // frivolously force the users to generate new device IDs constantly.
-        $resetCookieJar = false;
-        if ($deviceString !== $savedDeviceString // Brand new device, or missing
-            || empty($this->settings->get('uuid')) // one of the critically...
-            || empty($this->settings->get('phone_id')) // ...important device...
-            || empty($this->settings->get('device_id'))) { // ...parameters.
-            // Generate new hardware fingerprints.
-            $this->settings->set('device_id', Signatures::generateDeviceId());
-            $this->settings->set('phone_id', Signatures::generateUUID(true));
-            $this->settings->set('uuid', Signatures::generateUUID(true));
-
-            // Clear other params we also need to regenerate for the new device.
-            $this->settings->set('advertising_id', '');
-            $this->settings->set('session_id', '');
-            $this->settings->set('experiments', '');
-
-            // Remove the previous hardware's login details to force a relogin.
-            $this->settings->set('account_id', '');
-            $this->settings->set('last_login', '0');
-
-            // We'll also need to throw out all previous cookies.
-            $resetCookieJar = true;
-        }
-
-        // Generate other missing values. These are for less critical parameters
-        // that don't need to trigger a complete device reset like above. For
-        // example, this is good for new parameters that Instagram introduces
-        // over time, since those can be added one-by-one over time without
-        // needing to wipe/reset the whole device. Just be sure to also add them
-        // to the "clear other params" section above so that these are always
-        // properly regenerated whenever the user's whole "device" changes.
-        if (empty($this->settings->get('advertising_id'))) {
-            $this->settings->set('advertising_id', Signatures::generateUUID(true));
-        }
-        if (empty($this->settings->get('session_id'))) {
-            $this->settings->set('session_id', Signatures::generateUUID(true));
-        }
-
-        // Store various important parameters for easy access.
-        $this->username = $username;
-        $this->password = $password;
-        $this->uuid = $this->settings->get('uuid');
-        $this->advertising_id = $this->settings->get('advertising_id');
-        $this->device_id = $this->settings->get('device_id');
-        $this->session_id = $this->settings->get('session_id');
-        $this->experiments = $this->settings->getExperiments();
-
-        // Load the previous session details if we're possibly logged in.
-        if (!$resetCookieJar && $this->settings->isMaybeLoggedIn()) {
-            $this->isLoggedIn = true;
-            $this->account_id = $this->settings->get('account_id');
-            $this->rank_token = $this->account_id.'_'.$this->uuid;
-        } else {
-            $this->isLoggedIn = false;
-            $this->account_id = null;
-            $this->rank_token = null;
-        }
-
-        // Configures Client for current user AND updates isLoggedIn state
-        // if it fails to load the expected cookies from the user's jar.
-        // Must be done last here, so that isLoggedIn is properly updated!
-        // NOTE: If we generated a new device we start a new cookie jar.
-        $this->client->updateFromCurrentSettings($resetCookieJar);
+        return $this->_login($username, $password, false, $appRefreshInterval);
     }
 
     /**
-     * Login to Instagram or automatically resume and refresh previous session.
+     * Internal login handler.
      *
-     * WARNING: You MUST run this function EVERY time your script runs! It handles automatic session
-     * resume and relogin and app session state refresh and other absolutely *vital* things that are
-     * important if you don't want to be banned from Instagram!
-     *
-     * @param bool $forceLogin         Force login to Instagram, this will create a new session.
-     * @param int  $appRefreshInterval How frequently login() should act like an Instagram app
-     *                                 that's been closed and reopened and needs to "refresh its
-     *                                 state", by asking for extended account state details.
-     *                                 Default: After 1800 seconds, meaning 30 minutes since the
-     *                                 last state-refreshing login() call.
-     *                                 This CANNOT be longer than 6 hours. Read _sendLoginFlow()!
-     *                                 The shorter your delay is the BETTER. You may even want to
-     *                                 set it to an even LOWER value than the default 30 minutes!
+     * @param string $username
+     * @param string $password
+     * @param bool   $forceLogin         Force login to Instagram instead of
+     *                                   resuming previous session. Used
+     *                                   internally to do a new, full relogin
+     *                                   when we detect an expired/invalid
+     *                                   previous session.
+     * @param int    $appRefreshInterval
      *
      * @throws \InvalidArgumentException
      * @throws \InstagramAPI\Exception\InstagramException
      *
-     * @return \InstagramAPI\Response\LoginResponse|null A login response if a full (re-)login happens,
-     *                                                   otherwise NULL if an existing session is resumed.
+     * @return \InstagramAPI\Response\LoginResponse|null
+     *
+     * @see Instagram::login() The public login handler with a full description.
      */
-    public function login(
+    protected function _login(
+        $username,
+        $password,
         $forceLogin = false,
         $appRefreshInterval = 1800)
     {
-        if (empty($this->username)) {
-            throw new \InstagramAPI\Exception\LoginRequiredException(
-                'You must provide a username and password to setUser() before attempting to login.'
-            );
+        if (empty($username) || empty($password)) {
+            throw new \InvalidArgumentException('You must provide a username and password to _login().');
+        }
+
+        // Switch the currently active user/pass if the details are different.
+        if ($this->username !== $username || $this->password !== $password) {
+            $this->_setUser($username, $password);
         }
 
         // Perform a full relogin if necessary.
-        if (!$this->isLoggedIn || $forceLogin) {
-            // Calling this non-token API will put a csrftoken in our cookie
-            // jar. We must do this before any functions that require a token.
-            $this->internal->syncDeviceFeatures(true);
-
-            $this->internal->readMsisdnHeader();
-            $this->internal->logAttribution();
+        if (!$this->isMaybeLoggedIn || $forceLogin) {
+            $this->_sendPreLoginFlow();
 
             try {
                 $response = $this->request('accounts/login/')
                     ->setNeedsAuth(false)
-                    ->addPost('phone_id', $this->settings->get('phone_id'))
+                    ->addPost('phone_id', $this->phone_id)
                     ->addPost('_csrftoken', $this->client->getToken())
                     ->addPost('username', $this->username)
                     ->addPost('adid', $this->advertising_id)
@@ -479,7 +495,7 @@ class Instagram
                     ->addPost('login_attempt_count', 0)
                     ->getResponse(new Response\LoginResponse());
             } catch (\InstagramAPI\Exception\InstagramException $e) {
-                if ($e->hasResponse() && $e->getResponse()->getTwoFactorRequired()) {
+                if ($e->hasResponse() && $e->getResponse()->isTwoFactorRequired()) {
                     // Login failed because two-factor login is required.
                     // Return server response to tell user they need 2-factor.
                     return $e->getResponse();
@@ -503,26 +519,52 @@ class Instagram
     }
 
     /**
-     * Login to Instagram using two factor authentication.
+     * Finish a two-factor authenticated login.
      *
-     * @param string $verificationCode    Verification code you have received via SMS.
-     * @param string $twoFactorIdentifier Two factor identifier, obtained in login() response. Format: 123456.
+     * This function finishes a two-factor challenge that was provided by the
+     * regular `login()` function. If you successfully answer their challenge,
+     * you will be logged in after this function call.
      *
+     * @param string $username            Your Instagram username.
+     * @param string $password            Your Instagram password.
+     * @param string $twoFactorIdentifier Two factor identifier, obtained in
+     *                                    login() response. Format: `123456`.
+     * @param string $verificationCode    Verification code you have received
+     *                                    via SMS.
+     * @param int    $appRefreshInterval  See `login()` for description of this
+     *                                    parameter.
+     *
+     * @throws \InvalidArgumentException
      * @throws \InstagramAPI\Exception\InstagramException
      *
      * @return \InstagramAPI\Response\LoginResponse
      */
-    public function twoFactorLogin(
+    public function finishTwoFactorLogin(
+        $username,
+        $password,
+        $twoFactorIdentifier,
         $verificationCode,
-        $twoFactorIdentifier)
+        $appRefreshInterval = 1800)
     {
-        if (empty($this->username)) {
-            throw new \InstagramAPI\Exception\LoginRequiredException(
-                'You must provide a username and password to setUser() before attempting to login.'
-            );
+        if (empty($username) || empty($password)) {
+            throw new \InvalidArgumentException('You must provide a username and password to finishTwoFactorLogin().');
+        }
+        if (empty($verificationCode) || empty($twoFactorIdentifier)) {
+            throw new \InvalidArgumentException('You must provide a verification code and two-factor identifier to finishTwoFactorLogin().');
         }
 
-        $verificationCode = trim(str_replace(' ', '', $verificationCode));
+        // Switch the currently active user/pass if the details are different.
+        // NOTE: The username and password AREN'T actually necessary for THIS
+        // endpoint, but this extra step helps people who statelessly embed the
+        // library directly into a webpage, so they can `finishTwoFactorLogin()`
+        // on their second page load without having to begin any new `login()`
+        // call (since they did that in their previous webpage's library calls).
+        if ($this->username !== $username || $this->password !== $password) {
+            $this->_setUser($username, $password);
+        }
+
+        // Remove all whitespace from the verification code.
+        $verificationCode = preg_replace('/\s+/', '', $verificationCode);
 
         $response = $this->request('accounts/two_factor_login/')
             ->setNeedsAuth(false)
@@ -536,68 +578,115 @@ class Instagram
 
         $this->_updateLoginState($response);
 
-        $this->_sendLoginFlow(true);
+        $this->_sendLoginFlow(true, $appRefreshInterval);
 
         return $response;
     }
 
-
-
-    public function sendChallengeVerificationCode(
-        $instagram_id,
-        $challenge_id,
-        $choice = 1,
-        $replay = false)
+    /**
+     * Set the active account for the class instance.
+     *
+     * We can call this multiple times to switch between multiple accounts.
+     *
+     * @param string $username Your Instagram username.
+     * @param string $password Your Instagram password.
+     *
+     * @throws \InvalidArgumentException
+     * @throws \InstagramAPI\Exception\InstagramException
+     */
+    protected function _setUser(
+        $username,
+        $password)
     {
-        if (empty($this->username)) {
-            throw new \InstagramAPI\Exception\LoginRequiredException(
-                'You must provide a username and password to setUser() before attempting to login.'
-            );
+        if (empty($username) || empty($password)) {
+            throw new \InvalidArgumentException('You must provide a username and password to _setUser().');
         }
 
-        if ($replay) {
-            $response = $this->request('https://i.instagram.com/api/v1/challenge/replay'.$instagram_id.'/'.$challenge_id.'/') 
-                ->setNeedsAuth(false)
-                ->getResponse(new Response\LoginResponse());
+        // Load all settings from the storage and mark as current user.
+        $this->settings->setActiveUser($username);
+
+        // Generate the user's device instance, which will be created from the
+        // user's last-used device IF they've got a valid, good one stored.
+        // But if they've got a BAD/none, this will create a brand-new device.
+        $savedDeviceString = $this->settings->get('devicestring');
+        $this->device = new Devices\Device(
+            Constants::IG_VERSION,
+            Constants::VERSION_CODE,
+            Constants::USER_AGENT_LOCALE,
+            $savedDeviceString
+        );
+
+        // Get active device string so that we can compare it to any saved one.
+        $deviceString = $this->device->getDeviceString();
+
+        // Generate a brand-new device fingerprint if the device wasn't reused
+        // from settings, OR if any of the stored fingerprints are missing.
+        // NOTE: The regeneration when our device model changes is to avoid
+        // dangerously reusing the "previous phone's" unique hardware IDs.
+        // WARNING TO CONTRIBUTORS: Only add new parameter-checks here if they
+        // are CRITICALLY important to the particular device. We don't want to
+        // frivolously force the users to generate new device IDs constantly.
+        $resetCookieJar = false;
+        if ($deviceString !== $savedDeviceString // Brand new device, or missing
+            || empty($this->settings->get('uuid')) // one of the critically...
+            || empty($this->settings->get('phone_id')) // ...important device...
+            || empty($this->settings->get('device_id'))) { // ...parameters.
+            // Erase all previously stored device-specific settings and cookies.
+            $this->settings->eraseDeviceSettings();
+
+            // Save the chosen device string to settings.
+            $this->settings->set('devicestring', $deviceString);
+
+            // Generate hardware fingerprints for the new device.
+            $this->settings->set('device_id', Signatures::generateDeviceId());
+            $this->settings->set('phone_id', Signatures::generateUUID(true));
+            $this->settings->set('uuid', Signatures::generateUUID(true));
+
+            // Erase any stored account ID, to ensure that we detect ourselves
+            // as logged-out. This will force a new relogin from the new device.
+            $this->settings->set('account_id', '');
+
+            // We'll also need to throw out all previous cookies.
+            $resetCookieJar = true;
+        }
+
+        // Generate other missing values. These are for less critical parameters
+        // that don't need to trigger a complete device reset like above. For
+        // example, this is good for new parameters that Instagram introduces
+        // over time, since those can be added one-by-one over time here without
+        // needing to wipe/reset the whole device.
+        if (empty($this->settings->get('advertising_id'))) {
+            $this->settings->set('advertising_id', Signatures::generateUUID(true));
+        }
+        if (empty($this->settings->get('session_id'))) {
+            $this->settings->set('session_id', Signatures::generateUUID(true));
+        }
+
+        // Store various important parameters for easy access.
+        $this->username = $username;
+        $this->password = $password;
+        $this->uuid = $this->settings->get('uuid');
+        $this->advertising_id = $this->settings->get('advertising_id');
+        $this->device_id = $this->settings->get('device_id');
+        $this->phone_id = $this->settings->get('phone_id');
+        $this->session_id = $this->settings->get('session_id');
+        $this->experiments = $this->settings->getExperiments();
+
+        // Load the previous session details if we're possibly logged in.
+        if (!$resetCookieJar && $this->settings->isMaybeLoggedIn()) {
+            $this->isMaybeLoggedIn = true;
+            $this->account_id = $this->settings->get('account_id');
         } else {
-            $response = $this->request('https://i.instagram.com/api/v1/challenge/'.$instagram_id.'/'.$challenge_id.'/') 
-                ->setNeedsAuth(false)
-                ->addPost('choice', $choice)
-                ->getResponse(new Response\LoginResponse());
+            $this->isMaybeLoggedIn = false;
+            $this->account_id = null;
         }
 
-
-        return $response;
+        // Configures Client for current user AND updates isMaybeLoggedIn state
+        // if it fails to load the expected cookies from the user's jar.
+        // Must be done last here, so that isMaybeLoggedIn is properly updated!
+        // NOTE: If we generated a new device we start a new cookie jar.
+        $this->client->updateFromCurrentSettings($resetCookieJar);
     }
-
-
-    public function approveChallengeVerificationCode(
-        $instagram_id,
-        $challenge_id,
-        $security_code)
-    {
-        if (empty($this->username)) {
-            throw new \InstagramAPI\Exception\LoginRequiredException(
-                'You must provide a username and password to setUser() before attempting to login.'
-            );
-        }
-
-        $response = $this->request('https://i.instagram.com/api/v1/challenge/'.$instagram_id.'/'.$challenge_id.'/') 
-            ->setNeedsAuth(false)
-            ->addPost('security_code', $security_code)
-            ->getResponse(new Response\LoginResponse());
-
-        $this->isLoggedIn = true;
-        $this->account_id = $instagram_id;
-        $this->settings->set('account_id', $this->account_id);
-        $this->rank_token = $this->account_id.'_'.$this->uuid;
-        $this->settings->set('last_login', time());
-
-        $this->client->saveCookieJar();
-
-        return $response;
-    }
-
 
     /**
      * Updates the internal state after a successful login.
@@ -617,29 +706,98 @@ class Instagram
             throw new \InvalidArgumentException('Invalid login response provided to _updateLoginState().');
         }
 
-        $this->isLoggedIn = true;
+        $this->isMaybeLoggedIn = true;
         $this->account_id = $response->getLoggedInUser()->getPk();
         $this->settings->set('account_id', $this->account_id);
-        $this->rank_token = $this->account_id.'_'.$this->uuid;
         $this->settings->set('last_login', time());
+    }
+
+    /**
+     * Sends pre-login flow. This is required to emulate real device behavior.
+     *
+     * @throws \InstagramAPI\Exception\InstagramException
+     */
+    protected function _sendPreLoginFlow()
+    {
+        // Calling this non-token API will put a csrftoken in our cookie
+        // jar. We must do this before any functions that require a token.
+        $this->internal->readMsisdnHeader();
+        $this->internal->syncDeviceFeatures(true);
+        $this->internal->getZeroRatingTokenResult();
+        $this->internal->logAttribution();
+        $this->account->setContactPointPrefill('prefill');
+    }
+
+    /**
+     * Registers available Push channels during the login flow.
+     */
+    protected function _registerPushChannels()
+    {
+        // Forcibly remove the stored token value if >24 hours old.
+        // This prevents us from constantly re-registering the user's
+        // "useless" token if they have stopped using the Push features.
+        try {
+            $lastFbnsToken = (int) $this->settings->get('last_fbns_token');
+        } catch (\Exception $e) {
+            $lastFbnsToken = null;
+        }
+        if (!$lastFbnsToken || $lastFbnsToken < strtotime('-24 hours')) {
+            try {
+                $this->settings->set('fbns_token', '');
+            } catch (\Exception $e) {
+                // Ignore storage errors.
+            }
+
+            return;
+        }
+
+        // Read our token from the storage.
+        try {
+            $fbnsToken = $this->settings->get('fbns_token');
+        } catch (\Exception $e) {
+            $fbnsToken = null;
+        }
+        if ($fbnsToken === null) {
+            return;
+        }
+
+        // Register our last token since we had a fresh (age <24 hours) one,
+        // or clear our stored token if we fail to register it again.
+        try {
+            $this->push->register('mqtt', $fbnsToken);
+        } catch (\Exception $e) {
+            try {
+                $this->settings->set('fbns_token', '');
+            } catch (\Exception $e) {
+                // Ignore storage errors.
+            }
+        }
     }
 
     /**
      * Sends login flow. This is required to emulate real device behavior.
      *
-     * @param bool $justLoggedIn
-     * @param int  $appRefreshInterval
+     * @param bool $justLoggedIn       Whether we have just performed a full
+     *                                 relogin (rather than doing a resume).
+     * @param int  $appRefreshInterval See `login()` for description of this
+     *                                 parameter.
      *
      * @throws \InvalidArgumentException
      * @throws \InstagramAPI\Exception\InstagramException
      *
-     * @return \InstagramAPI\Response\LoginResponse|null A login response if a full (re-)login is needed
-     *                                                   during the login flow attempt, otherwise NULL.
+     * @return \InstagramAPI\Response\LoginResponse|null A login response if a
+     *                                                   full (re-)login is
+     *                                                   needed during the login
+     *                                                   flow attempt, otherwise
+     *                                                   `NULL`.
      */
     protected function _sendLoginFlow(
         $justLoggedIn,
         $appRefreshInterval = 1800)
     {
+        if (!is_int($appRefreshInterval) || $appRefreshInterval < 0) {
+            throw new \InvalidArgumentException("Instagram's app state refresh interval must be a positive integer.");
+        }
         if ($appRefreshInterval > 21600) {
             throw new \InvalidArgumentException("Instagram's app state refresh interval is NOT allowed to be higher than 6 hours, and the lower the better!");
         }
@@ -665,41 +823,41 @@ class Instagram
         // You have been warned.
         if ($justLoggedIn) {
             // Perform the "user has just done a full login" API flow.
-            $this->people->getAutoCompleteUserList();
+            $this->internal->getZeroRatingTokenResult();
+            $this->people->getBootstrapUsers();
             $this->story->getReelsTrayFeed();
-            $this->timeline->getTimelineFeed();
-            $this->direct->getRecentRecipients();
+            $this->timeline->getTimelineFeed(null, ['recovered_from_crash' => true]);
             $this->internal->syncUserFeatures();
-            //$this->push->register();
+            $this->_registerPushChannels();
             $this->direct->getRankedRecipients('reshare', true);
             $this->direct->getRankedRecipients('raven', true);
             $this->direct->getInbox();
-            $this->direct->getVisualInbox();
-            // bootstrap users
             $this->internal->getProfileNotice();
             //$this->internal->getMegaphoneLog();
             $this->people->getRecentActivityInbox();
             $this->internal->getQPFetch();
             $this->media->getBlockedMedia();
             $this->discover->getExploreFeed(null, true);
-            //$this->internal->getFacebookOTA();
+            $this->internal->getFacebookOTA();
         } else {
+            $lastLoginTime = $this->settings->get('last_login');
+            $isSessionExpired = $lastLoginTime === null || (time() - $lastLoginTime) > $appRefreshInterval;
+
             // Act like a real logged in app client refreshing its news timeline.
             // This also lets us detect if we're still logged in with a valid session.
             try {
                 $this->timeline->getTimelineFeed(null, [
-                    'is_pull_to_refresh' => mt_rand(1, 3) < 3,
+                    'is_pull_to_refresh' => $isSessionExpired ? null : mt_rand(1, 3) < 3,
                 ]);
             } catch (\InstagramAPI\Exception\LoginRequiredException $e) {
                 // If our session cookies are expired, we were now told to login,
                 // so handle that by running a forced relogin in that case!
-                return $this->login(true, $appRefreshInterval);
+                return $this->_login($this->username, $this->password, true, $appRefreshInterval);
             }
 
             // Perform the "user has returned to their already-logged in app,
             // so refresh all feeds to check for news" API flow.
-            $lastLoginTime = $this->settings->get('last_login');
-            if (is_null($lastLoginTime) || (time() - $lastLoginTime) > $appRefreshInterval) {
+            if ($isSessionExpired) {
                 $this->settings->set('last_login', time());
 
                 // Generate and save a new application session ID.
@@ -707,13 +865,11 @@ class Instagram
                 $this->settings->set('session_id', $this->session_id);
 
                 // Do the rest of the "user is re-opening the app" API flow...
-                $this->people->getAutoCompleteUserList();
+                $this->people->getBootstrapUsers();
                 $this->story->getReelsTrayFeed();
                 $this->direct->getRankedRecipients('reshare', true);
                 $this->direct->getRankedRecipients('raven', true);
-                //push register
-                $this->direct->getRecentRecipients();
-                //push register
+                $this->_registerPushChannels();
                 //$this->internal->getMegaphoneLog();
                 $this->direct->getInbox();
                 $this->people->getRecentActivityInbox();
@@ -724,7 +880,7 @@ class Instagram
             // Users normally resume their sessions, meaning that their
             // experiments never get synced and updated. So sync periodically.
             $lastExperimentsTime = $this->settings->get('last_experiments');
-            if (is_null($lastExperimentsTime) || (time() - $lastExperimentsTime) > self::EXPERIMENTS_REFRESH) {
+            if ($lastExperimentsTime === null || (time() - $lastExperimentsTime) > self::EXPERIMENTS_REFRESH) {
                 $this->internal->syncUserFeatures();
                 $this->internal->syncDeviceFeatures();
             }
@@ -739,11 +895,11 @@ class Instagram
     /**
      * Log out of Instagram.
      *
-     * WARNING: Most people should NEVER call logout()! Our library emulates
+     * WARNING: Most people should NEVER call `logout()`! Our library emulates
      * the Instagram app for Android, where you are supposed to stay logged in
      * forever. By calling this function, you will tell Instagram that you are
-     * logging out of the APP. But you shouldn't do that! In almost 100% of all
-     * cases you want to *stay logged in* so that LOGIN() resumes your session!
+     * logging out of the APP. But you SHOULDN'T do that! In almost 100% of all
+     * cases you want to *stay logged in* so that `login()` resumes your session!
      *
      * @throws \InstagramAPI\Exception\InstagramException
      *
@@ -754,6 +910,11 @@ class Instagram
     public function logout()
     {
         $response = $this->request('accounts/logout/')
+            ->addPost('phone_id', $this->phone_id)
+            ->addPost('_csrftoken', $this->client->getToken())
+            ->addPost('guid', $this->uuid)
+            ->addPost('device_id', $this->device_id)
+            ->addPost('_uuid', $this->uuid)
             ->getResponse(new Response\LogoutResponse());
 
         // We've now logged out. Forcibly write our cookies to the storage, to
@@ -778,6 +939,25 @@ class Instagram
     {
         return isset($this->experiments[$experiment][$param])
             && in_array($this->experiments[$experiment][$param], ['enabled', 'true', '1']);
+    }
+
+    /**
+     * Get a parameter value for the given experiment.
+     *
+     * @param string $experiment
+     * @param string $param
+     * @param mixed  $default
+     *
+     * @return mixed
+     */
+    public function getExperimentParam(
+        $experiment,
+        $param,
+        $default = null)
+    {
+        return isset($this->experiments[$experiment][$param])
+            ? $this->experiments[$experiment][$param]
+            : $default;
     }
 
     /**

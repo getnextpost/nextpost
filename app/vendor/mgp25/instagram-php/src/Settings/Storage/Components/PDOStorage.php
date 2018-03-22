@@ -68,6 +68,7 @@ abstract class PDOStorage implements StorageInterface
         } else {
             // We should connect for the user, by creating our own PDO object.
             $this->_isSharedPDO = false;
+
             try {
                 $this->_pdo = $this->_createPDO($locationConfig);
             } catch (\Exception $e) {
@@ -333,7 +334,18 @@ abstract class PDOStorage implements StorageInterface
     }
 
     /**
-     * Load all cookies for the currently active user.
+     * Get the cookiefile disk path (only if a file-based cookie jar is wanted).
+     *
+     * {@inheritdoc}
+     */
+    public function getUserCookiesFilePath()
+    {
+        // NULL = We (the backend) will handle the cookie loading/saving.
+        return null;
+    }
+
+    /**
+     * (Non-cookiefile) Load all cookies for the currently active user.
      *
      * {@inheritdoc}
      */
@@ -345,7 +357,7 @@ abstract class PDOStorage implements StorageInterface
     }
 
     /**
-     * Save all cookies for the currently active user.
+     * (Non-cookiefile) Save all cookies for the currently active user.
      *
      * {@inheritdoc}
      */
