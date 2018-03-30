@@ -230,5 +230,22 @@
 
 	    	return true;
 	    }
+
+
+	    /**
+	     * get date-time format preference
+	     * @return null|string 
+	     */
+	    public function getDateTimeFormat()
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return null;
+	    	}
+
+	    	$date_format = $this->get("preferences.dateformat");
+	    	$time_format = $this->get("preferences.timeformat") == "24"
+	    	             ? "H:i" : "h:i A";
+	    	return $date_format . " " . $time_format;
+	    }
 	}
 ?>

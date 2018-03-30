@@ -1,6 +1,6 @@
 /* Form */
-.fluid{
-    display: block !important; 
+.fluid {
+    display: block !important;
     width: 100% !important;
 }
 
@@ -14,17 +14,17 @@
         text-decoration: underline;
     }
 
-    #{&}>div {
+    > div {
         position: relative;
 
         padding-left: 28px;
     }
 
-    #{&}>div:last-child {
+    > div:last-child {
         margin-bottom: 17px;
     }
 
-    #{&} .icon {
+    .icon {
         position: absolute;
         top: -1px;
         left: 0;
@@ -32,15 +32,15 @@
         font-size: 18px;
     }
 
-    #{&}>.error .icon {
+    > .error .icon {
         color: $color-danger;
     }
 
-    #{&}>.success .icon {
+    > .success .icon {
         color: $color-success;
     }
 
-    #{&}>.info .icon {
+    > .info .icon {
         color: $color-info;
     }
 }
@@ -51,25 +51,26 @@
 .field-icon--left,
 .field-icon--right {
     position: absolute;
-    z-index: 1;
     bottom: 0;
+    z-index: 1;
 
     width: 50px;
     height: 20px;
     padding: 15px 0;
 
-    text-align: center;
-    color: $color-mid;
-
     font-size: 20px;
     line-height: 1;
+
+    text-align: center;
+
+    color: $color-mid;
 
     img {
         position: absolute;
         top: 0;
-        left: 0;
-        bottom: 0;
         right: 0;
+        bottom: 0;
+        left: 0;
 
         max-width: 100%;
         max-height: 20px;
@@ -77,8 +78,17 @@
     }
 }
 
-.field-icon--left { left: 0; }
-.field-icon--right { right: 0; }
+.field-icon--left {
+    left: 0;
+}
+.field-icon--right {
+    right: 0;
+}
+
+a.field-icon--left:hover,
+a.field-icon--right:hover {
+    color: $color-dark;
+}
 
 
 // Labels
@@ -92,6 +102,7 @@
 
 .form-label--secondary {
     font-size: 13px;
+
     color: $color-mid;
 }
 
@@ -102,18 +113,18 @@
 
 // Field tips
 .field-tips {
-    margin: 10px 0 0;
     padding: 0 0 0 20px;
+    margin: 10px 0 0;
 
-    color: $color-mid;
     font-size: 12px;
     line-height: 14px;
-
     list-style: disc;
 
+    color: $color-mid;
+
     li {
-        margin: 6px 0;
         padding: 0;
+        margin: 6px 0;
     }
 }
 
@@ -124,45 +135,46 @@
     -webkit-box-shadow: 0 0 0 1000px white inset !important;
 } */
 
-.input{
-    @include box-sizing(border-box);
+.input {
     display: block;
     width: 100%;
     height: 50px;
-    padding: 15px 12px; 
+    padding: 15px 12px;
 
-    color: $color-mid;
+    font-family: $primary-font-family;
     font-size: 14px;
     line-height: 18px;
-    font-family: $primary-font-family;
 
-    outline: none;
+    color: $color-mid;
     border: 1px solid $field-border-color;
+    outline: none;
     background-color: #fff;
 
+    @include box-sizing(border-box);
     @include transition(border-color $transition-ease $transition-duration);
 
-    #{&}:focus {
+    &:focus {
         border-color: $color-primary;
     }
-    #{&}:disabled {
+    &:disabled {
         background-color: #fafafa;
     }
 
-    #{&}.leftpad {
+    &.leftpad {
         padding-left: 50px;
     }
-    #{&}.rightpad {
+    &.rightpad {
         padding-right: 50px;
     }
 
-    #{&}.error {
+    &.error {
         border-color: $color-danger;
     }
 }
 
-textarea.input{
-    height: auto; 
+textarea.input {
+    height: auto;
+
     resize: vertical;
 }
 
@@ -175,32 +187,33 @@ textarea.input{
 
 
 // Buttons
-.button{
-    @include box-sizing(border-box);
-    display: inline-block; 
+.button {
+    display: inline-block;
     height: 50px;
     padding: 15px 12px;
 
-    text-decoration: none;
-    text-align: center;
-    font-size: 12px;
-    line-height: 18px;
     font-family: $primary-font-family;
-    text-transform: uppercase;
+    font-size: 12px;
     font-weight: bold;
-    color: #fff;
-
-    outline: none;
-    background-color: $color-primary;
-    border: 1px solid $color-primary;
-    border-radius: 0;
+    line-height: 18px;
 
     cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    color: #fff;
+    border: 1px solid $color-primary;
+    border-radius: 0;
+    outline: none;
+    background-color: $color-primary;
+
+    @include box-sizing(border-box);
     @include transition($transition);
 
-    #{&}:hover {
-        background-color: $color-primary-hover;
+    &:hover {
         border-color: $color-primary-hover;
+        background-color: $color-primary-hover;
     }
 }
 
@@ -216,22 +229,22 @@ textarea.input{
 }
 
 .button--danger {
-    background-color: $color-danger;
     border-color: $color-danger;
+    background-color: $color-danger;
 
-    #{&}:hover {
-        background-color: darken($color-danger, 10%);
+    &:hover {
         border-color: darken($color-danger, 10%);
+        background-color: darken($color-danger, 10%);
     }
 }
 
 .button--dark {
-    background-color: $color-dark;
     border-color: $color-dark;
+    background-color: $color-dark;
 
-    #{&}:hover {
-        background-color: darken($color-dark, 10%);
+    &:hover {
         border-color: darken($color-dark, 10%);
+        background-color: darken($color-dark, 10%);
     }
 }
 
@@ -241,13 +254,13 @@ textarea.input{
 
 .button--simple {
     color: $color-primary;
-    background-color: transparent;
     border-color: transparent;
+    background-color: transparent;
 
-    #{&}:hover {
+    &:hover {
         color: $color-primary-hover;
-        background-color: transparent;
         border-color: transparent;
+        background-color: transparent;
     }
 }
 
@@ -261,32 +274,34 @@ textarea.input{
 
 
 .button--light-outline {
-    color: $color-mid;
     font-weight: normal;
-    background-color: transparent;
-    border-color: $section-border-color;
 
-    #{&}:hover {
+    color: $color-mid;
+    border-color: $section-border-color;
+    background-color: transparent;
+
+    &:hover {
         color: $color-primary;
-        background-color: rgba($color-primary, 0.05);
         border-color: $color-primary;
+        background-color: rgba($color-primary, .05);
     }
 }
 
 
 .button--footer {
-    border: none;
-    border-top: 1px solid $field-border-color;
+    font-weight: normal;
+
+    text-transform: uppercase;
 
     color: $color-mid;
-    text-transform: uppercase;
-    font-weight: normal;
+    border: none;
+    border-top: 1px solid $field-border-color;
     background-color: transparent;
 
-    #{&}:hover {
+    &:hover {
         color: $color-primary;
-        background-color: rgba($color-primary, 0.05);
         border-color: $color-primary;
+        background-color: rgba($color-primary, .05);
     }
 }
 
@@ -294,92 +309,100 @@ textarea.input{
 
 
 // Checkboxes
-.checkbox{
+.checkbox {
     display: none;
 }
 
-.checkbox+span{
-    position: relative; 
+.checkbox + span {
+    position: relative;
 
     display: inline-block;
-    padding: 2px 0 2px 37px;
+    padding: 2px 0 2px 32px;
+
+    font-size: 12px;
+    line-height: 20px;
+
+    cursor: pointer;
 
     color: $color-mid;
-    font-size: 14px;
-    line-height: 20px; 
-    
-    cursor: pointer;
-    @include transition($transition); 
-    @include user-select(none); 
+
+    @include transition($transition);
+    @include user-select(none);
 }
-.checkbox:checked+span {
+.checkbox:checked + span {
     color: $color-dark;
 }
-.checkbox:disabled+span {
+.checkbox:disabled + span {
     cursor: default;
+
     opacity: .5;
 }
 
-.checkbox+span .icon{
+.checkbox + span .icon {
     position: absolute;
-    top: -2px;
-    left: 0px;
+    top: 0;
+    left: 0;
 
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
 
     border: 1px solid $color-mid;
     border-radius: 4px;
 
     @include transition(border-color $transition-ease $transition-duration);
 }
-.checkbox:checked+span .icon {
-    border-color: $color-primary;
+.checkbox:checked + span .icon {
     color: $color-primary;
+    border-color: $color-primary;
 }
-.checkbox:disabled+span .icon {
+.checkbox:disabled + span .icon {
     background-color: #fafafa;
 }
 
-.checkbox+span .icon span {
+.checkbox + span .icon span {
     position: absolute;
-    left: 0;
     top: 1px;
+    left: 0;
 
+    visibility: hidden;
     width: 100%;
-    
-    text-align: center;
+
     font-size: 20px;
     line-height: 1;
 
+    text-align: center;
+
     opacity: 0;
-    visibility: hidden;
 
     @include transition($transition);
 }
-.checkbox:checked+span .icon span {
-    opacity: 1;
+.checkbox:checked + span .icon span {
     visibility: visible;
+
+    opacity: 1;
 }
 
 
 
 // Radio
-.radio { display: none; }
-.radio+span {
+.radio {
+    display: none;
+}
+.radio + span {
     position: relative;
-    padding-left: 38px;
 
     display: inline-block;
+    padding-left: 38px;
 
     font-size: 14px;
     line-height: 17px;
 
     cursor: pointer;
+
     @include user-select(none);
 }
 
-.radio+span .icon {
+.radio + span .icon {
     position: absolute;
     top: -4px;
     left: 0;
@@ -387,32 +410,33 @@ textarea.input{
     width: 22px;
     height: 22px;
 
-    border-radius: 50%;
     border: 1px solid $color-primary;
+    border-radius: 50%;
 }
-.radio+span .icon:after {
+.radio + span .icon:after {
     position: absolute;
     top: 50%;
     left: 50%;
 
-    margin: -7px 0 0 -7px;
+    visibility: hidden;
     width: 14px;
     height: 14px;
+    margin: -7px 0 0 -7px;
 
     content: "";
 
+    opacity: 0;
     border-radius: 50%;
     background-color: $color-primary;
 
-    opacity: 0;
-    visibility: hidden;
-
     @include transition($transition);
-    @include transform(scale(0.5));
+    @include transform(scale(.5));
 }
-.radio:checked+span .icon:after {
-    opacity: 1;
+.radio:checked + span .icon:after {
     visibility: visible;
+
+    opacity: 1;
+
     @include transform(scale(1));
 }
 
@@ -420,37 +444,40 @@ textarea.input{
 
 
 // File inputs
-.fileinp { display: none; }
-.fileinp+div {
-    @include box-sizing(border-box);
-    display: block; 
-    height: 50px;
+.fileinp {
+    display: none;
+}
+.fileinp + div {
+    display: block;
     width: 100%;
+    height: 50px;
     padding: 15px 12px;
 
-    text-decoration: none;
-    text-align: center;
+    font-family: $primary-font-family;
     font-size: 12px;
     line-height: 18px;
-    font-family: $primary-font-family;
-    text-transform: uppercase;
-    color: $color-mid;
-
-    outline: none;
-    border: 1px solid $section-border-color;
-    background-color: transparent;
 
     cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+
+    color: $color-mid;
+    border: 1px solid $section-border-color;
+    outline: none;
+    background-color: transparent;
+
     @include transition($transition);
+    @include box-sizing(border-box);
     @include ellipsis;
 
-    #{&}:hover {
+    &:hover {
         color: $color-primary;
-        background-color: rgba($color-primary, 0.05);
         border-color: $color-primary;
+        background-color: rgba($color-primary, .05);
     }
 }
 
-.fileinp.error+div {
+.fileinp.error + div {
     border-color: $color-danger;
 }

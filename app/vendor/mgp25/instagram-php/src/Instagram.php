@@ -689,6 +689,21 @@ class Instagram implements ExperimentsInterface
     }
 
     /**
+     * This is old public setUser method which is protected in this version.
+     * Login state is being internally checked by Nextpost
+     * This is very important to use the API in a webpage in consecutive requests
+     * @param [type] $username [description]
+     * @param [type] $password [description]
+     */
+    public function setUser(
+        $username,
+        $password
+    ) 
+    {
+        return $this->_setUser($username, $password);
+    }
+
+    /**
      * Updates the internal state after a successful login.
      *
      * @param Response\LoginResponse $response The login response.

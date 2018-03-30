@@ -15,20 +15,21 @@
         <div class='skeleton' id="post">
             <form action="javascript:void(0)" 
                   data-url="<?= APPURL."/post" ?>"
-                  data-post-id="<?= $Post->get("id") ?>">
+                  data-post-id="<?= $Post->get("id") ?>"
+                  autocomplete="off">
 
                 <input type="hidden" name="media-ids" value="<?= implode(",", $media_ids) ?>">
 
                 <div class="container-1200">
                     <div class="row">
                         <?php if ($Post->get("status") == "failed"): ?>
-                            <div class="post-prev-fail-note">
+                            <div class="prev-fail-note">
                                 <div class="title"><?= __("This post has been failed to publish previously because of the following reason:") ?></div>
                                 <div class="error"><?= $Post->get("data") ?></div>
                             </div>
                         <?php endif ?>
 
-                        <div class="post-types clearfix">
+                        <div class="types clearfix">
                             <?php 
                                 $allowed = [
                                     "timeline" => [],
@@ -122,13 +123,13 @@
 
                         <div class="clearfix">
                             <div class="col s12 m6 l4">
-                                <div class="hide-on-medium-and-up post-mobile-uploader">
+                                <div class="hide-on-medium-and-up mobile-uploader">
                                     <a href="javascript:void(0)" class="js-fm-filebrowser fluid button button--dark">
                                         <span class="sli sli-cloud-upload fz-18 mr-10" style="vertical-align: -3px"></span>
                                         <?= __("Pick a file from your device") ?>
                                     </a>
 
-                                    <div class="mobile-uploader-result"></div>
+                                    <div class="result"></div>
                                 </div>
 
                                 <section class="section hide-on-small-only">
@@ -190,6 +191,21 @@
                                 <section class="section">
                                     <div class="section-header clearfix hide-on-small-only">
                                         <h2 class="section-title"><?= __($Post->isAvailable() ? 'Edit Post' : 'New Post') ?></h2>
+
+                                        <div class="section-actions">
+                                            <div class="dropdown onprogress">
+                                                <span class="sli sli-social-instagram icon pe-none"></span>
+                                                <img class="loading pe-none" src="<?= APPURL."/assets/img/round-loading.svg" ?>" alt="loading">
+
+                                                <select name="account" disabled>
+                                                    <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
+                                                        <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $Post->get("account_id") ? "selected" : "" ?>><?= $a->get("username") ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                
+                                                <span class="mdi mdi-menu-down caret"></span>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <div class="section-content controls" style="min-height: 429px;">
@@ -205,73 +221,69 @@
                                             </div>
                                         </div>
 
-                                        <div class="mb-20 pos-r">
-                                            <?php 
-                                                $caption = $Post->get("caption");
-                                                if (!$Post->isAvailable()) {
-                                                    $CaptionModel = Controller::model("Caption", Input::get("caption"));
+                                        <div class="tabs mb-20 ">
+                                            <div class="tabheads clearfix">
+                                                <a class="active" href="javascript:void(0)" style="width: 50%; border-bottom: none;" data-tab="1"><?= __("Caption") ?></a>
+                                                <a href="javascript:void(0)" style="width: 50%; border-bottom: none;" data-tab="2"><?= __("First Comment") ?></a>
+                                            </div>
 
-                                                    if ($CaptionModel->isAvailable() && 
-                                                        $CaptionModel->get("user_id") == $AuthUser->get("id")) {
-                                                        $caption = $CaptionModel->get("caption");
-                                                    }
-                                                }
+                                            <div class="tabcontents">
+                                                <div class="active pos-r" data-tab="1">
+                                                    <?php 
+                                                        $caption = $Post->get("caption");
+                                                        if (!$Post->isAvailable()) {
+                                                            $CaptionModel = Controller::model("Caption", Input::get("caption"));
 
-                                            ?>
+                                                            if ($CaptionModel->isAvailable() && 
+                                                                $CaptionModel->get("user_id") == $AuthUser->get("id")) {
+                                                                $caption = $CaptionModel->get("caption");
+                                                            }
+                                                        }
+                                                    ?>
 
-                                            <div class="post-caption input" 
-                                                 data-placeholder="<?= __("Write a caption") ?>"
-                                                 contenteditable="true"><?= htmlchars($caption) ?></div>
+                                                    <div class="caption input" 
+                                                         data-placeholder="<?= __("Write a caption") ?>"
+                                                         contenteditable="true"><?= htmlchars($caption) ?></div>
 
-                                            <a class="sli sli-grid post-caption-picker" href="<?= APPURL."/captions" ?>"></a>
+                                                    <a class="sli sli-grid caption-picker" href="<?= APPURL."/captions" ?>"></a>
+                                                </div>
+
+                                                <div data-tab="2">
+                                                    <div class="first-comment input" 
+                                                         data-placeholder="<?= __("Write the first comment") ?>"
+                                                         contenteditable="true"><?= htmlchars($Post->get("first_comment")) ?></div>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div class="mb-20 pos-r">
-                                            <select class="input combobox leftpad"
-                                                    name="accounts"
-                                                    data-placeholder="<?= __('Choose Accounts') ?>"
-                                                    style="width: 100%"
-                                                    multiple>
-                                                <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
-                                                    <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $Post->get("account_id") ? "selected" : "" ?>><?= $a->get("username") ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-
-                                            <span class="sli sli-social-instagram field-icon--left pe-none"></span>
-                                        </div>
-
-
-                                        <?php 
-                                            $is_scheduled = (bool)$Post->get("is_scheduled");
-
-                                            $timezone = new DateTimeZone($AuthUser->get("preferences.timezone"));
-
-                                            $now = new DateTime();
-                                            $now->setTimezone($timezone);
-
-                                            if (!$Post->isAvailable() && 
-                                                isValidDate(Input::get("date"), "Y-m-d") &&
-                                                Input::get("date") >= $now->format("Y-m-d")) {
-                                                $date = new DateTime(Input::get("date")." ".$now->format("H:i"), $timezone);
-                                                $is_scheduled = true;
-                                            } else {
-                                                $date = new DateTime($is_scheduled ? $Post->get("schedule_date") : "now");
-                                                $date->setTimezone($timezone);
-                                            }
-
-                                            $dateformat = $AuthUser->get("preferences.dateformat");
-                                            $timeformat = $AuthUser->get("preferences.timeformat") == "24" ? "H:i" : "h:i A";
-                                            $format = $dateformat." ".$timeformat;
-                                        ?>
+                                        <div class="search-results none"></div>
 
                                         <div class="mb-20">
+                                            <?php 
+                                                $is_scheduled = (bool)$Post->get("is_scheduled");
+
+                                                $timezone = new DateTimeZone($AuthUser->get("preferences.timezone"));
+
+                                                $now = new DateTime();
+                                                $now->setTimezone($timezone);
+
+                                                if (!$Post->isAvailable() && 
+                                                    isValidDate(Input::get("date"), "Y-m-d") &&
+                                                    Input::get("date") >= $now->format("Y-m-d")) {
+                                                    $date = new DateTime(Input::get("date")." ".$now->format("H:i"), $timezone);
+                                                    $is_scheduled = true;
+                                                } else {
+                                                    $date = new DateTime($is_scheduled ? $Post->get("schedule_date") : "now");
+                                                    $date->setTimezone($timezone);
+                                                }
+                                            ?>
                                             <label>
                                                 <input type="checkbox" 
                                                        class="checkbox" 
                                                        name="schedule" 
                                                        value="1" 
                                                        <?= $is_scheduled ? "checked" : "" ?>>
-                                                <span style="margin-left:13px;">
+                                                <span style="margin-left:14px;">
                                                     <span class="icon unchecked">
                                                         <span class="mdi mdi-check"></span>
                                                     </span>
@@ -280,7 +292,13 @@
                                             </label>
                                         </div>
 
-                                        <div class="pos-r">
+                                        <?php 
+                                            $dateformat = $AuthUser->get("preferences.dateformat");
+                                            $timeformat = $AuthUser->get("preferences.timeformat") == "24" ? "H:i" : "h:i A";
+                                            $format = $dateformat." ".$timeformat;
+                                        ?>
+
+                                        <div class="pos-r mb-20">
                                             <input class="input leftpad js-datepicker" 
                                                    name="schedule-date" 
                                                    data-position="top left"
@@ -293,6 +311,52 @@
                                                    value="<?= $date->format($format); ?>"
                                                    readonly>
                                             <span class="sli sli-calendar field-icon--left pe-none"></span>
+                                        </div>
+
+                                        <div class="mb-5">
+                                            <a href="javascript:void(0)" class="advanced-settings-toggler">
+                                                <?= __("Advanced Settings") ?>
+                                                <span class="mdi mdi-menu-down"></span>
+                                            </a>
+                                        </div>
+
+
+                                        <div class="advanced-settings">
+                                            <div class="mb-20">
+                                                <div class="pos-r">
+                                                    <input type="hidden" name="location" value="<?= htmlchars($Post->get("location.object")) ?>">
+                                                    <input class="input leftpad rightpad" 
+                                                           name="location-search" 
+                                                           type="text" 
+                                                           placeholder="<?= __("Location") ?>"
+                                                           value="<?= htmlchars($Post->get("location.label")); ?>">
+                                                    <a href="javascript:void(0)" class="js-enable-location-search mdi mdi-close-circle field-icon--right none"></a>
+                                                    <span class="sli sli-location-pin field-icon--left pe-none"></span>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label>
+                                                    <input type="checkbox" 
+                                                           class="checkbox" 
+                                                           name="remove-media" 
+                                                           value="1" 
+                                                           <?= $Post->get("remove-media") ? "checked" : "" ?>>
+                                                    <span style="margin-left:14px;">
+                                                        <span class="icon unchecked">
+                                                            <span class="mdi mdi-check"></span>
+                                                        </span>
+                                                        <?= __('Remove media') ?>
+
+                                                        <span class="tooltip tippy" 
+                                                              data-position="top"
+                                                              data-size="small"
+                                                              title="<?= __('Remove media files after posting') ?>">
+                                                              <span class="mdi mdi-help-circle"></span>    
+                                                          </span>
+                                                    </span>
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
 

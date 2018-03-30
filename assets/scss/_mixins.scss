@@ -27,6 +27,12 @@
     user-select: $type;
 }
 
+@mixin appearance ($type) {
+    -webkit-appearance: $type; 
+    -moz-appearance: $type; 
+    appearance: $type;
+}
+
 @mixin placeholder-color($color, $selector: null) {
     #{$selector}::-webkit-input-placeholder {
       color: $color;

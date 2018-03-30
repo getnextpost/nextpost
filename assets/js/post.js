@@ -17,8 +17,44 @@ NextPost.Post = function()
     var $video_template = $("<video src='#' playsinline autoplay muted loop></video>");
 
 
+    /**
+     * Login to the Instagram on the backend for the selected account
+     * This is required to get quick results on hashtag/user/location search
+     */
+    $form.find(":input[name='account']").on("change", function() {
+        var _this = $(this);
+        var account = _this.val();
+
+        _this.prop("disabled", true);
+        _this.parents(".dropdown").addClass('onprogress');
+
+        $.ajax({
+            url: $form.data("url"),
+            type: 'POST',
+            dataType: 'jsonp',
+            data: {
+                action: "login",
+                account_id: account
+            },
+            complete: function() {
+                _this.prop("disabled", false);
+                _this.parents(".dropdown").removeClass('onprogress');
+            }
+        });
+    });
+
+    // Fix to un-block filemanager load more
+    setTimeout(function() {
+        $form.find(":input[name='account']").trigger("change")
+    }, 100);
+
+
+
+    /**
+     * Emoji Area (Caption & First Comment)
+     */
     // Init. emoji area
-    var emoji = $form.find(".post-caption").emojioneArea({
+    var emoji = $form.find(".caption, .first-comment").emojioneArea({
         saveEmojisAs      : "unicode",
         imageType         : "svg",
         pickerPosition: 'bottom',
@@ -28,7 +64,7 @@ NextPost.Post = function()
     // Disable drag-drop content in emoji area for input filtering
     emoji[0].emojioneArea.on("drop", function(obj, event) {
         if (!$caption) {
-            $caption = $form.find(".emojionearea.post-caption .emojionearea-editor");
+            $caption = $form.find(".emojionearea.caption .emojionearea-editor");
         }
         event.preventDefault();
     });
@@ -47,7 +83,7 @@ NextPost.Post = function()
     // Caption live preview
     emoji[0].emojioneArea.on("paste keyup input emojibtn.click", function() {
         if (!$caption) {
-            $caption = $form.find(".emojionearea.post-caption .emojionearea-editor");
+            $caption = $form.find(".emojionearea.caption .emojionearea-editor");
         }
         $caption_preview.html($caption.html()); 
         _linky();
@@ -63,6 +99,262 @@ NextPost.Post = function()
 
     // Init. caption preview
     _linky();
+
+
+
+    /**
+     * Search for hashtags and people in caption/first-comment fields
+     * and locations in location field
+     */
+
+    /**
+     * Caret (selection) position in the search inputs
+     * @type {Object}
+     */
+    var caret = {
+        start: 0,
+        end: 0
+    }
+
+    /**
+     * jQuery reference to the search results element
+     * @type {$}
+     */
+    var $search_results = $form.find(".search-results");
+
+    /**
+     * jQuery reference to the active search input
+     */
+    var $active_search_input;
+
+    /**
+     * XMLHttpRequest
+     *
+     * Handler for XMLHttpRequest. This will be used cancel/abort 
+     * the ajax requests when needed. This is a workaround for jQuery 3+
+     * As of jQuery 3, the ajax method returns a promise 
+     * without extra methods (like abort). So ajax_handler.abort() is invalid
+     * in jQuery 3+
+     */
+    var search_xhr;
+
+
+    /**
+     * Search input value just before sending search request
+     * Will not be used for location search input
+     */
+    var search_input_val;
+
+    /**
+     * Search word at the caret position
+     * Will not be used for location search input
+     */
+    var search_query;
+
+
+    /**
+     * Timer placeholder for the timeout between search requests
+     */
+    var search_timer;
+
+    /**
+     * Cache for search response
+     */
+    var search_cache = {};
+
+
+    /**
+     * Search and get results
+     * @return {void} 
+     */
+    var getResults = function()
+    {
+        var account_id = $form.find(":input[name='account']").val();
+        var cache_key = account_id + search_query;
+
+        if (search_xhr) {
+            // Abort previous ajax request
+            search_xhr.abort();
+        }
+
+        if (search_timer) {
+            clearTimeout(search_timer);
+        }
+
+        if (search_cache[cache_key]) {
+            $search_results.html("<p></p>");
+            $search_results.find("p").text(__("Searching for %s").replace("%s", search_query));
+            $search_results.removeClass("none");
+            
+            parseSearchResponse(search_cache[cache_key]);
+            return true;
+        }
+
+        search_timer = setTimeout(function() {
+            search_xhr = new window.XMLHttpRequest();
+            $.ajax({
+                url: $form.data("url"),
+                type: 'POST',
+                dataType: 'jsonp',
+                cache: true,
+                data: {
+                    action: "search",
+                    account_id: account_id,
+                    q: search_query
+                },
+                xhr: function() {
+                    return search_xhr;
+                },
+                beforeSend: function() {
+                    $search_results.html("<p></p>");
+                    $search_results.find("p").text(__("Searching for %s").replace("%s", search_query));
+                    $search_results.removeClass("none");
+                },
+                error: function() {
+                    $search_results.html("").addClass("none");
+                },
+                success: function(resp) {
+                    parseSearchResponse(resp);
+                    search_cache[cache_key] = resp;
+                }
+            });
+        }, 200);
+    }
+
+    var parseSearchResponse = function(resp) 
+    {
+        if (resp.result == 1) {
+            $search_results.html("");
+
+            for (var i = 0; i < resp.items.length; i++) {
+                var r = resp.items[i];
+                var $r = $("<a href='javascript:void(0)' class='item'></a>");
+
+                var value = r.value;
+                if (r.type == "hashtag") {
+                    value = "#"+value;
+                } else if (r.type == "people") {
+                    value = "@"+value;
+                }
+
+                $r.text(value);
+                $r.data("value", value);
+
+                if (r.data.location) {
+                    // full location object (serialized)
+                    $r.data("location", r.data.location);
+                }
+
+                if (r.data.sub) {
+                    $r.append("<span class='sub'></span>");
+                    $r.find(".sub").text(r.data.sub);
+                }
+
+                $r.appendTo($search_results);
+            }
+
+            if ($search_results.find(".item").length > 3) {
+                $search_results.find(".item").slice(3).addClass("none");
+                $search_results.append('<a href="javascript:void(0)" class="view-all">'+__("+%s more").replace("%s", $search_results.find(".item").length - 3)+'</a>')
+            }
+        } else {
+            $search_results.html("").addClass("none");
+        }
+    }
+
+
+    /**
+     * Perform search for hashtags and people 
+     * in the caption and first-comment fields
+     */
+    $form.find(".caption, .first-comment").each(function() {
+        var selector = ".emojionearea."+($(this).hasClass("caption") ? "caption" : "first-comment")+" .emojionearea-editor";
+
+        this.emojioneArea.on("keyup", function() {
+            var _this = this;
+            $active_search_input = $form.find(selector);
+            caret = getCaretPosition($active_search_input[0]);
+
+            var result = /\S+$/.exec(_this.getText().slice(0, caret.end));
+            search_query = result ? result[0] : null;
+            search_input_val = _this.getText();
+
+            $search_results.insertAfter($active_search_input.parents(".tabcontents"));
+
+            if (search_query && search_query.length > 1 && (search_query[0] == "#" || search_query[0] == "@") && caret.start == caret.end) {
+                getResults();
+            } else {
+                $search_results.addClass("none");
+            }
+        });
+
+        this.emojioneArea.on("@picker.show", function() {
+            $search_results.html("").addClass("none");
+        });
+    });
+
+
+    $form.find(":input[name='location-search']").on("keyup", function() {
+        if ($(this).prop("readonly")) {
+            return false;
+        }
+
+        $active_search_input = $(this);
+        $search_results.insertAfter($active_search_input.parent());
+
+        search_query = $active_search_input.val();
+        if (search_query[0] == "#" || search_query[0] == "@") {
+            search_query = search_query.slice(1);
+        }
+
+        if (search_query && search_query.length > 1) {
+            getResults();
+        } else {
+            $search_results.addClass("none");
+        }
+    });
+
+
+
+
+
+    // Select an item from the results
+    $search_results.on("click", ".item", function() {
+        var value = $(this).data("value");
+        var location = $(this).data("location") ? $(this).data("location") : null;
+
+        if ($active_search_input.parent().hasClass('caption')) {
+            var before_caret = search_input_val.slice(0, caret.end - (search_query ? search_query.length : 0));
+            var after_caret = search_input_val.slice(caret.end);
+
+            $form.find(".caption")[0].emojioneArea.setText(before_caret+value+after_caret).trigger("paste");
+        } else if ($active_search_input.parent().hasClass('first-comment')) {
+            var before_caret = search_input_val.slice(0, caret.end - (search_query ? search_query.length : 0));
+            var after_caret = search_input_val.slice(caret.end);
+
+            $form.find(".first-comment")[0].emojioneArea.setText(before_caret+value+after_caret).trigger("paste");
+        } else {
+            $form.find(".js-enable-location-search").removeClass("none");
+            $form.find(":input[name='location-search']").val(value).prop("readonly", true);
+            $form.find(":input[name='location']").val(location);
+        }
+
+        $search_results.addClass("none");
+    });
+
+    $form.find(".js-enable-location-search").on("click", function() {
+        $form.find(":input[name='location-search']").val("").prop("readonly", false);
+        $form.find(":input[name='location']").val("");
+        $form.find(".js-enable-location-search").addClass("none");
+    })
+
+
+    // View all search results
+    $search_results.on("click", ".view-all", function() {
+        $search_results.find(".item").removeClass("none");
+        $(this).remove();
+    });
+
 
     
 
@@ -81,9 +373,16 @@ NextPost.Post = function()
 
 
 
+    // Toggle advanced settings
+    $form.find(".advanced-settings-toggler").on("click", function() {
+        $form.find(".advanced-settings").toggleClass('active');
+    })
+
+
+
 
     // Post type changes
-    $form.find(".post-types label").on("click", function(e) {
+    $form.find(".types label").on("click", function(e) {
         if (!$(this).find(":input").is(":checked")) {
             $(this).find(":input").prop("checked", true).trigger("change");
         }
@@ -124,6 +423,14 @@ NextPost.Post = function()
                     $preview.find(".preview-media--timeline").html("<div class='placeholder'></div>");
                 }
             }, 200);
+        }
+
+        if (type == "story") {
+            $form.find(".tabs .emojionearea").addClass('disabled');
+            $form.find(":input[name='location-search']").prop("disabled", true);
+        } else {
+            $form.find(".tabs .emojionearea").removeClass('disabled');
+            $form.find(":input[name='location-search']").prop("disabled", false);
         }
     });
 
@@ -296,24 +603,24 @@ NextPost.Post = function()
     filemanager.setOption("onUpload", function($file) {
         if ($(window).width() <= 600) {
             filemanager.selectFile($file);
-            $(".mobile-uploader-result").stop().fadeOut();
+            $(".mobile-uploader .result").stop().fadeOut();
         }
     });
 
     filemanager.setOption("onBeforeUpload", function() {
         if ($(window).width() <= 600) {
-            $(".mobile-uploader-result").html(__("Uploading...")).stop().fadeIn();
+            $(".mobile-uploader .result").html(__("Uploading...")).stop().fadeIn();
         }
     });
 
     filemanager.setOption("onNotificationAdd", function(msg) {
         if ($(window).width() <= 600) {
-            $(".mobile-uploader-result").html(msg).stop().fadeIn();
+            $(".mobile-uploader .result").html(msg).stop().fadeIn();
         }
     });
 
     filemanager.setOption("onNotificationHide", function() {
-        $(".mobile-uploader-result").stop().fadeOut();
+        $(".mobile-uploader .result").stop().fadeOut();
     });
 
 
@@ -493,7 +800,6 @@ NextPost.Post = function()
     // Submit form
     $form.on("submit", function() {
         var data = {};
-        var submitable = true;
 
         data.action = "post";
         data.type = $form.find(":input[name='type']:checked").val();
@@ -504,13 +810,17 @@ NextPost.Post = function()
             media_ids.push(file.id);
         });
         data.media_ids = media_ids.join();
+        data.remove_media = $form.find(":input[name='remove-media']").is(":checked") ? 1 : 0;
         
-        data.caption = emoji[0].emojioneArea.getText();
-        data.accounts = $form.find(":input[name='accounts']").val();
+        data.caption = $form.find(".caption")[0].emojioneArea.getText();
+        data.first_comment = $form.find(".first-comment")[0].emojioneArea.getText();
+        data.account = $form.find(":input[name='account']").val();
         data.is_scheduled = $form.find(":input[name='schedule']").is(":checked") ? 1 : 0;
-        data.schedule_date = $form.find(":input[name='schedule']").is(":checked") 
+        data.schedule_date = data.is_scheduled 
                            ? $form.find(":input[name='schedule-date']").val() : 0;
         data.user_datetime_format = $form.find(":input[name='schedule-date']").data("user-datetime-format");
+        data.location_label = $form.find(":input[name='location-search']").val();
+        data.location_object = $form.find(":input[name='location']").val();
 
         if (data.type == "album" && media_ids.length < 2) {
             NextPost.DisplayFormResult($form, "error", __("Please select at least 2 media album post."));
@@ -521,15 +831,13 @@ NextPost.Post = function()
         } else if (data.type == "timeline" && media_ids.length != 1) {
             NextPost.DisplayFormResult($form, "error", __("Please select one media for post."));
             return false;
-        } else if (!data.accounts || data.accounts.length < 1) {
-            NextPost.DisplayFormResult($form, "error", __("Please select at least one Instagram account."));
+        } else if (!data.account) {
+            NextPost.DisplayFormResult($form, "error", __("Please select an Instagram account to post."));
             return false;
         }
 
 
-
         $("body").addClass("onprogress");
-
         $.ajax({
             url: $form.data("url") + "/" + $form.data("post-id"),
             type: 'POST',
@@ -541,99 +849,34 @@ NextPost.Post = function()
             },
 
             success: function(resp) {
-                if (typeof resp.result == undefined){
-                    NextPost.DisplayFormResult($form, "error", __("Oops! An error occured. Please try again later!"));
-                } else if(resp.result == 1 || resp.result == -1 || resp.result == 2) {
-                    if (resp.result == 1) {
-                        $form.find(".form-result").html("<div class='success'><span class='sli sli-check icon'></span> "+resp.msg+"</div>");
-                        $form.data("post-id", "");
-                    } else if (resp.result == -1) {
-                        $form.find(".form-result").html("<div class='error'><span class='sli sli-close icon'></span> "+resp.msg+"</div>");
-                    } else {
-                        $form.data("post-id", "");
-                        $form.find(".form-result").html("<div class='info'><span class='sli sli-info icon'></span> "+resp.msg+"</div>");
-                    }
-                    
-                    if (typeof resp.details != "undefined" && resp.details.length > 0) {
-                        $form.find(".form-result").append("<div class='form-result-details'></div>");
-
-                        for (var i = 0; i < resp.details.length; i++) {
-                            var r = resp.details[i];
-
-                            $d = $("<a />");
-                            $d.attr("href", r.url);
-                            $d.append("<span class='username'></span>");
-                            $d.find(".username").text(r.username);
-
-                            if (r.type == "success") {
-                                $d.append("<span class='icon sli sli-like color-success'></span>");
-                            } else {
-                                $d.append("<span class='icon sli sli-dislike color-danger'></span>");
-                            }
-
-                            if (r.msg) {
-                                var $temp = $("<div/>");
-                                    $temp.html(r.msg);
-
-                                var file_found = false;
-                                var $item;
-                                if (r.type == "fail" && $temp.find("a.file-link").length == 1) {
-                                    var filename = $temp.find("a.file-link").data("file");
-
-                                    $mini_preview.find(".item").each(function(index, el) {
-                                        if ($(this).data("file").filename == filename) {
-                                            $item = $(this);
-
-                                            $item.addClass("item--invalid");
-                                            file_found = true;
-                                            return false;
-                                        }
-                                    });
-                                }
-
-                                var title = "<div style='max-width: 260px; font-size:13px; line-height:18px;'>"+r.msg+"</div>";
-                                if (file_found) {
-                                    $item.attr("title", title);
-                                    $item.addClass("tippy");
-                                    $item.attr({
-                                        "data-position": "top",
-                                        "data-interactive": true,
-                                        "data-animatefill": false,
-                                        "data-theme": "light"
-                                    });
-                                } else {
-                                    $d.attr("title", title);
-                                    $d.addClass("tippy");
-                                    $d.attr({
-                                        "data-position": "top",
-                                        "data-interactive": true,
-                                        "data-animatefill": false,
-                                        "data-theme": "light"
-                                    });
-                                }
-                            }
-
-                            if (resp.details.length > 1) {
-                                $d.attr("target", "_blank");
-                            }
-
-                            if (resp.details.length > 1) {
-                                // Don't single account link
-                                // Because error message is already displayed 
-                                // main response. Failed single posts
-                                // are being deleted automatically
-                                $form.find(".form-result-details").append($d);
-                            }
-                        }
-
-                        NextPost.Tooltip();
-                    }
+                if(resp.result == 1) {
+                    $form.find(".form-result").html("<div class='success'><span class='sli sli-check icon'></span> "+resp.msg+"</div>");
+                    $form.data("post-id", "");
 
                     clearTimeout(__form_result_timer);
                     $form.find(".form-result").stop(true).fadeIn();
                     $("html, body").animate({
                         scrollTop: $form.find(".form-result").offset().top - 85 + "px"
                     });
+
+
+                    if (!data.is_scheduled && data.remove_media) {
+                        // Remove selected media files from the DOM,
+                        // Files are already removed in the backend
+                        $page.find(".ofm-file").each(function() {
+                            var $file = $(this);
+                            if ($file.hasClass('selected')) {
+                                filemanager.unselectFile($file);
+                                $file.remove();
+                            }
+                        });
+
+                        filemanager.checkNoFiles();
+
+                        $preview.find(".preview-media--timeline").html("<div class='placeholder'></div>");
+                        $preview.find(".img, video").remove();
+                        $mini_preview.addClass('droppable');
+                    }
                 } else {
                     var msg = resp.msg || __("Oops! An error occured. Please try again later!");
                     NextPost.DisplayFormResult($form, "error", msg);

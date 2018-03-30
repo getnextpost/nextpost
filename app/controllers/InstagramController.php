@@ -11,6 +11,9 @@ class InstagramController extends Controller
      */
     public static function publish($Post)
     {   
+        // Create a new instance of Emojione Client
+        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
+
         // Check availability
         if (!$Post->isAvailable()) {
             // Probably post has been removed manually
@@ -36,7 +39,6 @@ class InstagramController extends Controller
             // to this controller is in responsibility of PostController
             // 
             // Data has been modified by external factors
-
             $msg = __("Post type is not valid!");
             $Post->set("status", "failed")
                  ->set("data", $msg)
@@ -65,6 +67,7 @@ class InstagramController extends Controller
                  ->update($msg);
             throw new Exception($msg);
         }
+
         if ($Account->get("login_required")) {
             $msg = __("Re-login required for %s", $Account->get("username"));
             $Post->set("status", "failed")
@@ -73,10 +76,11 @@ class InstagramController extends Controller
             throw new Exception($msg);
         }
 
+
         // Check media ids
         $user_files_dir = ROOTPATH . "/assets/uploads/" . $User->get("id");
         $media_ids = explode(",", $Post->get("media_ids"));
-        foreach ($media_ids as $i => $id) {
+        foreach ($media_ids as $i => &$id) {
             if ((int)$id < 1) {
                 unset($media_ids[$i]);
             } else {
@@ -89,26 +93,20 @@ class InstagramController extends Controller
                ->whereIn("id", $media_ids);
         $res = $query->get();
 
-        $valid_media_ids = [];
+        $media_ids = [];
         $media_data = [];
         foreach ($res as $m) {
             $ext = strtolower(pathinfo($m->filename, PATHINFO_EXTENSION));
 
             if (file_exists($user_files_dir."/".$m->filename) &&
                 in_array($ext, ["jpeg", "jpg", "png", "mp4"])) {
-                $valid_media_ids[] = $m->id;
+                $media_ids[] = $m->id;
                 $media_data[$m->id] = $m;
             }
         }
 
-        foreach ($media_ids as $i => $id) {
-            if (!in_array($id, $valid_media_ids)) {
-                unset($media_ids[$i]);
-            }
-        }
-
         if ($type == "album" && count($media_ids) < 2) {
-            $msg = __("At least 2 photo or video is required for the album post.");
+            $msg = __("At least 2 media file is required for the album post.");
             $Post->set("status", "failed")
                  ->set("data", $msg)
                  ->update();
@@ -143,6 +141,15 @@ class InstagramController extends Controller
         }
 
         // Check user permissions
+        $permission_errors = [
+            "settings.post_types.timeline_video" => __("You don't have a permission for video posts."),
+            "settings.post_types.story_video" => __("You don't have a permission for story videos."),
+            "settings.post_types.album_video" => __("You don't have a permission for videos in album."),
+            "settings.post_types.timeline_photo" => __("You don't have a permission for photo posts."),
+            "settings.post_types.story_photo" => __("You don't have a permission for story photos."),
+            "settings.post_types.album_photo" => __("You don't have a permission for photos in album.")
+        ];
+
         foreach ($media_ids as $id) {
             $media = $media_data[$id];
             $ext = strtolower(pathinfo($media->filename, PATHINFO_EXTENSION));
@@ -168,15 +175,6 @@ class InstagramController extends Controller
             }
 
             if (!$User->get($permission)) {
-                $permission_errors = [
-                    "settings.post_types.timeline_video" => __("You don't have a permission for video posts."),
-                    "settings.post_types.story_video" => __("You don't have a permission for story videos."),
-                    "settings.post_types.album_video" => __("You don't have a permission for videos in album."),
-                    "settings.post_types.timeline_photo" => __("You don't have a permission for photo posts."),
-                    "settings.post_types.story_photo" => __("You don't have a permission for story photos."),
-                    "settings.post_types.album_photo" => __("You don't have a permission for photos in album.")
-                ];
-
                 if (isset($permission_errors[$permission])) {
                     $msg = $permission_errors[$permission];
                 } else {
@@ -203,15 +201,27 @@ class InstagramController extends Controller
         }
 
 
-
-        // Caption
-        $Emojione = new \Emojione\Client(new \Emojione\Ruleset());
+        // Caption & First comment
         $caption = $Emojione->shortnameToUnicode($Post->get("caption"));
         $caption = mb_substr($caption, 0, 2200);
+
+        $first_comment = $Emojione->shortnameToUnicode($Post->get("first_comment"));
+        $first_comment = mb_substr($first_comment, 0, 2200);
 
         // Check spintax permission
         if ($User->get("settings.spintax")) {
             $caption = Spintax::process($caption);
+            $first_comment = Spintax::process($first_comment);
+        }
+
+
+        // Location
+        $location = null;
+        if ($Post->get("location.object")) {
+            $location = @unserialize($Post->get("location.object"));
+            if (!$location || !($location instanceof \InstagramAPI\Response\Model\Location)) {
+                $location = null;
+            }
         }
 
 
@@ -221,21 +231,23 @@ class InstagramController extends Controller
                 $ext = strtolower(pathinfo($media->filename, PATHINFO_EXTENSION));
                 $file_path = $user_files_dir."/".$m->filename;
 
+                $metadata = [];
+                if ($caption) {
+                    $metadata["caption"] = $caption;
+                }
+
+                if ($location) {
+                    $metadata["location"] = $location;
+                }
+
                 if (in_array($ext, ["mp4"])) {
-                    if (!isVideoExtenstionsLoaded()) {
-                        $msg = __("It's not possible to post video files!");
-                        $Post->set("status", "failed")
-                             ->set("data", $msg)
-                             ->update();
-                        throw new Exception($msg);
-                    }
-                    $resp = $Instagram->timeline->uploadVideo($file_path, ["caption" => $caption]);
+                    $resp = $Instagram->timeline->uploadVideo($file_path, $metadata);
                 } else {
-                    $img = new \InstagramAPI\MediaAutoResizer($file_path, [
+                    $img = new \InstagramAPI\Media\Photo\InstagramPhoto($file_path, [
                         "targetFeed" => \InstagramAPI\Constants::FEED_TIMELINE,
-                        "operation" => \InstagramAPI\MediaAutoResizer::CROP
+                        "operation" => \InstagramAPI\Media\InstagramMedia::CROP
                     ]);
-                    $resp = $Instagram->timeline->uploadPhoto($img->getFile(), ["caption" => $caption]);
+                    $resp = $Instagram->timeline->uploadPhoto($img->getFile(), $metadata);
                 }
             } else if ($type == "story") {
                 $media = $media_data[$media_ids[0]];
@@ -243,22 +255,13 @@ class InstagramController extends Controller
                 $file_path = $user_files_dir."/".$m->filename;
 
                 if (in_array($ext, ["mp4"])) {
-                    if (!isVideoExtenstionsLoaded()) {
-                        $msg = __("It's not possible to post video files!");
-                        $Post->set("status", "failed")
-                             ->set("data", $msg)
-                             ->update();
-                        throw new Exception($msg);
-                    }
-                    $resp = $Instagram->story->uploadVideo($file_path, ["caption" => $caption]);
+                    $resp = $Instagram->story->uploadVideo($file_path);
                 } else {
-                    $img = new \InstagramAPI\MediaAutoResizer($file_path, [
+                    $img = new \InstagramAPI\Media\Photo\InstagramPhoto($file_path, [
                         "targetFeed" => \InstagramAPI\Constants::FEED_STORY,
-                        "operation" => \InstagramAPI\MediaAutoResizer::CROP,
-                        "minAspectRatio" => \InstagramAPI\MediaAutoResizer::BEST_MIN_STORY_RATIO,
-                        "maxAspectRatio" => \InstagramAPI\MediaAutoResizer::BEST_MAX_STORY_RATIO
+                        "operation" => \InstagramAPI\Media\InstagramMedia::CROP
                     ]);
-                    $resp = $Instagram->story->uploadPhoto($img->getFile(), ["caption" => $caption]);
+                    $resp = $Instagram->story->uploadPhoto($img->getFile());
                 }
             } else if ($type == "album") {
                 $album_media = [];
@@ -270,20 +273,13 @@ class InstagramController extends Controller
                     $file_path = $user_files_dir."/".$media->filename;
 
                     if (in_array($ext, ["mp4"])) {
-                        if (!isVideoExtenstionsLoaded()) {
-                            $msg = __("It's not possible to post video files!");
-                            $Post->set("status", "failed")
-                                 ->set("data", $msg)
-                                 ->update();
-                            throw new Exception($msg);
-                        }
                         $media_type = "video";
                     } else {
                         $media_type = "photo";
 
-                        $temp_files_handlers[] = new \InstagramAPI\MediaAutoResizer($file_path, [
+                        $temp_files_handlers[] = new \InstagramAPI\Media\Photo\InstagramPhoto($file_path, [
                             "targetFeed" => \InstagramAPI\Constants::FEED_TIMELINE_ALBUM,
-                            "operation" => \InstagramAPI\MediaAutoResizer::CROP,
+                            "operation" => \InstagramAPI\Media\InstagramMedia::CROP,
                             "minAspectRatio" => 1,
                             "maxAspectRatio" => 1
                         ]);
@@ -296,7 +292,16 @@ class InstagramController extends Controller
                     ];
                 }
 
-                $resp = $Instagram->timeline->uploadAlbum($album_media, ['caption' => $caption]);
+                $metadata = [];
+                if ($caption) {
+                    $metadata["caption"] = $caption;
+                }
+
+                if ($location) {
+                    $metadata["location"] = $location;
+                }
+
+                $resp = $Instagram->timeline->uploadAlbum($album_media, $metadata);
             }
         } catch (Exception $e) {
             $msg = $e->getMessage();
@@ -323,15 +328,36 @@ class InstagramController extends Controller
             throw new Exception($msg);
         }
 
+        if (!$resp->isOk()) {
+            $msg = __("Something went wrong! Couldn't publish the post.");
+            $Post->set("status", "failed")
+                 ->set("data", $msg)
+                 ->update();
+            throw new Exception($msg);
+        }
 
-        
-        $ig_media_code = !empty($resp->media->code) ? $resp->media->code : "";
+
+        $ig_media_code = $resp->getMedia()->getCode();
         $data = [
-            "upload_id" => !empty($resp->upload_id) ? $resp->upload_id : "",
-            "pk" => !empty($resp->media->pk) ? $resp->media->pk : "",
-            "id" => !empty($resp->media->id) ? $resp->media->id : "",
+            "upload_id" => $resp->getUploadId(),
+            "pk" => $resp->getMedia()->getPk(),
+            "id" => $resp->getMedia()->getId(),
             "code" => $ig_media_code
         ];
+
+
+        // Post first comment
+        if ($first_comment && in_array($type, ["timeline", "album"])) {
+            try {
+                $first_comment_resp = $Instagram->media->comment(
+                    $resp->getMedia()->getId(),
+                    $first_comment
+                );
+            } catch (\Exception $e) {
+                $data["first_comment_fail"] = $e->getMessage();
+            }
+        }
+
         $Post->set("status", "published")
              ->set("data", json_encode($data))
              ->set("publish_date", date("Y-m-d H:i:s"))
@@ -391,7 +417,7 @@ class InstagramController extends Controller
         } catch (Exception $e) {
             throw new Exception(__("Encryption error"));
         }
-
+        
 
         // Temporary directory for image and video processing
         $temp_dir = TEMP_PATH;
@@ -400,7 +426,14 @@ class InstagramController extends Controller
         } 
         
         // Setup Instagram Client
-        \InstagramAPI\MediaAutoResizer::$defaultTmpPath = $temp_dir;
+        // Allow web usage
+        // Since mentioned risks has been consider internally,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
+            
+        // Set location for the temporary files 
+        // which are being created during processing the post media files
+        \InstagramAPI\Media\InstagramMedia::$defaultTmpPath = $temp_dir;
         \InstagramAPI\Utils::$defaultTmpPath = $temp_dir;
 
         // Instagram Client
@@ -434,7 +467,7 @@ class InstagramController extends Controller
 
         // Login to instagram
         try {
-            $Instagram->login();
+            $Instagram->login($Account->get("username"), $password);
         } catch (\Exception $e) {
             // Couldn't login to Instagram account
             $msg = $e->getMessage();

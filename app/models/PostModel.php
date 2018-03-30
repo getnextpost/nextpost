@@ -68,7 +68,10 @@
 	    		"user_id" => 0,
 	    		"type" => "",
 	    		"caption" => "",
+	    		"first_comment" => "",
+	    		"location" => "",
 	    		"media_ids" => "",
+	    		"remove_media" => 0,
 	    		"account_id" => 0,
 	    		"is_scheduled" => 0,
 	    		"create_date" => date("Y-m-d H:i:s"),
@@ -103,7 +106,10 @@
 		    		"user_id" => $this->get("user_id"),
 		    		"type" => $this->get("type"),
 		    		"caption" => $this->get("caption"),
+		    		"first_comment" => $this->get("first_comment"),
+		    		"location" => $this->get("location"),
 		    		"media_ids" => $this->get("media_ids"),
+		    		"remove_media" => $this->get("remove_media"),
 		    		"account_id" => $this->get("account_id"),
 		    		"is_scheduled" => $this->get("is_scheduled"),
 		    		"create_date" => $this->get("create_date"),
@@ -136,7 +142,10 @@
 		    		"user_id" => $this->get("user_id"),
 		    		"type" => $this->get("type"),
 		    		"caption" => $this->get("caption"),
+		    		"first_comment" => $this->get("first_comment"),
+		    		"location" => $this->get("location"),
 		    		"media_ids" => $this->get("media_ids"),
+		    		"remove_media" => $this->get("remove_media"),
 		    		"account_id" => $this->get("account_id"),
 		    		"is_scheduled" => $this->get("is_scheduled"),
 		    		"create_date" => $this->get("create_date"),
@@ -186,6 +195,67 @@
 
 		    $this->set("id", $new_id);
 		    return true;
+	    }
+
+
+	    /**
+	     * Removes atatched media files to the post
+	     * only if the media file is not required for any other unpublished post
+	     * @return [type] [description]
+	     */
+	    public function removeMedia()
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return false;
+	    	}
+
+	    	$media_ids = explode(",", $this->get("media_ids"));
+	    	$ids = [];
+	    	foreach ($media_ids as $id) {
+	    		$id = (int)$id;
+
+	    		if ($id < 1) {
+	    			continue;
+	    		}
+
+	    		// Select all posts which use this media file 
+	    		// and not published yet
+	    		$posts = \Controller::model("Posts");
+	    		$posts->whereIn("status", ["scheduled", "publishing", "failed"])
+	    			  ->where("media_ids", "REGEXP", "[[:<:]]".$id."[[:>:]]")
+	    			  ->fetchData();
+
+	    		if ($posts->getTotalCount() > 0) {
+	    			// Media file is required 
+	    			// for some other (unpublished) post(s)
+	    			// Don't remove this file
+	    			continue;
+	    		}
+
+	    		// It's safe to remove the media file
+	    		$ids[] = $id;
+	    	}
+
+	    	if (count($ids) < 0) {
+	    		return false;
+	    	}
+
+    		// Get media data before removing it
+    		$resp = DB::table(TABLE_PREFIX.TABLE_FILES)
+    		       ->select("*")
+    		       ->whereIn("id", $ids)
+    		       ->get();
+
+    		// Remove media data from the database
+    		DB::table(TABLE_PREFIX.TABLE_FILES)->whereIn("id", $ids)
+    		                                   ->delete();
+
+			// Remove actual file(s)
+    		foreach ($resp as $r) {
+    			@unlink (ROOTPATH."/assets/uploads/".$r->user_id."/".$r->filename);
+    		}
+
+    		return true;
 	    }
 	}
 	

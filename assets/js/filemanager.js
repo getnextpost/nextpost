@@ -259,22 +259,6 @@
 
 
         /**
-         * Check the number of retreived files and toggles nofiles 
-         * @return {self}
-         */
-        var _checkNoFiles = function()
-        {
-            if (!internal.retrieved_files_count || internal.retrieved_files_count < 1) {
-                $nofiles.stop(true).fadeIn(500);
-            } else {
-                $nofiles.stop(true).hide();
-            }
-
-            return plugin;
-        };
-
-
-        /**
          * Adds file to the upload queue
          * @param {mixed} file 
          */
@@ -344,7 +328,7 @@
                         internal.total_files_count++;
                         internal.retrieved_files_count++;
 
-                        _checkNoFiles();
+                        plugin.checkNoFiles();
 
                         respdata.file.autoselect = $file_ref.data("autoselect") ? true : false;
                         var $newfile = plugin.addFile(respdata.file, $file_ref);
@@ -366,7 +350,7 @@
 
                         internal.is_upload_queue_processing = false;
                         internal.upload_queue.shift();
-                        _checkNoFiles();
+                        plugin.checkNoFiles();
                         _processUploadQueue();
 
                     },
@@ -650,8 +634,8 @@
 
                 $element.removeClass('onprogress');
                 if (internal.total_files_count < 1) {
-                    _checkNoFiles();
-                    $loadmore.hide();
+                    plugin.checkNoFiles();
+                    $loadmore.addClass('none');
                 } else {
                     $loadmore.find("a").trigger("click");
                 }
@@ -700,6 +684,26 @@
 
 
         /**
+         * Check the number of retreived files and toggles nofiles 
+         * @return {self}
+         */
+        plugin.checkNoFiles = function()
+        {
+            if (!internal.retrieved_files_count || internal.retrieved_files_count < 1 || $files.find(".ofm-file").length < 1) {
+                if ($loadmore.hasClass('none')) {
+                    $nofiles.stop(true).fadeIn(500);
+                } else {
+                    $loadmore.find("a").trigger("click");
+                }
+            } else {
+                $nofiles.stop(true).hide();
+            }
+
+            return plugin;
+        };
+
+
+        /**
          * Retrieve files from backend
          * @param  {integer} start 
          * @param  {integer} limit 
@@ -715,11 +719,11 @@
                 internal.retrieved_files_count += respdata.files.length;
 
                 plugin.addFiles(respdata.files);
-                _checkNoFiles();
+                plugin.checkNoFiles();
 
                 $loadmore.removeClass('onprogress');
                 if (internal.retrieved_files_count >= internal.total_files_count) {
-                    $loadmore.hide();
+                    $loadmore.addClass('none');
                 }
 
                 if (typeof plugin.settings.onRetrieve === "function") {
@@ -768,7 +772,7 @@
                     internal.total_files_count--;
                     internal.retrieved_files_count--;
 
-                    _checkNoFiles();
+                    plugin.checkNoFiles();
                     plugin.unselectFile($_file);
 
                     $_file.stop(true).fadeOut(200, function() {

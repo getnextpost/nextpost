@@ -299,13 +299,16 @@ textarea.input{
     margin-bottom: 25px;
     
     text-align: center;
-}
-.ofm-loadmore.onprogress {
-    opacity: 0.2;
 
-    >a {
-        cursor: default;
-        background-color: $color-light;
+    &.none { display: none; }
+
+    &.onprogress {
+        opacity: 0.2;
+
+        >a {
+            cursor: default;
+            background-color: $color-light;
+        }
     }
 }
 

@@ -25,7 +25,7 @@
         'Please select at least 2 media album post.': '<?= js_str_format(__("Please select at least 2 media album post.")) ?>',
         'Please select one media for story post.': '<?= js_str_format(__("Please select one media for story post.")) ?>',
         'Please select one media for post.': '<?= js_str_format(__("Please select one media for post.")) ?>',
-        'Please select at least one Instagram account.': '<?= js_str_format(__("Please select at least one Instagram account.")) ?>',
+        'Please select an Instagram account to post.': '<?= js_str_format(__("Please select an Instagram account to post.")) ?>',
         'Oops! An error occured. Please try again later!': '<?= js_str_format(__("Oops! An error occured. Please try again later!")) ?>',
         'Use the TAB key to insert emoji faster': '<?= js_str_format(__('Use the TAB key to insert emoji faster')) ?>',
         'Total Posts': '<?= js_str_format(__("Total Posts")) ?>',
@@ -35,7 +35,9 @@
         'Do you really want to cancel automatic payments?': '<?= js_str_format(__("Do you really want to cancel automatic payments?")) ?>',
         'Yes, cancel automatic payments': '<?= js_str_format(__("Yes, cancel automatic payments")) ?>',
         'No': '<?= js_str_format(__("No")) ?>',
-        'Verification': '<?= js_str_format(__("Verification")) ?>'
+        'Verification': '<?= js_str_format(__("Verification")) ?>',
+        'Searching for %s': '<?= js_str_format(__("Searching for %s...")) ?>',
+        '+%s more': '<?= js_str_format(__("+%s more")) ?>'
     };
 
     $.fn.datepicker.language['<?= ACTIVE_LANG ?>'] = {
