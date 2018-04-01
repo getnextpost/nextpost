@@ -92,6 +92,15 @@ class Instagram implements ExperimentsInterface
      */
     public static $allowDangerousWebUsageAtMyOwnRisk = false;
 
+
+    /**
+     * Set this value to false for the recent 
+     * logins. This is required to use this API
+     * in a webpage for consecutive
+     * @var boolean
+     */
+    public static $sendLoginFlow = true;
+
     /**
      * UUID.
      *
@@ -513,6 +522,10 @@ class Instagram implements ExperimentsInterface
             return $response;
         }
 
+        if (!self::$sendLoginFlow) {
+            return NULL;
+        }
+
         // Attempt to resume an existing session, or full re-login if necessary.
         // NOTE: The "return" here gives a LoginResponse in case of re-login.
         return $this->_sendLoginFlow(false, $appRefreshInterval);
@@ -686,21 +699,6 @@ class Instagram implements ExperimentsInterface
         // Must be done last here, so that isMaybeLoggedIn is properly updated!
         // NOTE: If we generated a new device we start a new cookie jar.
         $this->client->updateFromCurrentSettings($resetCookieJar);
-    }
-
-    /**
-     * This is old public setUser method which is protected in this version.
-     * Login state is being internally checked by Nextpost
-     * This is very important to use the API in a webpage in consecutive requests
-     * @param [type] $username [description]
-     * @param [type] $password [description]
-     */
-    public function setUser(
-        $username,
-        $password
-    ) 
-    {
-        return $this->_setUser($username, $password);
     }
 
     /**

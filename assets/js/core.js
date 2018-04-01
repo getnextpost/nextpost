@@ -259,7 +259,7 @@ var NextPost = {};
             $result = $form.find(".form-result")
             submitable = true;
 
-            $form.find(":input.js-required").each(function(){
+            $form.find(":input.js-required").not(":disabled").each(function(){
                 if (!$(this).val()) {
                     $(this).addClass("error");
                     submitable = false;
@@ -1181,6 +1181,11 @@ var NextPost = {};
      */
     NextPost.Account = function()
     {
+        var $form = $("#account form");
+        var resend_seconds;
+        var resend_timer;
+        var $timer = $form.find(".resend-btn .timer");
+
         $(document).ajaxComplete(function(event, xhr, settings) {
             var rx_edit = new RegExp("(\/accounts\/[0-9]+(\/)?)");
             var rx_new = new RegExp("(\/accounts\/new(\/)?)");
@@ -1189,57 +1194,54 @@ var NextPost = {};
                 return;
             }
 
-            if (!xhr.responseJSON.hasOwnProperty("links")) {
+            if (!xhr.responseJSON.hasOwnProperty("twofa_required") ||
+                !xhr.responseJSON.twofa_required) {
                 return;
             }
 
-            if (xhr.responseJSON.links.length == 2) {
-                $.confirm({
-                    title: __("Verification"),
-                    content: xhr.responseJSON.msg,
-                    theme: 'supervan',
-                    animation: 'opacity',
-                    closeAnimation: 'opacity',
-                    buttons: {
-                        sms: {
-                            text: xhr.responseJSON.links[0].label,
-                            btnClass: "small button mr-5",
-                            action: function() {
-                                $("body").addClass("onprogress");
-                                window.location.href = xhr.responseJSON.links[0].uri
-                            }
-                        },
-
-                        email: {
-                            text: xhr.responseJSON.links[1].label,
-                            btnClass: "small button",
-                            action: function() {
-                                $("body").addClass("onprogress");
-                                window.location.href = xhr.responseJSON.links[1].uri
-                            }
-                        }
-                    }
-                });
-            } else {
-                $.confirm({
-                    title: __("Verification"),
-                    content: xhr.responseJSON.msg,
-                    theme: 'supervan',
-                    animation: 'opacity',
-                    closeAnimation: 'opacity',
-                    buttons: {
-                        ok: {
-                            text: xhr.responseJSON.links[0].label,
-                            btnClass: "small button",
-                            action: function() {
-                                $("body").addClass("onprogress");
-                                window.location.href = xhr.responseJSON.links[0].uri
-                            }
-                        }
-                    }
-                });
+            // Clear timeout for form result timer
+            if (__form_result_timer) {
+                clearTimeout(__form_result_timer);
             }
+
+            // Update login form state to 2FA
+            $form.find(":input[name='action']").val("2fa");
+
+            $form.find(".form-result .icon").attr("class", "sli sli-lock icon");
+            $form.find(".js-login").addClass("none");
+            $form.find(".js-login :input").prop("disabled", true);
+
+            $form.find(":input[name='2faid']").val(xhr.responseJSON.identifier)
+            $form.find(".js-2fa").removeClass("none")
+            $form.find(".js-2fa :input").prop("disabled", false);
+
+            $form.find(".resend-btn").addClass("inactive");
+            resend_seconds = 30;
+            $timer.text("(" + $timer.data("text").replace("{seconds}", resend_seconds) + ")");
+
+            if (resend_timer) {
+                clearInterval(resend_timer);
+            }
+            resend_timer = setInterval(function(){
+                resend_seconds--;
+                if (resend_seconds > 0) {
+                    $timer.text("(" + $timer.data("text").replace("{seconds}", resend_seconds) + ")");
+                } else {
+                    $form.find(".resend-btn").removeClass("inactive");
+                    $form.find(".resend-btn .timer").remove();
+                    clearInterval(resend_timer);
+                }
+            }, 1000);
         });
+
+        $form.find(".resend-btn").on("click", function() {
+            if ($(this).hasClass('inactive')) {
+                return true;
+            }
+
+            // Send resend request
+            console.log("Resending...")
+        })
     }
 
 

@@ -57,7 +57,10 @@ class AccountController extends Controller
 
         if (Input::post("action") == "save") {
             $this->save();
+        } else if (Input::post("action") == "2fa") {
+            $this->twofa();
         }
+
         $this->view("account");
     }
 
@@ -69,19 +72,17 @@ class AccountController extends Controller
     private function save()
     {
         $this->resp->result = 0;
-        $Route = $this->getVariable("Route");
+
         $AuthUser = $this->getVariable("AuthUser");
         $Account = $this->getVariable("Account");
         $Settings = $this->getVariable("Settings");
         $IpInfo = $this->getVariable("IpInfo");
 
-        $username = strtolower(Input::post("username"));
-        $password = Input::post("password");
-
-
         // Check if this is new or not
         $is_new = !$Account->isAvailable();
 
+        $username = strtolower(Input::post("username"));
+        $password = Input::post("password");
 
         // Check required data
         if (!$username || !$password) {
@@ -89,14 +90,12 @@ class AccountController extends Controller
             $this->jsonecho();
         }
 
-
-        // Prevent emails as username
-        if (filter_var($username, FILTER_VALIDATE_EMAIL)) {
-            $this->resp->msg = __("Please include username instead of the email.");
+        // Check username syntax
+        if (!preg_match("/^([a-z0-9_]+[a-z0-9\.]){1,30}$/", $username)) {
+            $this->resp->msg = __("Please include a valid username.");
             $this->jsonecho();
         }
 
-        
         // Check username
         $check_username = true;
         if ($Account->isAvailable() && $Account->get("username") == $username) {
@@ -140,6 +139,12 @@ class AccountController extends Controller
         }
 
 
+        // Remove previous session folder to make guarantee full relogin
+        if (file_exists(SESSIONS_PATH."/".$AuthUser->get("id")."/".$username)) {
+            @delete(SESSIONS_PATH."/".$AuthUser->get("id")."/".$username);
+        }   
+
+
         // Encrypt the password
         try {
             $passhash = Defuse\Crypto\Crypto::encrypt($password, 
@@ -150,18 +155,12 @@ class AccountController extends Controller
         }
 
 
-        // Account defaults
-        $Account->set("user_id", $AuthUser->get("id"))
-                ->set("password", $passhash)
-                ->set("proxy", $proxy ? $proxy : "")
-                ->set("login_required", 1);
-        if ($Account->get("username") != $username) {
-            $Account->set("instagram_id", uniqid("instagram_"))
-                    ->set("username", $username);
-        }
-        $Account->save();
+        // Setup Instagram Client
+        // Allow web usage
+        // Since mentioned risks has been consider internally by Nextpost,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
         
-
         $storageConfig = [
             "storage" => "file",
             "basefolder" => SESSIONS_PATH."/".$AuthUser->get("id")."/",
@@ -175,102 +174,66 @@ class AccountController extends Controller
         }
         
         try {
-            $Instagram->setUser($username, $password);
-            $login_resp = $Instagram->login(true);
-        } catch (InstagramAPI\Exception\SettingsException $e) {
-            $this->resp->msg = $e->getMessage();
-            $this->jsonecho();
+            $login_resp = $Instagram->login($username, $password);
 
-            if ($is_new) {
-                $Account->remove();
+            if ($login_resp !== null && $login_resp->isTwoFactorRequired()) {
+                $this->resp->result = 2;
+                $this->resp->twofa_required = true;
+                $this->resp->msg = __(
+                    "Enter the code sent to your number ending in %s", 
+                    $login_resp->getTwoFactorInfo()->getObfuscatedPhoneNumber());
+                $this->resp->identifier = $login_resp->getTwoFactorInfo()->getTwoFactorIdentifier();
+
+                $_SESSION["2FA_".$this->resp->identifier] = [
+                    "username" => $username,
+                    "passhash" => $passhash,
+                    "proxy" => $proxy
+                ];
+
+                $this->jsonecho();
             }
         } catch (InstagramAPI\Exception\CheckpointRequiredException $e) {
-            if ($e->getResponse() && !empty($e->getResponse()->challenge->api_path)) {
-                $iresp = $e->getResponse();
-                $challenge_path = $iresp->challenge->api_path;
-                $parts = explode("/", trim($challenge_path, "/"));
-
-                if (empty($parts[1]) || empty($parts[2])) {
-                    $this->resp->msg = __("Couldn't detect account and/or challenge id");
-                    $this->jsonecho();
-                }
-
-                $instagram_id = $parts[1];
-                $challenge_id = $parts[2];
-
-                try {
-                    $this->checkChallengeTable();
-                } catch (\Exception $e) {
-                    $this->resp->msg = $e->getMessage();
-                    $this->jsonecho();
-                }
-
-                $Challenge = Controller::model("Challenge");
-                $Challenge->set("user_id", $AuthUser->get("id"))
-                          ->set("account_id", $Account->get("id"))
-                          ->set("instagram_id", $instagram_id)
-                          ->set("challenge_id", $challenge_id)
-                          ->save();
-
-                $Account->set("instagram_id", $instagram_id)
-                        ->save();
-
-                $this->resp->result = 2;
-                $this->resp->msg = __("Verification code is required for logging in. <br /> Please select a method to receive the verification code.");
-                $this->resp->links = [
-                    [   
-                        "name" => "sms",
-                        "label" => __("Send via SMS"),
-                        "uri" => APPURL."/accounts/challenge/".$Challenge->get("id").".0.".md5($Challenge->get("id").NP_SALT)
-                    ],
-                    [
-                        "name" => "email",
-                        "label" => __("Send via Email"),
-                        "uri" => APPURL."/accounts/challenge/".$Challenge->get("id").".1.".md5($Challenge->get("id").NP_SALT)
-                    ]
-                ];
-            } else {
-                $this->resp->result = 2;
-                $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint. After approving the login click the button below and your account again.");
-                $this->resp->links = [
-                    [
-                        "name" => "ok",
-                        "label" => __("I approved the login"),
-                        "uri" => APPURL."/accounts/".$Account->get("id")
-                    ]
-                ];
-            }
-
+            $this->resp->result = 2;
+            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\ChallengeRequiredException $e) {
+            $this->resp->result = 2;
+            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\AccountDisabledException $e) {
+            $this->resp->msg = __(
+                "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account.", 
+                "https://help.instagram.com/366993040048856");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\SentryBlockException $e) {
+            $this->resp->msg = __("Your account has been banned from Instagram API for spam behaviour or otherwise abusing.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\IncorrectPasswordException $e) {
+            $this->resp->msg = __("The password you entered is incorrect. Please try again.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\InvalidUserException $e) {
+            $this->resp->msg = __("The username you entered doesn't appear to belong to an account. Please check your username and try again.");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InstagramException $e) {
-            $msg = $e->getMessage();
-            if (strpos($msg, "The password you entered is incorrect") !== false) {
-                $msg = __("The password you entered is incorrect. Please try again.");
-            } else if (strpos($msg, "Please check your username and try again") !== false) {
-                $msg = __("The username you entered doesn't appear to belong to an account. Please check your username and try again.");
+            if ($e->hasResponse()) {
+                $msg = $e->getResponse()->getMessage();
+            } else {
+                $msg = explode(":", $e->getMessage(), 2);
+                $msg = end($msg);
             }
-
-            if ($is_new) {
-                $Account->remove();
-            }
-
             $this->resp->msg = $msg;
             $this->jsonecho();
         } catch (\Exception $e) {
-
-            if ($is_new) {
-                $Account->remove();
-            }
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
             $this->jsonecho();
         }
 
-
-        
-
-        // Save data
-        $Account->set("instagram_id", $Instagram->account_id)
-                ->set("username", $login_resp->logged_in_user->username)
+        $Account->set("user_id", $AuthUser->get("id"))
+                ->set("password", $passhash)
+                ->set("proxy", $proxy ? $proxy : "")
+                ->set("login_required", 0)
+                ->set("instagram_id", $login_resp->getLoggedInUser()->getPk())
+                ->set("username", $login_resp->getLoggedInUser()->getUsername())
                 ->set("login_required", 0)
                 ->save();
 
@@ -295,52 +258,129 @@ class AccountController extends Controller
     }
 
 
-    /**
-     * Check if table exists,
-     * if not then creat
-     * @return null 
-     */
-    private function checkChallengeTable()
+    public function twofa()
     {
-        $table_name = TABLE_PREFIX."challenges";
+        $this->resp->result = 0;
 
-        $pdo = DB::pdo();
-        $stmt = $pdo->prepare("SHOW TABLES LIKE ?");
-        $stmt->execute([$table_name]);
-        if ($stmt->rowCount() > 0) {
-            return true;
+        $AuthUser = $this->getVariable("AuthUser");
+        $Account = $this->getVariable("Account");
+
+        // Check if this is new or not
+        $is_new = !$Account->isAvailable();
+
+        $security_code = Input::post("security-code");
+        $twofaid = Input::post("2faid");
+
+        if (!isset($_SESSION["2FA_".$twofaid]["username"], $_SESSION["2FA_".$twofaid]["passhash"])) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->error_code = "account_invalid_identifier";
+            $this->jsonecho();
+        }
+
+        // These variables have been saved to the session after validation
+        // There is no need to validate them again here.
+        $username = $_SESSION["2FA_".$twofaid]["username"];
+        $passhash = $_SESSION["2FA_".$twofaid]["passhash"];
+        $proxy = empty($_SESSION["2FA_".$twofaid]["proxy"]) 
+               ? null : $_SESSION["2FA_".$twofaid]["proxy"];
+
+
+        // Decrypt the password hash
+        try {
+            $password = \Defuse\Crypto\Crypto::decrypt($passhash, 
+                        \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+        } catch (\Exception $e) {
+            $this->resp->msg = __("Encryption error");
+            $this->jsonecho();
+        }
+
+
+        // Setup Instagram Client
+        // Allow web usage
+        // Since mentioned risks has been consider internally by Nextpost,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
+        
+        $storageConfig = [
+            "storage" => "file",
+            "basefolder" => SESSIONS_PATH."/".$AuthUser->get("id")."/",
+        ];
+
+        $Instagram = new \InstagramAPI\Instagram(false, false, $storageConfig);
+        $Instagram->setVerifySSL(SSL_ENABLED);
+
+        if ($proxy) {
+            $Instagram->setProxy($proxy);
         }
 
         try {
-            $sql = "CREATE TABLE " . $table_name . " ( 
-                `id` INT NOT NULL AUTO_INCREMENT , 
-                `user_id` INT NOT NULL , 
-                `account_id` INT NOT NULL , 
-                `instagram_id` varchar(255) NOT NULL , 
-                `challenge_id` varchar(255) NOT NULL , 
-                `choice` INT NOT NULL , 
-                `resource_expired` BOOLEAN NOT NULL , 
-                `contact_preview` varchar(100) NOT NULL , 
-                `is_sent` BOOLEAN NOT NULL , 
-                `sent_date` DATETIME NOT NULL , 
-                `date` DATETIME NOT NULL , 
-                PRIMARY KEY (`id`)
-            ) ENGINE = InnoDB;";
-
-            $sql .= "ALTER TABLE `".$table_name."` 
-                ADD CONSTRAINT `".uniqid("ibfk_")."` FOREIGN KEY (`user_id`) 
-                REFERENCES `".TABLE_PREFIX.TABLE_USERS."`(`id`) 
-                ON DELETE CASCADE ON UPDATE CASCADE;";
-
-            $sql .= "ALTER TABLE `".$table_name."` 
-                        ADD CONSTRAINT `".uniqid("ibfk_")."` FOREIGN KEY (`account_id`) 
-                        REFERENCES `".TABLE_PREFIX.TABLE_ACCOUNTS."`(`id`) 
-                        ON DELETE CASCADE ON UPDATE CASCADE;";
-
-
-            DB::query($sql);
+            $resp = $Instagram->finishTwoFactorLogin($username, $password, $twofaid, $security_code);
+        } catch (InstagramAPI\Exception\CheckpointRequiredException $e) {
+            $this->resp->result = 2;
+            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\ChallengeRequiredException $e) {
+            $this->resp->result = 2;
+            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\AccountDisabledException $e) {
+            $this->resp->msg = __(
+                "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account.", 
+                "https://help.instagram.com/366993040048856");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\SentryBlockException $e) {
+            $this->resp->msg = __("Your account has been banned from Instagram API for spam behaviour or otherwise abusing.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\InvalidSmsCodeException $e) {
+            $this->resp->msg = __("Please check the security code sent you and try again.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\IncorrectPasswordException $e) {
+            $this->resp->msg = __("The password you entered is incorrect. Please try again.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\InvalidUserException $e) {
+            $this->resp->msg = __("The username you entered doesn't appear to belong to an account. Please check your username and try again.");
+            $this->jsonecho();
+        } catch (InstagramAPI\Exception\InstagramException $e) {
+            if ($e->hasResponse()) {
+                $msg = $e->getResponse()->getMessage();
+            } else {
+                $msg = explode(":", $e->getMessage(), 2);
+                $msg = end($msg);
+            }
+            $this->resp->msg = $msg;
+            $this->jsonecho();
         } catch (\Exception $e) {
-            throw new \Exception(__("Couldn't find or challenges files table"));
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->jsonecho();
         }
+
+        $Account->set("user_id", $AuthUser->get("id"))
+                ->set("password", $passhash)
+                ->set("proxy", $proxy ? $proxy : "")
+                ->set("login_required", 0)
+                ->set("instagram_id", $resp->getLoggedInUser()->getPk())
+                ->set("username", $resp->getLoggedInUser()->getUsername())
+                ->set("login_required", 0)
+                ->save();
+
+
+        // Update proxy use count
+        if ($proxy && $is_system_proxy == true) {
+            $Proxy = Controller::model("Proxy", $proxy);
+            if ($Proxy->isAvailable()) {
+                $Proxy->set("use_count", $Proxy->get("use_count") + 1)
+                      ->save();
+            }
+        }
+
+
+        $this->resp->result = 1;
+        if ($is_new) {
+            $this->resp->redirect = APPURL."/accounts";
+        } else {
+            $this->resp->msg = __("Changes saved!");
+        }
+        $this->jsonecho();
+
     }
 }

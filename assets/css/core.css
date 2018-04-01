@@ -2687,3 +2687,13 @@ nav {
 
 .emojionearea.input {
   padding: 0; }
+
+/**
+ * Account Page
+ */
+#account .resend-btn.inactive {
+  cursor: default;
+  color: #9b9b9b; }
+
+#account .resend-btn .timer {
+  font-size: 10px; }

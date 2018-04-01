@@ -427,7 +427,7 @@ class InstagramController extends Controller
         
         // Setup Instagram Client
         // Allow web usage
-        // Since mentioned risks has been consider internally,
+        // Since mentioned risks has been consider internally by Nextpost,
         // setting this property value to the true is not risky as it's name
         \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
             
@@ -449,24 +449,13 @@ class InstagramController extends Controller
             $Instagram->setProxy($Account->get("proxy"));
         }
 
-        // Set user
-        try {
-            $Instagram->setUser($Account->get("username"), $password);
-        } catch (\Exception $e) {
-            throw new Exception($e->getMessage());
-        }
-
-
-        $last_login_timestamp = strtotime($Account->get("last_login"));
-        if ($last_login_timestamp && $last_login_timestamp + 15 * 60 > time()) {
-            // Recent login, there is no need to re-login
-            return $Instagram;
-        }
-
-
-
         // Login to instagram
         try {
+            $last_login_timestamp = strtotime($Account->get("last_login"));
+            if ($last_login_timestamp && $last_login_timestamp + 15 * 60 > time()) {
+                // Recent login, there is no need to re-send login flow
+                \InstagramAPI\Instagram::$sendLoginFlow = false;
+            }
             $Instagram->login($Account->get("username"), $password);
         } catch (\Exception $e) {
             // Couldn't login to Instagram account
