@@ -65,6 +65,18 @@
 
     color: $color-mid;
 
+    &.small {
+        padding: 10px 0;
+    }
+
+    &.processing {
+        visibility: hidden;
+
+        opacity: 0;
+
+        @include transition($transition);
+    }
+
     img {
         position: absolute;
         top: 0;
@@ -90,7 +102,12 @@ a.field-icon--right:hover {
     color: $color-dark;
 }
 
+.input.onprogress + .field-icon--left.processing,
+.input.onprogress + .field-icon--right.processing {
+    visibility: visible;
 
+    opacity: 1;
+}
 // Labels
 .form-label {
     display: block;
@@ -150,8 +167,8 @@ a.field-icon--right:hover {
     outline: none;
     background-color: #fff;
 
-    @include box-sizing(border-box);
     @include transition(border-color $transition-ease $transition-duration);
+    @include box-sizing(border-box);
 
     &:focus {
         border-color: $color-primary;
@@ -208,8 +225,8 @@ textarea.input {
     outline: none;
     background-color: $color-primary;
 
-    @include box-sizing(border-box);
     @include transition($transition);
+    @include box-sizing(border-box);
 
     &:hover {
         border-color: $color-primary-hover;
@@ -326,8 +343,8 @@ textarea.input {
 
     color: $color-mid;
 
-    @include transition($transition);
     @include user-select(none);
+    @include transition($transition);
 }
 .checkbox:checked + span {
     color: $color-dark;
@@ -429,8 +446,8 @@ textarea.input {
     border-radius: 50%;
     background-color: $color-primary;
 
-    @include transition($transition);
     @include transform(scale(.5));
+    @include transition($transition);
 }
 .radio:checked + span .icon:after {
     visibility: visible;
@@ -467,9 +484,9 @@ textarea.input {
     outline: none;
     background-color: transparent;
 
-    @include transition($transition);
-    @include box-sizing(border-box);
     @include ellipsis;
+    @include box-sizing(border-box);
+    @include transition($transition);
 
     &:hover {
         color: $color-primary;

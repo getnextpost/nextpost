@@ -15,6 +15,8 @@ class DataList
     protected $page_count = null;
     protected $total_count = 0;
     protected $query = null;
+    protected $search_query = null;
+    protected $search_performed = false;
 
     /**
      * Initialize
@@ -158,6 +160,67 @@ class DataList
 
 
     /**
+     * Perform a search
+     * @param  [string] $q Search query
+     * @return self 
+     */
+    public function search($search_query)
+    {
+        $search_query = trim((string)$search_query);
+        if ($search_query) {
+            $this->setSearchQuery($search_query);   
+            $this->searchPerformed(true);
+        }
+
+
+        return $this;
+    }
+
+
+    /**
+     * Set search query string (after processing it in the self::search() method)
+     * Query validation is in responsibility of the self::serch() method
+     * @param [type] $q [description]
+     */
+    protected function setSearchQuery($search_query) 
+    {
+        $this->search_query = $search_query;
+    }
+
+
+    /**
+     * Get processed search query string
+     * @return string|null 
+     */
+    public function getSearchQuery()
+    {
+        return $this->search_query;
+    }
+
+
+    /**
+     * Set the status of the search_performed property
+     * @param  boolean $status 
+     * @return self          
+     */
+    public function searchPerformed($status = true)
+    {
+        $this->search_performed = (bool)$status;
+        return $this;
+    }
+
+
+    /**
+     * Get the status of serch_performed
+     * @return boolean 
+     */
+    public function isSearchPerformed()
+    {
+        return $this->search_performed;
+    }
+
+
+    /**
      * Request data from database
      * @return self
      */
@@ -203,7 +266,7 @@ class DataList
 
 
     /**
-     * Check if inaccessible method is a accessible method in qeury object
+     * Check if inaccessible method is a accessible method in query object
      * @param  string $method Case sensitive name of method
      * @param  mixed $args   
      * @return DataList|Exception

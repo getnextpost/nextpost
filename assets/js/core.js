@@ -413,31 +413,131 @@ var NextPost = {};
     NextPost.AsideList = function()
     {
         // Load content for selected aside list item
-        if ($(".skeleton-aside").length == 1) {
-            $(".skeleton-aside").on("click", ".js-ajaxload-content", function() {
-                var item = $(this).parents(".aside-list-item");
-                var url = $(this).attr("href");
+        $(".skeleton-aside").on("click", ".js-ajaxload-content", function() {
+            var item = $(this).parents(".aside-list-item");
+            var url = $(this).attr("href");
 
-                if (!item.hasClass('active')) {
-                    $(".aside-list-item").removeClass("active");
-                    item.addClass("active");
+            if (!item.hasClass('active')) {
+                $(".aside-list-item").removeClass("active");
+                item.addClass("active");
 
-                    $(".skeleton-aside").addClass('hide-on-medium-and-down');
+                $(".skeleton-aside").addClass('hide-on-medium-and-down');
 
-                    $(".skeleton-content")
-                    .addClass("onprogress")
-                    .removeClass("hide-on-medium-and-down")
-                    .load(url + " .skeleton-content>", function() {
-                        $(".skeleton-content").removeClass('onprogress');
-                    });
+                $(".skeleton-content")
+                .addClass("onprogress")
+                .removeClass("hide-on-medium-and-down")
+                .load(url + " .skeleton-content>", function() {
+                    $(".skeleton-content").removeClass('onprogress');
+                });
+
+                window.history.pushState({}, $("title").text(), url);
+            }
+
+            return false;
+        });
+
+        NextPost.AsideListSearch();
+    }
 
 
-                    window.history.pushState({}, $("title").text(), url);
-                }
+    /**
+     * Search aside list items
+     */
+    NextPost.AsideListSearch = function() 
+    {
+        /**
+         * Previous search query
+         * Don't perform a search if the new search query is 
+         * same as previous one
+         */
+        var prev_search_query;
 
-                return false;
-            })
-        }
+        /**
+         * Timer placeholder for the timeout between search requests
+         */
+        var search_timer;
+
+        /**
+         * XMLHttpRequest
+         *
+         * Handler for XMLHttpRequest. This will be used cancel/abort 
+         * the ajax requests when needed. This is a workaround for jQuery 3+
+         * As of jQuery 3, the ajax method returns a promise 
+         * without extra methods (like abort). So ajax_handler.abort() is invalid
+         * in jQuery 3+
+         */
+        var search_xhr;
+
+        /**
+         * jQuery ref. to the DOM element of the aside search form
+         * @type {[type]}
+         */
+        var $form = $(".skeleton-aside .search-box");
+
+
+        /**
+         * Perform search on keyup on search input
+         */
+        $form.find(":input[name='q']").on("keyup", function() {
+            var _this = $(this);
+            var search_query = $.trim(_this.val());
+
+            if (search_query == prev_search_query) {
+                return true;
+            }
+
+            if (search_xhr) {
+                // Abort previous ajax request
+                search_xhr.abort();
+            }
+
+            if (search_timer) {
+                clearTimeout(search_timer);
+            }
+
+            prev_search_query = search_query;
+            var duration = search_query.length > 0 ? 200 : 0;
+            search_timer = setTimeout(function(){
+                _this.addClass("onprogress");
+
+                $.ajax({
+                    url: $form.attr("action"),
+                    type: $form.attr("method"),
+                    dataType: 'html',
+                    data: {
+                        q: search_query
+                    },
+                    complete: function() {
+                        _this.removeClass('onprogress');
+                    },
+
+                    success: function(resp) {
+                        $resp = $(resp);
+
+                        if ($resp.find(".skeleton-aside .js-search-results").length == 1) {
+                            $(".skeleton-aside .js-search-results")
+                                .html($resp.find(".skeleton-aside .js-search-results").html());
+                        }
+
+                        if (search_query.length > 0) {
+                            $form.addClass("search-performed");
+                        } else {
+                            $form.removeClass("search-performed");
+                        }
+                    }
+                });
+            }, duration);
+        });
+
+
+        /**
+         * Cancel search
+         */
+        $form.find(".cancel-icon").on("click", function() {
+            $form.find(":input[name='q']")
+                .val("")
+                .trigger('keyup');
+        });
     }
 
 

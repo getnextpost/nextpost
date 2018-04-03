@@ -25,7 +25,7 @@ class UsersController extends Controller
 
         // Get Users
         $Users = Controller::model("Users");
-            $Users->where(TABLE_PREFIX.TABLE_USERS.".id", "!=", $AuthUser->get("id"))
+            $Users->search(Input::get("q"))
                   ->setPageSize(20)
                   ->setPage(Input::get("page"))
                   ->orderBy("id","DESC")

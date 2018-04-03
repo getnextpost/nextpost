@@ -1,6 +1,7 @@
 /* Skeleton */
-.skeleton{
+.skeleton {
     position: relative;
+
     margin: 90px 10px 30px 80px;
 }
 
@@ -13,54 +14,104 @@
 .skeleton-content {
     position: relative;
 
-    @include box-sizing(border-box);
+    overflow: auto;
 
     background-color: #fff;
     box-shadow: $section-box-shadow;
 
-    overflow: auto;
+    @include box-sizing(border-box);
+
+    &.onprogress:after {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+
+        width: 100%;
+        height: 100%;
+
+        content: "";
+
+        background: rgba(255,255,255,.95) url("../img/round-loading.svg") center no-repeat;
+        -webkit-background-size: 32px auto;
+                background-size: 32px auto;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: transparent;
+    }
+
+    &:hover::-webkit-scrollbar-thumb {
+        background-color: #b7b7b7;
+    }
 }
+
+
 .skeleton-aside {
     float: left;
     width: 30%;
 }
+
+
 .skeleton-content {
     float: right;
     width: 67%;
+
+    .section-content {
+        max-width: 900px;
+    }
 }
 
-.skeleton-aside.onprogress:after,
-.skeleton-content.onprogress:after {
-    content: ""; 
-    
-    position: absolute; 
-    z-index: 9999;
-    top: 0; 
-    left: 0; 
+.skeleton-aside .search-box {
+    position: sticky;
+    top: 0;
+    z-index: 20;
 
-    width: 100%; 
-    height: 100%;
-    
-    background: rgba(255,255,255,0.95) url("../img/round-loading.svg") center no-repeat;
-    -webkit-background-size: 32px auto;
-    background-size: 32px auto;
+    padding: 10px 20px;
+
+    background-color: $color-light;
+
+    .search-icon {
+        @include transition($transition);
+    }
+
+    .cancel-icon {
+        visibility: hidden;
+
+        opacity: 0;
+
+        @include transition($transition);
+        @include transform(rotateZ(60deg));
+    }
 }
 
+.skeleton-aside .search-box.search-performed {
+    .search-icon {
+        visibility: hidden;
 
-.skeleton-aside::-webkit-scrollbar-thumb,
-.skeleton-content::-webkit-scrollbar-thumb{
-    background-color: transparent;
+        opacity: 0;
+
+        @include transform(rotateZ(-60deg));
+    }
+
+    .cancel-icon {
+        visibility: visible;
+
+        opacity: 1;
+
+        @include transform(rotateZ(0deg));
+    }
 }
 
-.skeleton-aside:hover::-webkit-scrollbar-thumb,
-.skeleton-content:hover::-webkit-scrollbar-thumb{
-    background-color: #b7b7b7;
+.skeleton-aside .search-no-result {
+    font-size: 12px;
+    line-height: 20px;
+
+    text-align: center;
+
+    color: $color-mid;
 }
 
-
-.skeleton-content .section-content {
-    max-width: 900px;
-}
 
 
 @media screen and (max-width: 992px) {
@@ -69,13 +120,13 @@
     }
 
     .skeleton--full {
-        margin: 61px 0 0px;
+        margin: 61px 0 0;
     }
 
     .skeleton-aside,
     .skeleton-content {
+        float: none;
         width: auto;
         height: auto !important;
-        float: none;
     }
 }

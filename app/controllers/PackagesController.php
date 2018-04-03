@@ -25,7 +25,8 @@ class PackagesController extends Controller
 
         // Get packages
         $Packages = Controller::model("Packages");
-            $Packages->setPageSize(10)
+            $Packages->search(Input::get("q"))
+                     ->setPageSize(10)
                      ->setPage(Input::get("page"))
                      ->orderBy("id","DESC")
                      ->fetchData();

@@ -1,13 +1,20 @@
         <div class="skeleton skeleton--full" id="package">
             <div class="clearfix">
                 <aside class="skeleton-aside hide-on-medium-and-down">
-                    <div class="aside-list js-loadmore-content" data-loadmore-id="1"></div>
+                    <?php 
+                        $form_action = APPURL."/packages";
+                        include APPPATH."/views/fragments/aside-search-form.fragment.php"; 
+                    ?>
 
-                    <div class="loadmore pt-20 none">
-                        <a class="fluid button button--light-outline js-loadmore-btn js-autoloadmore-btn" data-loadmore-id="1" href="<?= APPURL."/packages?aid=".$Package->get("id") ?>">
-                            <span class="icon sli sli-refresh"></span>
-                            <?= __("Load More") ?>
-                        </a>
+                    <div class="js-loadmore-content">
+                        <div class="aside-list js-loadmore-content" data-loadmore-id="1"></div>
+
+                        <div class="loadmore pt-20 none">
+                            <a class="fluid button button--light-outline js-loadmore-btn js-autoloadmore-btn" data-loadmore-id="1" href="<?= APPURL."/packages?aid=".$Package->get("id") ?>">
+                                <span class="icon sli sli-refresh"></span>
+                                <?= __("Load More") ?>
+                            </a>
+                        </div>
                     </div>
                 </aside>
 
