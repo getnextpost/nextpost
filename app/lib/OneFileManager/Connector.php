@@ -173,7 +173,7 @@ class Connector
 
 
     /**
-     * Check existanse file data table,
+     * Check existense file data table,
      * Creates table if it is not exist
      * @return [type] [description]
      */

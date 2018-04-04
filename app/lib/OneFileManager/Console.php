@@ -529,9 +529,9 @@ class Console
             if ($width < 320) {
                 unlink($this->manager->getOption("path") . $filename);
                 return Common::error(__("Image is to small!"));
-            } else if ($width > \InstagramAPI\MediaAutoResizer::MAX_WIDTH) {
+            } else if ($width > \InstagramAPI\Media\Photo\PhotoDetails::MAX_WIDTH) {
                 try {
-                    $image->resize(\InstagramAPI\MediaAutoResizer::MAX_WIDTH)
+                    $image->resize(\InstagramAPI\Media\Photo\PhotoDetails::MAX_WIDTH)
                           ->toFile($this->manager->getOption("path") . $filename);
                 } catch (Exception $e) {
                     return Common::error($e->getMessage());
