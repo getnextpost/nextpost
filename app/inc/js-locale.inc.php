@@ -68,6 +68,9 @@
             fileTypeError: '<?= js_str_format(__("File type is not allowed.")) ?>',
             noEnoughVolumeError: '<?= js_str_format(__("There is not enough storage to upload this file")) ?>',
             queueSizeLimit: '<?= js_str_format(__("There are so many files in upload queue. Please try again after current upload queue finishes.")) ?>',
+            deleteMessage: '<?= js_str_format(__("{count} file(s) selected.")) ?>',
+            deleteMessageBtn: '<?= js_str_format(__("Remove?")) ?>',
+            removeSelectionConfirmation: '<?= js_str_format(__("Do you want to remove the selected files? This process can not be undone.")) ?>',
         };
     }
 </script>

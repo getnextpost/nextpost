@@ -315,9 +315,6 @@ NextPost.Post = function()
     });
 
 
-
-
-
     // Select an item from the results
     $search_results.on("click", ".item", function() {
         var value = $(this).data("value");
@@ -356,7 +353,6 @@ NextPost.Post = function()
     });
 
 
-    
 
     // Toggle schedule-post now
     $form.find(":input[name='schedule']").on("change", function() {
@@ -441,6 +437,20 @@ NextPost.Post = function()
         .prop("checked", true)
         .trigger("change");
     }
+
+
+    // Toggle delete mode for the filemanager
+    $page.find(".js-fm-delete-mode").on("click", function() {
+        if (filemanager.getMode() == "delete") {
+            $(this).removeClass("active mdi-delete-empty");
+            filemanager.setMode("normal");
+            $(this).parents(".more").removeClass("visible");
+        } else {
+            filemanager.setMode("delete");
+            $(this).addClass("active mdi-delete-empty");
+            $(this).parents(".more").addClass("visible");
+        }
+    });
 
 
     // Sortable mini preview items
@@ -538,6 +548,10 @@ NextPost.Post = function()
     
     // On file select
     filemanager.setOption("onFileSelect", function($file, selected_files) {
+        if (filemanager.isDeleteMode()) {
+            return false;
+        }
+
         var file = $file.data("file");
 
         if ($mini_preview.find(".item[data-id='"+file.id+"']").length == 0) {
@@ -626,6 +640,10 @@ NextPost.Post = function()
 
     // On file unselect
     filemanager.setOption("onFileUnselect", function($file, selected_files) {
+        if (filemanager.isDeleteMode()) {
+            return false;
+        }
+
         var file = $file.data("file");
 
         $mini_preview.find(".item").each(function() {
@@ -639,11 +657,25 @@ NextPost.Post = function()
     });
 
 
+    // Remove all files from mini preview
+    filemanager.setOption("onModeChange", function(mode) {
+        $mini_preview.find(".item").remove();
+        $preview.find(".preview-media--timeline").html("<div class='placeholder'></div>");
+        $preview.find(".img, video").remove();
+        $mini_preview.addClass('droppable');
+
+        if (filemanager.isDeleteMode()) {
+            $page.find(".ofm-file").draggable("disable");
+        } else {
+            $page.find(".ofm-file").draggable("enable");
+        }
+    });
+
+
     // Unselect file
     $mini_preview.on("click", ".js-close", function(e) {
         var $item = $(this).parents(".item");
         var file = $item.data("file");
-
 
         $item.removeClass('item--active');
         if ($mini_preview.find(".item").length > 1) {

@@ -134,7 +134,7 @@
 
                                 <section class="section hide-on-small-only">
                                     <div class="section-header clearfix">
-                                        <h2 class="section-title"><?= __("Upload Media") ?></h2>
+                                        <h2 class="section-title"><?= __("Media") ?></h2>
 
                                         <div class="section-actions clearfix">
                                             <a class="mdi mdi-laptop icon tippy js-fm-filebrowser" 
@@ -173,6 +173,13 @@
                                                    href="javascript:void(0)"
                                                    title="<?= __("Google Drive") ?>"></a>
                                             <?php endif; ?>
+
+                                            <div class="more clearfix">
+                                                <a class="mdi mdi-delete icon tippy js-fm-delete-mode" 
+                                                   data-size="small"
+                                                   href="javascript:void(0)"
+                                                   title="<?= __("Delete Mode") ?>"></a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -346,7 +353,7 @@
                                                         <span class="icon unchecked">
                                                             <span class="mdi mdi-check"></span>
                                                         </span>
-                                                        <?= __('Remove media') ?>
+                                                        <?= __('Auto remove media') ?>
 
                                                         <span class="tooltip tippy" 
                                                               data-position="top"
@@ -378,7 +385,7 @@
                                         </div>
 
                                         <div class="preview-account clearfix">
-                                            <span class="img"></span>
+                                            <span class="circle"></span>
                                             <span class="lines">
                                                 <span class="line-placeholder" style="width: 47.76%"></span>
                                                 <span class="line-placeholder" style="width: 29.85%"></span>

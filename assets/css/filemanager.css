@@ -120,7 +120,8 @@ textarea.input {
 .ofm-url-form,
 .ofm-files,
 .ofm-nofiles,
-.ofm-dropzone {
+.ofm-dropzone,
+.ofm-delete-message {
   position: absolute;
   top: 0;
   left: 0;
@@ -135,12 +136,11 @@ textarea.input {
 
 .ofm-notification {
   z-index: 9;
-  padding: 10px 25px;
-  height: 50px;
+  padding: 15px 25px;
+  height: 46px;
   font-size: 12px;
   line-height: 16px;
   color: #9b9b9b;
-  cursor: pointer;
   -webkit-transition: all ease 0.2s;
   -moz-transition: all ease 0.2s;
   transition: all ease 0.2s;
@@ -507,3 +507,10 @@ textarea.input {
     .ofm-context-menu > ul a:hover {
       background-color: #3b7cff;
       color: #f5f5f5; }
+
+/**
+ * Delete mode
+ */
+.ofm.ofm-mode-delete .ofm-file.selected .ofm-file-toggle {
+  background-color: #ff3d3d;
+  border-color: #ff3d3d; }

@@ -44,7 +44,7 @@
             // It's for internal use only, for ex: ofm-nofile.png file
             imgAssetsUrl: "./assets/img",
 
-            debug: true,
+            debug: false,
 
             // Will be fired on (after) init
             onInit: function() {},
@@ -81,6 +81,9 @@
             // selectedFiles: internal object of all selected files
             onRemove: function($file, selectedFiles) {},
 
+            // Will be fired after bulk remove
+            onBulkRemove: function(ids) {},
+
             // Will be fired when any file in upload queue
             // has been uploaded successfully
             // $file: jQuery ref. to new added file
@@ -112,7 +115,13 @@
             onNotificationHide: function($notification_box) {},
 
             // Will be fired when double click the $item
-            onDoubleClick: function($file) {}
+            onDoubleClick: function($file) {},
+
+            /**
+             * Will be fired on mode change
+             * @param  {string} mode mode after change [normal|delete]
+             */
+            onModeChange: function(mode) {}
         };
 
         // reference to the current instance of the object
@@ -148,6 +157,7 @@
         var $file = $("<div />");
 
 
+
         // internal settings
         var internal = {};
             internal.notification_timer = 0;
@@ -156,15 +166,14 @@
             internal.allow = [];
             internal.deny = [];
             internal.max_file_size = 0;
-            internal.total_files_count = 0;
-            internal.retrieved_files_count = 0;
+            internal.last_retrieved = 0;
             internal.queue_size = 0;
             internal.selected_files = {};
+            internal.mode = "normal"; // Possible values: normal, delete
 
 
         // this will hold the merged default, and user-provided options
         plugin.settings = {};
-
 
 
 
@@ -196,6 +205,7 @@
 
             if (!plugin.settings.connectorUrl) {
                 _log("Connector URL is required");
+                valid = false;
             }
 
             return valid;
@@ -210,6 +220,8 @@
         var _log = function(msg) {
             if (msg.message && typeof msg.message === "string") {
                 plugin.addNotification(msg.message);
+            } else if (typeof msg == "string") {
+                plugin.addNotification(msg);
             }
 
             if (plugin.settings.debug) {
@@ -325,9 +337,6 @@
                 _get(data, 
                      function(respdata, resp) {
                         // Uploaded successfully
-                        internal.total_files_count++;
-                        internal.retrieved_files_count++;
-
                         plugin.checkNoFiles();
 
                         respdata.file.autoselect = $file_ref.data("autoselect") ? true : false;
@@ -352,7 +361,6 @@
                         internal.upload_queue.shift();
                         plugin.checkNoFiles();
                         _processUploadQueue();
-
                     },
 
                     {
@@ -363,6 +371,33 @@
                 );
             }
         };
+
+
+        /**
+         * Toggle the visibility of the delete message box 
+         * depending on the amount of the selected files
+         * @return {self} 
+         */
+        var _deleteMessage = function()
+        {
+            if (!plugin.isDeleteMode()) {
+                return plugin;
+            }
+
+            var count = Object.keys(internal.selected_files).length;
+
+            if (count < 1) {
+                plugin.hideNotification();
+            } else {
+                var msg = __("deleteMessage").replace("{count}", count) + " "
+                        + "<a href='javascript:void(0)' class='ofm-remove-selection'>"
+                        + "<strong>" + __("deleteMessageBtn") + "</strong>"
+                        + "</a>";
+                plugin.addNotification(msg, false, false);
+            }
+
+            return plugin;
+        }
 
 
 
@@ -381,6 +416,7 @@
             
             if (_validateSettings()) {
                 _notifications();
+                _deleteSelection();
                 _contextMenu();
                 _getInitialData();
                 _deviceBrowser();
@@ -436,7 +472,7 @@
 
             // Load more
             $loadmore.append("<a href='javascript:void(0)' class='ofm-button'>"+__("loadMoreFiles")+"</a>");
-            $loadmore.addClass("ofm-loadmore").appendTo($files_wrp);
+            $loadmore.addClass("ofm-loadmore none").appendTo($files_wrp);
 
             // Nofiles
             $nofiles.addClass('ofm-nofiles');
@@ -482,11 +518,33 @@
         var _notifications = function()
         {
             $notification_box.on("click", function() {
-                plugin.hideNotification();
+                if ($(this).hasClass('hideonclick')) {
+                    plugin.hideNotification();
+                }
             });
 
             return plugin;
         };
+
+
+        /**
+         * Bind a click event to the remove selection button (.ofm-remove-selection)
+         *
+         * Display confirmation message, 
+         * and send bulkRemove (bulk remove) request
+         * @return {self} 
+         */
+        var _deleteSelection = function()
+        {
+            $element.on("click", ".ofm-remove-selection", function() {
+                if (!confirm(__("removeSelectionConfirmation"))) {
+                    return false;
+                }
+
+                var ids = Object.keys(plugin.getSelection());
+                plugin.bulkRemove(ids);
+            })
+        }
 
 
         /**
@@ -574,7 +632,7 @@
             $loadmore.find("a").on("click", function() {
                 if (!$loadmore.hasClass('onprogress')) {
                     $loadmore.addClass('onprogress');
-                    plugin.retreiveFiles(internal.retrieved_files_count, plugin.settings.pageSize);
+                    plugin.retreiveFiles(internal.last_retrieved, plugin.settings.pageSize);
                 }
             });
 
@@ -618,7 +676,6 @@
                 data.cmd = "init";
 
             _get(data, function(respdata) {
-                internal.total_files_count = respdata.total;
                 internal.allow = respdata.allow;
                 internal.deny = respdata.deny;
                 internal.max_file_size = respdata.max_file_size;
@@ -633,11 +690,10 @@
                 }
 
                 $element.removeClass('onprogress');
-                if (internal.total_files_count < 1) {
-                    plugin.checkNoFiles();
-                    $loadmore.addClass('none');
-                } else {
+                if (respdata.hasmore) {
                     $loadmore.find("a").trigger("click");
+                } else {
+                    plugin.checkNoFiles();
                 }
             });
 
@@ -689,7 +745,7 @@
          */
         plugin.checkNoFiles = function()
         {
-            if (!internal.retrieved_files_count || internal.retrieved_files_count < 1 || $files.find(".ofm-file").length < 1) {
+            if ($files.find(".ofm-file").length < 1) {
                 if ($loadmore.hasClass('none')) {
                     $nofiles.stop(true).fadeIn(500);
                 } else {
@@ -705,24 +761,26 @@
 
         /**
          * Retrieve files from backend
-         * @param  {integer} start 
+         * @param  {integer} last_retrieved Id of the lastest loaded file id. 
          * @param  {integer} limit 
          * @return {self}        
          */
-        plugin.retreiveFiles = function(start, limit) {
+        plugin.retreiveFiles = function(last_retrieved, limit) {
             var data = {};
                 data.cmd = "retrieve";
-                data.start = start;
+                data.last_retrieved = last_retrieved;
                 data.limit = limit;
 
             _get(data, function(respdata, resp) {
-                internal.retrieved_files_count += respdata.files.length;
+                internal.last_retrieved = respdata.last_retrieved;
 
                 plugin.addFiles(respdata.files);
                 plugin.checkNoFiles();
 
                 $loadmore.removeClass('onprogress');
-                if (internal.retrieved_files_count >= internal.total_files_count) {
+                if (respdata.hasmore) {
+                    $loadmore.removeClass('none');
+                } else {
                     $loadmore.addClass('none');
                 }
 
@@ -769,14 +827,11 @@
                     data.id = file.id;
 
                 _get(data, function(respdata, resp) {
-                    internal.total_files_count--;
-                    internal.retrieved_files_count--;
-
-                    plugin.checkNoFiles();
                     plugin.unselectFile($_file);
 
                     $_file.stop(true).fadeOut(200, function() {
                         $_file.remove();
+                        plugin.checkNoFiles();
                     });
 
                     if (typeof plugin.settings.onRemove === "function") {
@@ -785,9 +840,59 @@
                 });
             }
 
-
             return plugin;
         };
+
+
+        /**
+         * Bulk remove
+         * @param  {Array} ids An array of the id of the files to remove
+         * @return {self}     
+         */
+        plugin.bulkRemove = function(ids)
+        {
+            var valid_ids = [];
+            for (var i = 0; i < ids.length; i++) {
+                var id = parseInt(ids[i], 10);
+                if (id < 1) {
+                    continue;
+                }
+
+                var $file = $files.find(".ofm-file[data-id='"+id+"']");
+
+                if ($file.length != 1) {
+                    continue;
+                }
+
+                $file.addClass('onprogress js-bulk-removing');
+                valid_ids.push(id);
+            }
+
+            if (valid_ids.length < 1) {
+                return plugin;
+            }
+
+            var data = {};
+                data.cmd = "bulkRemove";
+                data.ids = valid_ids;
+
+
+            _get(data, function(respdata, resp) {
+                plugin.unselectAll();
+
+                $files.find(".js-bulk-removing").stop(true).fadeOut(200, function() {
+                    $(this).remove();
+                    plugin.checkNoFiles();
+                });
+
+                if (typeof plugin.settings.onBulkRemove === "function") {
+                    plugin.settings.onBulkRemove(valid_ids);
+                }
+            });
+
+
+            return plugin;
+        }
 
 
         /**
@@ -851,6 +956,7 @@
 
             $f.find(".js-view-file").attr("href", file.url);
             $f.data("file", file);
+            $f.attr("data-id", file.id);
 
             $f.find(".ofm-file-toggle").on("click", function() {
                 plugin.toggleFile($f);
@@ -896,12 +1002,19 @@
          */
         plugin.selectFile = function($_file)
         {
-            if (!plugin.settings.multiselect) {
+            if (!plugin.settings.multiselect && !plugin.isDeleteMode()) {
+                /**
+                 * Unselect all files if delete mode is not active 
+                 * and multiselect is not true
+                 *
+                 * There is not maxselect value for the delete mode
+                 */
                 plugin.unselectAll();
             }
 
             if (plugin.settings.maxselect === false || 
-                Object.keys(internal.selected_files).length < plugin.settings.maxselect) {
+                Object.keys(internal.selected_files).length < plugin.settings.maxselect ||
+                plugin.isDeleteMode()) {
 
                 if ($_file == parseInt($_file, 10)) {
                     var id = $_file;
@@ -919,7 +1032,9 @@
 
                     if (!$_file.hasClass('selected')) {
                         $_file.addClass('selected');
-                        internal.selected_files["'"+file.id+"'"] = file;
+
+                        internal.selected_files[file.id.toString()] = file;
+                        _deleteMessage();
 
                         if (typeof plugin.settings.onFileSelect === "function") {
                             plugin.settings.onFileSelect($_file, internal.selected_files);
@@ -958,7 +1073,9 @@
 
                 if ($_file.hasClass('selected')) {
                     $_file.removeClass('selected');
-                    delete internal.selected_files["'"+file.id+"'"];
+
+                    delete internal.selected_files[file.id.toString()];
+                    _deleteMessage();
 
                     if (typeof plugin.settings.onFileUnselect === "function") {
                         plugin.settings.onFileUnselect($_file, internal.selected_files);
@@ -1049,6 +1166,9 @@
                 $element.removeClass('url-form-open');
                 $url_form.find(".ofm-input").trigger("blur");
 
+                // Check delete message
+                _deleteMessage();
+
                 if (typeof plugin.settings.onUrlFormClose === "function") {
                     plugin.settings.onUrlFormClose($url_form);
                 }
@@ -1081,13 +1201,27 @@
          * Add notification
          * @return {self} 
          */
-        plugin.addNotification = function(msg)
+        plugin.addNotification = function(msg, autohide, hideonclick)
         {
+            autohide = typeof autohide == "undefined" ? true : autohide;
+            hideonclick = typeof hideonclick == "undefined" ? true : hideonclick;
+
             $notification_box.find(">div").html(msg);
             clearTimeout(internal.notification_timer);
 
-            $element.addClass('notification-open').removeClass('url-form-open');
-            internal.notification_timer = setTimeout(plugin.hideNotification, plugin.settings.notificationTimer);
+            if (hideonclick) {
+                $notification_box.addClass("hideonclick");
+            } else {
+                $notification_box.removeClass("hideonclick");
+            }
+
+            $element.addClass('notification-open').removeClass('url-form-open onprogress');
+
+            if (autohide) {
+                internal.notification_timer = setTimeout(
+                    plugin.hideNotification, 
+                    plugin.settings.notificationTimer);
+            }
 
             if (typeof plugin.settings.onNotificationAdd === "function") {
                 plugin.settings.onNotificationAdd(msg, $notification_box);
@@ -1107,6 +1241,9 @@
                 $element.removeClass('notification-open');
                 clearTimeout(internal.notification_timer);
 
+                // Check delete message
+                _deleteMessage();
+
                 if (typeof plugin.settings.onNotificationHide === "function") {
                     plugin.settings.onNotificationHide($notification_box);
                 }
@@ -1123,6 +1260,69 @@
         plugin.getSelection = function()
         {
             return internal.selected_files;
+        }
+
+
+        /**
+         * Set new mode [normal|deleter]
+         * @param {string} mode 
+         * @return self
+         */
+        plugin.setMode = function(mode)
+        {
+            if (typeof mode === "string") {
+                mode = mode.toLowerCase();
+            }
+
+            if (["normal", "delete"].indexOf(mode) < 0) {
+                mode = "normal";
+            }
+
+            var mode_changed = false;
+            if (internal.mode != mode) {
+                mode_changed = true;
+            }
+
+            if (!mode_changed) {
+                return plugin;
+            }
+
+            $element.removeClass(function(index, classattr) {
+                return (classattr.match (/\ofm-mode-\S+/g) || []).join(' ');
+            });
+            $element.addClass("ofm-mode-"+mode);
+
+            // Remove all selected files on mode change
+            plugin.unselectAll();
+
+            // change mode
+            internal.mode = mode;
+
+            if (typeof plugin.settings.onModeChange === "function") {
+                plugin.settings.onModeChange(mode);
+            }
+
+            return plugin;
+        }
+
+
+        /**
+         * Get current mode
+         * @return {string} 
+         */
+        plugin.getMode = function()
+        {
+            return internal.mode;
+        }
+
+
+        /**
+         * Check if delete mode is active
+         * @return {bool} true if delete mode is active, otherwise false
+         */
+        plugin.isDeleteMode = function()
+        {
+            return internal.mode == "delete";
         }
 
 
@@ -1176,7 +1376,10 @@
         bigFileSizeError: "File size exceeds max allowed file size.",
         fileTypeError: "File type is not allowed.",
         noEnoughVolumeError: "There is not enough storage to upload this file",
-        queueSizeLimit: "There are so many files in upload queue. Please try again after current upload queue finishes."
+        queueSizeLimit: "There are so many files in upload queue. Please try again after current upload queue finishes.",
+        deleteMessage: "{count} files selected.",
+        deleteMessageBtn: "Remove?",
+        removeSelectionConfirmation: "Do you want to remove the selected files? This process can not be undone."
     };
 })(jQuery);
 

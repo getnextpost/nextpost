@@ -192,7 +192,8 @@ textarea.input{
 .ofm-url-form,
 .ofm-files, 
 .ofm-nofiles, 
-.ofm-dropzone {
+.ofm-dropzone,
+.ofm-delete-message {
     position: absolute;
     top: 0;
     left: 0;
@@ -211,14 +212,12 @@ textarea.input{
 .ofm-notification {
     z-index: 9;
 
-    padding: 10px 25px;
-    height: 50px;
+    padding: 15px 25px;
+    height: 46px;
 
     font-size: 12px;
     line-height: 16px;
     color: $color-mid;
-
-    cursor: pointer;
     
     @include transition($transition);
     @include transform(translateY(-70px));
@@ -294,7 +293,8 @@ textarea.input{
 
 // Load more
 .ofm-loadmore {
-    // Mozilla, IE, Edge fix
+// Mozilla, IE, Edge fix
+
     margin-top: -5px;
     margin-bottom: 25px;
     
@@ -626,3 +626,14 @@ textarea.input{
         }
     }
 }
+
+
+/**
+ * Delete mode
+ */
+.ofm.ofm-mode-delete {
+    .ofm-file.selected .ofm-file-toggle {
+        background-color: $color-danger;
+        border-color: $color-danger;
+    }
+} 

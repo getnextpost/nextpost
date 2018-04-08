@@ -26,23 +26,36 @@
 
     .icon {
         float: left;
-        height: 24px;
-        margin-top: -3px;
+        height: 20px;
+        margin-top: -1px;
         margin-left: 10px;
 
-        font-size: 24px;
+        font-size: 20px;
 
         color: $color-mid;
 
         @include transition($transition);
 
+        &:first-child {
+            margin-left: 0;
+        }
+
         &:hover {
             color: $color-dark;
+        }
+
+        &.active {
+            color: $color-primary;
+
+            &:hover {
+                color: $color-primary-hover;
+            }
         }
     }
 
     .dropdown {
         position: relative;
+
         margin-top: -4px;
 
         select {
@@ -60,8 +73,8 @@
             outline: none;
             background-color: transparent;
 
-            @include box-sizing(border-box);
             @include appearance(none);
+            @include box-sizing(border-box);
 
             &:hover {
                 border-color: $field-border-color;
@@ -69,8 +82,9 @@
             }
 
             &:disabled {
-                opacity: .5;
                 cursor: default;
+
+                opacity: .5;
             }
         }
 
@@ -84,7 +98,9 @@
 
             font-size: 16px;
         }
-        &.onprogress .icon { display: none; }
+        &.onprogress .icon {
+            display: none;
+        }
 
         .caret {
             position: absolute;
@@ -105,8 +121,34 @@
             width: 14px;
             height: 14px;
         }
-        &.onprogress .loading { display: block; }
+        &.onprogress .loading {
+            display: block;
+        }
     }
+
+    .more {
+        visibility: hidden;
+        float: left;
+        height: 20px;
+        max-width: 0;
+        overflow: hidden;
+
+        opacity: 0;
+        border-left: 1px solid transparent;
+
+        @include transition($transition);
+    }
+}
+
+.section:hover .section-actions .more,
+.section .section-actions .more.visible {
+    visibility: visible;
+    max-width: 200px;
+    padding-left: 15px;
+    margin-left: 20px;
+
+    opacity: 1;
+    border-color: $field-border-color;
 }
 
 .section-content {

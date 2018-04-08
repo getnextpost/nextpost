@@ -170,7 +170,7 @@ class Console
         $clauses = $this->clauses;
         $stmt = $this->runsql($sql, $clauses);
 
-        $this->outdata->total = $stmt->fetchColumn();
+        $this->outdata->hasmore = $stmt->fetchColumn() > 0 ? true : false;
         $this->outdata->allow = $this->manager->getOption("allow");
         $this->outdata->deny = $this->manager->getOption("deny");
         $this->outdata->queue_size = $this->manager->getOption("queue_size");
@@ -188,17 +188,27 @@ class Console
     public function retrieve() 
     {
         $input = $this->getInputData();
+        $check_hasmore = false;
 
         // Get retrieve files
         $clauses = $this->clauses;
         $raw_clauses = $this->raw_clauses;
-        $sql = "SELECT * FROM ".$this->connector->getOption("table_name")." {clauses_sql} ORDER BY date DESC";
-        
-        if (isset($input->start, $input->limit)) {
-            $start = (int)$input->start;
-            $limit = (int)$input->limit;
+        $sql = "SELECT * FROM ".$this->connector->getOption("table_name")." {clauses_sql} ORDER BY id DESC";
+            
 
-            $sql .= " LIMIT ".$start.", ".$limit.";";
+        if (isset($input->last_retrieved, $input->limit)) {
+            $limit = (int)$input->limit;
+            $last_retrieved = (int)$input->last_retrieved;
+
+            if ($last_retrieved > 0) {
+                $raw_clauses[] = "id < ".$last_retrieved;
+            }
+
+            if ($limit > 0) {
+                $sql .= " LIMIT ".$limit.";";
+            }
+
+            $check_hasmore = true;
         } else if (isset($input->ids)) {
             $ids = explode(",", $input->ids);
             $valid_ids = [];
@@ -218,6 +228,7 @@ class Console
         $stmt = $this->runsql($sql, $clauses, $raw_clauses);
 
         $this->outdata->files = [];
+        $this->outdata->last_retrieved = null;
         while ($r = $stmt->fetch(\PDO::FETCH_OBJ)) {
             if ($r->filename) {
                 $filepath = $this->manager->getOption("path") . $r->filename;
@@ -247,11 +258,26 @@ class Console
                             "date" => $r->date,
                             "icon" => $ext == "mp4" ? "mdi mdi-play" : false
                         ];
+
                     }
                 }
             }
+
+            $this->outdata->last_retrieved = $r->id;
         }
-    
+
+
+        $this->outdata->hasmore = false;
+        if ($check_hasmore && count($this->outdata->files) > 0) {
+            $sql = "SELECT id FROM ".$this->connector->getOption("table_name")." {clauses_sql} ORDER BY id DESC";
+            $raw_clauses[] = "id < ".$this->outdata->last_retrieved;
+            $sql .= " LIMIT 1;";
+            $stmt = $this->runsql($sql, $clauses, $raw_clauses);
+            if ($stmt->rowCount() > 0) {
+                $this->outdata->hasmore = true;
+            }
+        }
+
         return Common::success($this->outdata);
     }
 
@@ -293,6 +319,63 @@ class Console
         $this->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
         $this->outdata->used_storage_size = $this->getUsedStorageSize();
 
+        return Common::success($this->outdata);
+    }
+
+
+    public function bulkRemove()
+    {
+        $input = $this->getInputData();
+
+        if (!isset($input->ids)) {
+            return Common::error("File ids are required");   
+        }
+
+        if (!is_array($input->ids)) {
+            return Common::error("Invalid ids");   
+        }
+
+        $valid_ids = [];
+        foreach ($input->ids as $id) {
+            $id = (int)$id;
+            if ($id < 1) {
+                continue;
+            }
+
+            $valid_ids[] = $id;
+        }
+        $valid_ids = array_unique($valid_ids);
+
+        if ($valid_ids) {
+            // Get files data
+            $sql = "SELECT * FROM ".$this->connector->getOption("table_name")." {clauses_sql}";
+            $raw_clauses = $this->raw_clauses;
+            $raw_clauses[] = "id IN (".implode(",", $valid_ids).")";
+            $stmt = $this->runsql($sql, null, $raw_clauses);
+
+            $file_addresses = [];
+            while ($file = $stmt->fetchObject()) {
+                $file_addresses[] = $this->manager->getOption("path") . $file->filename;
+            }
+
+            // Get remove files
+            // Author has been set during the configuration,
+            // so this is secure.
+            $sql = "DELETE FROM ".$this->connector->getOption("table_name")." {clauses_sql}";
+            $raw_clauses = $this->raw_clauses;
+            $raw_clauses[] = "id IN (".implode(",", $valid_ids).")";
+            $stmt = $this->runsql($sql, null, $raw_clauses);
+
+            // Remove actual files
+            foreach ($file_addresses as $addr) {
+                @unlink($addr);
+            }
+        }
+
+
+        $this->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
+        $this->outdata->used_storage_size = $this->getUsedStorageSize();
+        
         return Common::success($this->outdata);
     }
 

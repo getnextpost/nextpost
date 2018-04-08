@@ -690,16 +690,22 @@ textarea.input {
   height: 20px; }
   .section-actions .icon {
     float: left;
-    height: 24px;
-    margin-top: -3px;
+    height: 20px;
+    margin-top: -1px;
     margin-left: 10px;
-    font-size: 24px;
+    font-size: 20px;
     color: #9b9b9b;
     -webkit-transition: all ease 0.2s;
     -moz-transition: all ease 0.2s;
     transition: all ease 0.2s; }
+    .section-actions .icon:first-child {
+      margin-left: 0; }
     .section-actions .icon:hover {
       color: #212121; }
+    .section-actions .icon.active {
+      color: #3b7cff; }
+      .section-actions .icon.active:hover {
+        color: #003569; }
   .section-actions .dropdown {
     position: relative;
     margin-top: -4px; }
@@ -714,18 +720,18 @@ textarea.input {
       border-radius: 0;
       outline: none;
       background-color: transparent;
-      -webkit-box-sizing: border-box;
-      -moz-box-sizing: border-box;
-      box-sizing: border-box;
       -webkit-appearance: none;
       -moz-appearance: none;
-      appearance: none; }
+      appearance: none;
+      -webkit-box-sizing: border-box;
+      -moz-box-sizing: border-box;
+      box-sizing: border-box; }
       .section-actions .dropdown select:hover {
         border-color: #eeeeee;
         background-color: #f5f5f5; }
       .section-actions .dropdown select:disabled {
-        opacity: .5;
-        cursor: default; }
+        cursor: default;
+        opacity: .5; }
     .section-actions .dropdown .icon {
       position: absolute;
       top: 5px;
@@ -750,6 +756,26 @@ textarea.input {
       height: 14px; }
     .section-actions .dropdown.onprogress .loading {
       display: block; }
+  .section-actions .more {
+    visibility: hidden;
+    float: left;
+    height: 20px;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    border-left: 1px solid transparent;
+    -webkit-transition: all ease 0.2s;
+    -moz-transition: all ease 0.2s;
+    transition: all ease 0.2s; }
+
+.section:hover .section-actions .more,
+.section .section-actions .more.visible {
+  visibility: visible;
+  max-width: 200px;
+  padding-left: 15px;
+  margin-left: 20px;
+  opacity: 1;
+  border-color: #eeeeee; }
 
 .section-content {
   padding: 25px;
@@ -1199,8 +1225,8 @@ tr:nth-child(even) td {
 .tabheads a {
   display: block;
   float: left;
-  height: 24px;
-  padding: 2px 5px;
+  height: 30px;
+  padding: 6px 5px 4px;
   font-size: 10px;
   line-height: 18px;
   text-align: center;
@@ -1864,13 +1890,13 @@ nav {
     border: 1px solid #e0e0e0;
     border-right-width: 0;
     background-color: #f5f5f5;
-    -webkit-transition: all ease 0.2s;
-    -moz-transition: all ease 0.2s;
-    transition: all ease 0.2s;
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
-    user-select: none; }
+    user-select: none;
+    -webkit-transition: all ease 0.2s;
+    -moz-transition: all ease 0.2s;
+    transition: all ease 0.2s; }
     #post .types input + div:hover {
       color: #212121; }
   #post .types label:last-child input + div {
@@ -2197,7 +2223,7 @@ nav {
     margin: 0 auto; }
   .post-preview .preview-account {
     padding: 20px 25px; }
-  .post-preview .preview-account .img {
+  .post-preview .preview-account .circle {
     float: left;
     width: 45px;
     height: 45px;
