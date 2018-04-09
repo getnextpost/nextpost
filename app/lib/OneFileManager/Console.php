@@ -181,6 +181,51 @@ class Console
         return Common::success($this->outdata);
     }
 
+
+    /**
+     * Command: info
+     * Get info about the storage
+     * @return void        
+     */
+    public function info()
+    {
+        // Get total amount of files
+        $sql = "SELECT COUNT(id) AS total FROM ".$this->connector->getOption("table_name")." {clauses_sql};";
+        $clauses = $this->clauses;
+        $stmt = $this->runsql($sql, $clauses);
+
+        $this->outdata->total_files = $stmt->fetchColumn();
+
+        $this->outdata->max_file_size = $this->manager->getOption("max_file_size");
+        if ($this->outdata->max_file_size < 0) {
+            $this->outdata->max_file_size = 0;
+        }
+        if (is_null($this->outdata->max_file_size)) {
+            $this->outdata->max_file_size_readable = __("Unlimited");
+        } else {
+            $this->outdata->max_file_size_readable = readableFileSize($this->outdata->max_file_size);
+        }
+
+        $this->outdata->total_storage = $this->manager->getOption("max_storage_size");
+        $this->outdata->total_storage_readable = $this->outdata->total_storage >= 0
+                                               ? readableFileSize($this->outdata->total_storage) 
+                                               : __("Unlimited");
+
+        $this->outdata->used_storage = $this->getUsedStorageSize();
+        $this->outdata->used_storage_readable = readableFileSize($this->outdata->used_storage);
+
+        $this->outdata->remaining_storage = false;
+        if (!is_null($this->outdata->total_storage)) {
+            $this->outdata->remaining_storage = $this->outdata->total_storage - $this->outdata->used_storage;
+            if ($this->outdata->remaining_storage < 0) {
+                $this->outdata->remaining_storage = 0;
+            }
+            $this->outdata->remaining_storage_readable = readableFileSize($this->outdata->remaining_storage);
+        }
+
+        return Common::success($this->outdata);
+    }
+
     /**
      * Retrieve files
      * @return void

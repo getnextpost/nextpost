@@ -121,7 +121,18 @@
              * Will be fired on mode change
              * @param  {string} mode mode after change [normal|delete]
              */
-            onModeChange: function(mode) {}
+            onModeChange: function(mode) {},
+
+            /**
+             * Will be fired after showing the infobox
+             */
+            onInfoboxShow: function() {},
+
+
+            /**
+             * Will be fired after hiding the infobox
+             */
+            onInfoboxHide: function() {},
         };
 
         // reference to the current instance of the object
@@ -146,6 +157,9 @@
             
         // No files 
         var $nofiles = $("<div />");
+
+        // info box (holds detailed info about the storage)
+        var $infobox = $("<div />");
 
         // Dropzone for dragged files
         var $dropzone = $("<div />");
@@ -482,6 +496,27 @@
                                 "<a href='javascript:void(0)' class='ofm-button'>" +__("selectFiles")+ "</a>" +
                             "</div>").hide();
             $element.append($nofiles);
+
+            // Info box
+            $infobox.addClass('ofm-infobox');
+            $infobox.append("<h2 class='title'></h2>");
+            $infobox.append("<div class='progress'></div>");
+                $infobox.find(".progress").append("<div class='bar'><div class='used'></div></div>");
+                $infobox.find(".progress").append("<div class='label'></div>");
+            $infobox.append("<div class='details'></div>");
+                $infobox.find(".details").append(
+                    "<div>" +
+                        "<span class='name'>"+ __("total") +":</span>" +
+                        "<span class='value'>"+ __("xfiles").replace("{count}", "<span class='ofm-infobox-total-files'></span>") +"</span>" +
+                    "</div>"
+                );
+                $infobox.find(".details").append(
+                    "<div>" +
+                        "<span class='name'>"+ __("maxUploadSize") +":</span>" +
+                        "<span class='value ofm-infobox-max-upload-size'></span>" +
+                    "</div>"
+                );
+            $element.append($infobox);
 
 
             // Dropzone
@@ -1326,6 +1361,69 @@
         }
 
 
+        /**
+         * Get live storage info and show info box
+         * @return {self} 
+         */
+        plugin.showInfobox = function()
+        {
+            var data = {};
+                data.cmd = "info";
+
+            $element.addClass('onprogress');
+            _get(data, function(respdata) {
+                if (respdata.remaining_storage === false) {
+                    $infobox.find(".title").html(__("unlimitedStorage"))
+                } else {
+                    $infobox.find(".title").html(respdata.remaining_storage_readable + "<span>"+__("remainingStorage")+"</span>")
+                }
+
+                var used_percent = "1";
+                if (respdata.total_storage > 0) {
+                    used_percent = respdata.used_storage / respdata.total_storage * 100;
+                }
+                $infobox.find(".progress .used").css("width", used_percent+"%");
+                
+
+                if (respdata.total_storage) {
+                    $infobox.find(".progress .label").html(
+                        __("usedXofY").replace("{used}", "<span>"+respdata.used_storage_readable+"</span>")
+                                      .replace("{total}", "<span>"+respdata.total_storage_readable+"</span>"));
+                } else {
+                    $infobox.find(".progress .label").html(
+                        __("usedX").replace("{used}", respdata.used_storage_readable));
+                }
+
+                $infobox.find(".ofm-infobox-total-files").text(respdata.total_files);
+                $infobox.find(".ofm-infobox-max-upload-size").text(respdata.max_file_size_readable);
+
+                $element.removeClass('onprogress');
+                $element.addClass('infobox-open');
+
+                if (typeof plugin.settings.onInfoboxShow === "function") {
+                    plugin.settings.onInfoboxShow();
+                }
+            });
+
+            return plugin;
+        }
+
+        /**
+         * Hide infobox
+         * @return {self} 
+         */
+        plugin.hideInfobox = function()
+        {
+            $element.removeClass('infobox-open');
+
+            if (typeof plugin.settings.onInfoboxHide === "function") {
+                plugin.settings.onInfoboxHide();
+            }
+
+            return plugin;
+        }
+
+
         // fire up the plugin!
         // call the "constructor" method
         _init();
@@ -1379,7 +1477,14 @@
         queueSizeLimit: "There are so many files in upload queue. Please try again after current upload queue finishes.",
         deleteMessage: "{count} files selected.",
         deleteMessageBtn: "Remove?",
-        removeSelectionConfirmation: "Do you want to remove the selected files? This process can not be undone."
+        removeSelectionConfirmation: "Do you want to remove the selected files? This process can not be undone.",
+        usedXofY: "Used {used} of {total}",
+        usedX: "Used {used}",
+        total: "Total",
+        xfiles: "{count} files",
+        remainingStorage: "Remaining storage",
+        maxUploadSize: "Max. file size to upload",
+        unlimitedStorage: "Unlimited storage"
     };
 })(jQuery);
 

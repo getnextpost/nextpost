@@ -441,6 +441,10 @@ NextPost.Post = function()
 
     // Toggle delete mode for the filemanager
     $page.find(".js-fm-delete-mode").on("click", function() {
+        if ($page.find(".js-fm-infobox").hasClass("active")) {
+            $page.find(".js-fm-infobox").trigger("click");
+        }
+
         if (filemanager.getMode() == "delete") {
             $(this).removeClass("active mdi-delete-empty");
             filemanager.setMode("normal");
@@ -449,6 +453,24 @@ NextPost.Post = function()
             filemanager.setMode("delete");
             $(this).addClass("active mdi-delete-empty");
             $(this).parents(".more").addClass("visible");
+        }
+    });
+
+
+    // Toggle infobox for the filemanager
+    $page.find(".js-fm-infobox").on("click", function() {
+        if ($page.find(".js-fm-delete-mode").hasClass("active")) {
+            $page.find(".js-fm-delete-mode").trigger("click");
+        }
+
+        if ($(this).hasClass('active')) {
+            $(this).removeClass("active");
+            $(this).parents(".more").removeClass("visible");
+            filemanager.hideInfobox();
+        } else {
+            $(this).addClass("active");
+            $(this).parents(".more").addClass("visible");
+            filemanager.showInfobox();
         }
     });
 

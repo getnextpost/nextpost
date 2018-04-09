@@ -179,6 +179,11 @@
                                                    data-size="small"
                                                    href="javascript:void(0)"
                                                    title="<?= __("Delete Mode") ?>"></a>
+
+                                                <a class="mdi mdi-information-outline icon tippy js-fm-infobox" 
+                                                   data-size="small"
+                                                   href="javascript:void(0)"
+                                                   title="<?= __("Info") ?>"></a>
                                             </div>
                                         </div>
                                     </div>

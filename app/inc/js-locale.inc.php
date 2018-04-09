@@ -71,6 +71,13 @@
             deleteMessage: '<?= js_str_format(__("{count} file(s) selected.")) ?>',
             deleteMessageBtn: '<?= js_str_format(__("Remove?")) ?>',
             removeSelectionConfirmation: '<?= js_str_format(__("Do you want to remove the selected files? This process can not be undone.")) ?>',
+            usedXofY: '<?= js_str_format(__("Used {used} of {total}")) ?>',
+            usedX: '<?= js_str_format(__("Used {used}")) ?>',
+            total: '<?= js_str_format(__("Total")) ?>',
+            xfiles: '<?= js_str_format(__("{count} files")) ?>',
+            remainingStorage: '<?= js_str_format(__("Remaining storage")) ?>',
+            maxUploadSize: '<?= js_str_format(__("Max. file size to upload")) ?>',
+            unlimitedStorage: '<?= js_str_format(__("Unlimited storage")) ?>',
         };
     }
 </script>
