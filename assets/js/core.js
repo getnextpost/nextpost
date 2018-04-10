@@ -1323,9 +1323,7 @@ var NextPost = {};
     NextPost.Account = function()
     {
         var $form = $("#account form");
-        var resend_seconds;
-        var resend_timer;
-        var $timer = $form.find(".resend-btn .timer");
+        var resend_ok_timer;
 
         $(document).ajaxComplete(function(event, xhr, settings) {
             var rx_edit = new RegExp("(\/accounts\/[0-9]+(\/)?)");
@@ -1356,13 +1354,67 @@ var NextPost = {};
             $form.find(".js-2fa").removeClass("none")
             $form.find(".js-2fa :input").prop("disabled", false);
 
+            _resendtimer();
+        });
+
+
+        // Resend SMS
+        $form.find(".resend-btn").on("click", function() {
+            var _this = $(this);
+
+            if (_this.hasClass('inactive')) {
+                return true;
+            }
+
+            $(this).addClass("inactive");
+            $.ajax({
+                url: $form.data("action"),
+                type: 'POST',
+                dataType: 'jsonp',
+                data: {
+                    action: "resend",
+                    twofaid: $form.find(":input[name='2faid']").val()
+                },
+                error: function() {
+                    $form.find(".resend-btn").addClass('none');
+                    $form.find(".sms-resend-result").html(__("Oops! An error occured. Please try again later!")).removeClass('none');
+                },
+
+                success: function(resp) {
+                    $form.find(".resend-btn").addClass('none');
+                    $form.find(".sms-resend-result").html(resp.msg).removeClass('none');
+
+                    if (resp.result == 1) {
+                        if (resend_ok_timer) {
+                            clearTimeout(resend_ok_timer);
+                        }
+
+                        resend_ok_timer = setTimeout(function() {
+                            $form.find(".resend-btn").removeClass('none');
+                            $form.find(".sms-resend-result").addClass('none');
+                        }, 5000);
+
+                        _resendtimer();
+                    }
+                }
+            });
+        });
+
+
+        var _resendtimer = function()
+        {
+            var $form = $("#account form");
+            var $timer = $form.find(".resend-btn .timer");
+            var resend_seconds = 60;
+            var resend_timer;
+
             $form.find(".resend-btn").addClass("inactive");
-            resend_seconds = 30;
             $timer.text("(" + $timer.data("text").replace("{seconds}", resend_seconds) + ")");
 
             if (resend_timer) {
                 clearInterval(resend_timer);
             }
+            
             resend_timer = setInterval(function(){
                 resend_seconds--;
                 if (resend_seconds > 0) {
@@ -1373,16 +1425,7 @@ var NextPost = {};
                     clearInterval(resend_timer);
                 }
             }, 1000);
-        });
-
-        $form.find(".resend-btn").on("click", function() {
-            if ($(this).hasClass('inactive')) {
-                return true;
-            }
-
-            // Send resend request
-            console.log("Resending...")
-        })
+        }
     }
 
 

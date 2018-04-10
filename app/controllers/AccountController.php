@@ -59,6 +59,8 @@ class AccountController extends Controller
             $this->save();
         } else if (Input::post("action") == "2fa") {
             $this->twofa();
+        } else if (Input::post("action") == "resend") {
+            $this->resendSMS();
         }
 
         $this->view("account");
@@ -258,6 +260,10 @@ class AccountController extends Controller
     }
 
 
+    /**
+     * Finish 2FA
+     * @return void 
+     */
     public function twofa()
     {
         $this->resp->result = 0;
@@ -373,7 +379,6 @@ class AccountController extends Controller
             }
         }
 
-
         $this->resp->result = 1;
         if ($is_new) {
             $this->resp->redirect = APPURL."/accounts";
@@ -381,6 +386,66 @@ class AccountController extends Controller
             $this->resp->msg = __("Changes saved!");
         }
         $this->jsonecho();
+    }
 
+
+    public function resendSMS()
+    {
+        $this->resp->result = 0;
+
+        $AuthUser = $this->getVariable("AuthUser");
+        $Account = $this->getVariable("Account");
+
+        $twofaid = Input::post("twofaid");
+
+        if (!isset($_SESSION["2FA_".$twofaid]["username"])) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->error_code = "account_invalid_identifier";
+            $this->jsonecho();
+        }
+
+        $username = $_SESSION["2FA_".$twofaid]["username"];
+        $proxy = empty($_SESSION["2FA_".$twofaid]["proxy"]) 
+               ? null : $_SESSION["2FA_".$twofaid]["proxy"];
+
+        // Setup Instagram Client
+        // Allow web usage
+        // Since mentioned risks has been consider internally by Nextpost,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
+
+        $storageConfig = [
+            "storage" => "file",
+            "basefolder" => SESSIONS_PATH."/".$AuthUser->get("id")."/",
+        ];
+
+        $Instagram = new \InstagramAPI\Instagram(false, false, $storageConfig);
+        $Instagram->setVerifySSL(SSL_ENABLED);
+
+        if ($proxy) {
+            $Instagram->setProxy($proxy);
+        }
+
+        try {
+            $resp = $Instagram->account->sendTwoFactorLoginSMS($username, $twofaid);
+        } catch (InstagramAPI\Exception\InstagramException $e) {
+            if ($e->hasResponse()) {
+                $msg = $e->getResponse()->getMessage();
+            } else {
+                $msg = explode(":", $e->getMessage(), 2);
+                $msg = end($msg);
+            }
+            $this->resp->msg = $msg;
+            $this->jsonecho();
+        } catch (\Exception $e) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->jsonecho();
+        }
+
+        $this->resp->full = $resp;
+        $this->resp->msg = __("SMS sent.");
+        $this->resp->identifier = $resp->getTwoFactorInfo()->getTwoFactorIdentifier();
+        $this->resp->result = 1;
+        $this->jsonecho();
     }
 }

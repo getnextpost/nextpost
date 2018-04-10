@@ -76,13 +76,16 @@
                                                    disabled>
                                         </div>
 
-                                        <p class="none">
-                                            <?= __("Didn't get a security code?") ?>
-                                            <a class="resend-btn" href='javascript:void(0)'>
-                                                <?= __("Resend it") ?>
-                                                <span class="timer" data-text="<?= __("after %s seconds", "{seconds}") ?>"></span>
-                                            </a>
-                                        </p>
+                                        <div class="none">
+                                            <div>
+                                                <?= __("Didn't get a security code?") ?>
+                                                <a class="resend-btn" href='javascript:void(0)'>
+                                                    <?= __("Resend it") ?>
+                                                    <span class="timer" data-text="<?= __("after %s seconds", "{seconds}") ?>"></span>
+                                                </a>
+                                            </div>
+                                            <div class="sms-resend-result color-danger fz-12"></div>
+                                        </div>
 
                                         <p class="backup-note">
                                             <?= 
