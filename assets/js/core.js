@@ -7,6 +7,7 @@ $(function() {
     NextPost.Forms();
     NextPost.FileManager();
     NextPost.LoadMore();
+    NextPost.Popups();
 
     NextPost.RemoveListItem();
     NextPost.AsideList();
@@ -370,6 +371,46 @@ var NextPost = {};
         });
 
         $(".js-loadmore-btn.js-autoloadmore-btn").trigger("click");
+    }
+
+
+    /**
+     * Popups
+     */
+    NextPost.Popups = function()
+    {
+        var w = scrollbarWidth();
+
+        $(window).on("resize", function(){
+            $('#popupstyles').remove();
+
+            if($("body").outerHeight() > $(window).height()){
+                $("head").append(
+                    "<style id='popupstyles'>"+
+                        "body.js-popup-opened { padding-right:" + w + "px; overflow:hidden; }"+
+                        ".js-popup { overflow-y:scroll; }"+
+                    "</style>"
+                );
+            }
+        }).trigger("resize");
+
+        $("body").on("click", ".js-open-popup", function() {
+            var $popup = $($(this).data("popup"));
+
+            if ($popup.length != 1) {
+                return true;
+            }
+
+            $("body").addClass('js-popup-opened');
+            $popup.removeClass('none');
+
+            return false;
+        });
+
+        $("body").on("click", ".js-close-popup", function(){
+            $("body").removeClass('js-popup-opened');
+            $(this).parents(".js-popup").addClass("none");
+        });
     }
 
 

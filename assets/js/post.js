@@ -102,6 +102,21 @@ NextPost.Post = function()
 
 
 
+    // Select caption template
+    $("body").on("click", "#captions-overlay .simple-list-item", function() {
+        var caption = $(this).find(":input").val();
+
+        if ($form.find(".tabheads a.active").data("tab") == 2) {
+            $form.find(".first-comment")[0].emojioneArea.setText(caption);
+        } else {
+            $form.find(".caption")[0].emojioneArea.setText(caption).trigger("keyup");
+        }
+
+        $("#captions-overlay .js-close-popup").trigger("click");
+    });
+
+
+
     /**
      * Search for hashtags and people in caption/first-comment fields
      * and locations in location field

@@ -33,8 +33,6 @@
 
 
 /* Box list (Accounts, Captions) */
-
-
 .box-list-item {
     position: relative;
 
@@ -564,5 +562,53 @@
         width: 100%;
         max-width: 210px;
         margin: 0 auto;
+    }
+}
+
+
+
+/**
+ * Simple List
+ */
+.simple-list-item {
+    position: relative;
+
+    padding: 20px;
+
+    border-bottom: 1px solid $section-border-color;
+
+    @include transition($transition);
+
+    &:last-child {
+        border-bottom-color: transparent;
+    }
+
+    .title {
+        margin: 0 0 10px;
+
+        font-size: 16px;
+        font-weight: normal;
+        line-height: 23px;
+    }
+
+    .info {
+        font-size: 13px;
+        font-weight: 300;
+        line-height: 24px;
+
+        color: $color-mid;
+    }
+
+    p {
+        &:first-child {
+            margin-top: 0;
+        }
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    &:hover {
+        background-color: rgba($color-primary, .1);
     }
 }

@@ -2,12 +2,12 @@
 .skeleton {
     position: relative;
 
-    margin: 90px 10px 30px 80px;
+    padding: 90px 10px 30px 80px;
 }
 
 .skeleton--full {
     display: none; // will be faded in after height calculation
-    margin: 61px 0 0 70px;
+    padding: 61px 0 0 70px;
 }
 
 .skeleton-aside,
@@ -116,11 +116,11 @@
 
 @media screen and (max-width: 992px) {
     .skeleton {
-        margin: 80px 0 20px;
+        padding: 80px 0 20px;
     }
 
     .skeleton--full {
-        margin: 61px 0 0;
+        padding: 61px 0 0;
     }
 
     .skeleton-aside,

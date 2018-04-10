@@ -43,9 +43,18 @@ class PostController extends Controller
                      ->where("login_required", "=", 0)
                      ->orderBy("username","ASC")
                      ->fetchData();
+
+        // Get Captions
+        $Captions = Controller::model("Captions");
+        $Captions->where("user_id", $AuthUser->get("id"))
+                 ->setPageSize(3)
+                 ->setPage(Input::get("cp"))
+                 ->orderBy("id", "DESC")
+                 ->fetchData();
         
         $this->setVariable("Post", $Post)
              ->setVariable("Accounts", $Accounts)
+             ->setVariable("Captions", $Captions)
              ->setVariable("isVideoExtenstionsLoaded", isVideoExtenstionsLoaded())
              ->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
 

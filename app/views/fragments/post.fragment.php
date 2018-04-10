@@ -257,13 +257,15 @@
                                                          data-placeholder="<?= __("Write a caption") ?>"
                                                          contenteditable="true"><?= htmlchars($caption) ?></div>
 
-                                                    <a class="sli sli-grid caption-picker" href="<?= APPURL."/captions" ?>"></a>
+                                                    <a class="sli sli-grid caption-picker js-open-popup" href="<?= APPURL."/captions" ?>" data-popup="#captions-overlay"></a>
                                                 </div>
 
-                                                <div data-tab="2">
+                                                <div class="pos-r" data-tab="2">
                                                     <div class="first-comment input" 
                                                          data-placeholder="<?= __("Write the first comment") ?>"
                                                          contenteditable="true"><?= htmlchars($Post->get("first_comment")) ?></div>
+
+                                                    <a class="sli sli-grid caption-picker js-open-popup" href="<?= APPURL."/captions" ?>" data-popup="#captions-overlay"></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -429,3 +431,51 @@
                 </div>
             </form>
         </div>
+
+        <?php if ($Captions->getTotalCount() > 0): ?>
+            <div class="overlay none js-popup" id="captions-overlay">
+                <a href="javascript:void(0)" class="close-btn mdi mdi-close js-close-popup"></a>
+                <div class="content">
+                    <h2 class="overlay-title"><?= __("Caption Templates") ?></h2>
+                    <div class="simple-list js-loadmore-content" data-loadmore-id="1">
+                        <?php $Emojione = new \Emojione\Client(new \Emojione\Ruleset()); ?>
+                        <?php foreach($Captions->getDataAs("Caption") as $c): ?>
+                            <div class="simple-list-item">
+                                <h3 class="title"><?= htmlchars($c->get("title")) ?></h3>
+
+                                <div class="info">
+                                    <p>
+                                        <?= $Emojione->shortnameToUnicode($c->get("caption")); ?>
+                                    </p>
+                                </div>
+
+                                <input type="hidden" name="capion-<?= $c->get("id") ?>" value="<?= htmlchars($Emojione->shortnameToUnicode($c->get("caption"))); ?>">
+
+                                <a href="javascript:void(0)" class="full-link"></a>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <?php if($Captions->getPage() < $Captions->getPageCount()): ?>
+                        <div class="loadmore mt-40">
+                            <?php 
+                                $url = parse_url($_SERVER["REQUEST_URI"]);
+                                $path = $url["path"];
+                                if(isset($url["query"])){
+                                    $qs = parse_str($url["query"],$qsarray);
+                                    unset($qsarray["cp"]);
+
+                                    $url = $path."?".(count($qsarray) > 0 ? http_build_query($qsarray)."&" : "")."cp=";
+                                }else{
+                                    $url = $path."?cp=";
+                                }
+                            ?>
+                            <a class="fluid button button--light-outline js-loadmore-btn" data-loadmore-id="1" href="<?= $url.($Captions->getPage()+1) ?>">
+                                <span class="icon sli sli-refresh"></span>
+                                <?= __("Load More") ?>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif ?>
