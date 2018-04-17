@@ -1355,6 +1355,7 @@ NextPost.Account = function()
 
 
     // Resend SMS
+    var resend_count = 0;
     $form.find(".resend-btn").on("click", function() {
         var _this = $(this);
 
@@ -1362,7 +1363,7 @@ NextPost.Account = function()
             return true;
         }
 
-        $(this).addClass("inactive");
+        _this.addClass("inactive");
         $.ajax({
             url: $form.data("action"),
             type: 'POST',
@@ -1381,19 +1382,30 @@ NextPost.Account = function()
                 $form.find(".sms-resend-result").html(resp.msg).removeClass('none');
 
                 if (resp.result == 1) {
+                    $form.find(":input[name='2faid']").val(resp.identifier);
+
                     if (resend_ok_timer) {
                         clearTimeout(resend_ok_timer);
                     }
 
-                    resend_ok_timer = setTimeout(function() {
-                        $form.find(".resend-btn").removeClass('none');
-                        $form.find(".sms-resend-result").addClass('none');
-                    }, 5000);
-
-                    _resendtimer();
+                    resend_count++;
+                    if (resend_count >= 2) {
+                        $form.find(".js-not-received-sms").remove();
+                        
+                        resend_ok_timer = setTimeout(function() {
+                            $form.find(".sms-resend-result").addClass('none');
+                        }, 5000);
+                    } else {
+                        resend_ok_timer = setTimeout(function() {
+                            $form.find(".resend-btn").removeClass('none');
+                            $form.find(".sms-resend-result").addClass('none');
+                            _resendtimer();
+                        }, 5000);
+                    }
                 }
             }
         });
+
     });
 
 
@@ -1417,7 +1429,7 @@ NextPost.Account = function()
                 $timer.text("(" + $timer.data("text").replace("{seconds}", resend_seconds) + ")");
             } else {
                 $form.find(".resend-btn").removeClass("inactive");
-                $form.find(".resend-btn .timer").remove();
+                $form.find(".resend-btn .timer").html("");
                 clearInterval(resend_timer);
             }
         }, 1000);

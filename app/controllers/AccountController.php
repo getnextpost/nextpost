@@ -182,6 +182,13 @@ class AccountController extends Controller
             $login_resp = $Instagram->login($username, $password);
 
             if ($login_resp !== null && $login_resp->isTwoFactorRequired()) {
+                if (!$is_new) {
+                    // Account is not new
+                    // Since new attempt to login has been made,
+                    // Account must be marked as not-logged-in for now
+                    $Account->set("login_required", 1)->save();
+                }
+
                 $this->resp->result = 2;
                 $this->resp->twofa_required = true;
                 $this->resp->msg = __(
@@ -198,28 +205,77 @@ class AccountController extends Controller
                 $this->jsonecho();
             }
         } catch (InstagramAPI\Exception\CheckpointRequiredException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->result = 2;
             $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\ChallengeRequiredException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->result = 2;
             $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\AccountDisabledException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->msg = __(
                 "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account.", 
                 "https://help.instagram.com/366993040048856");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\SentryBlockException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->msg = __("Your account has been banned from Instagram API for spam behaviour or otherwise abusing.");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\IncorrectPasswordException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->msg = __("The password you entered is incorrect. Please try again.");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InvalidUserException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->msg = __("The username you entered doesn't appear to belong to an account. Please check your username and try again.");
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InstagramException $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             if ($e->hasResponse()) {
                 $msg = $e->getResponse()->getMessage();
             } else {
@@ -229,6 +285,13 @@ class AccountController extends Controller
             $this->resp->msg = $msg;
             $this->jsonecho();
         } catch (\Exception $e) {
+            if (!$is_new) {
+                // Account is not new
+                // Since new attempt to login has been made,
+                // Account must be marked as not-logged-in for now
+                $Account->set("login_required", 1)->save();
+            }
+
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
             $this->jsonecho();
         }
@@ -392,6 +455,10 @@ class AccountController extends Controller
     }
 
 
+    /**
+     * Resend the same SMS code for the 2FA login
+     * @return void 
+     */
     public function resendSMS()
     {
         $this->resp->result = 0;
@@ -401,15 +468,27 @@ class AccountController extends Controller
 
         $twofaid = Input::post("twofaid");
 
-        if (!isset($_SESSION["2FA_".$twofaid]["username"])) {
+        if (!isset($_SESSION["2FA_".$twofaid]["username"], $_SESSION["2FA_".$twofaid]["passhash"])) {
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
             $this->resp->error_code = "account_invalid_identifier";
             $this->jsonecho();
         }
 
         $username = $_SESSION["2FA_".$twofaid]["username"];
+        $passhash = $_SESSION["2FA_".$twofaid]["passhash"];
         $proxy = empty($_SESSION["2FA_".$twofaid]["proxy"]) 
                ? null : $_SESSION["2FA_".$twofaid]["proxy"];
+
+
+        // Decrypt the password hash
+        try {
+            $password = \Defuse\Crypto\Crypto::decrypt($passhash, 
+                        \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+        } catch (\Exception $e) {
+            $this->resp->msg = __("Encryption error");
+            $this->jsonecho();
+        }
+
 
         // Setup Instagram Client
         // Allow web usage
@@ -430,7 +509,7 @@ class AccountController extends Controller
         }
 
         try {
-            $resp = $Instagram->account->sendTwoFactorLoginSMS($username, $twofaid);
+            $resp = $Instagram->sendTwoFactorLoginSMS($username, $password, $twofaid);
         } catch (InstagramAPI\Exception\InstagramException $e) {
             if ($e->hasResponse()) {
                 $msg = $e->getResponse()->getMessage();
@@ -442,10 +521,16 @@ class AccountController extends Controller
             $this->jsonecho();
         } catch (\Exception $e) {
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->devmsg = $e->getMessage();
             $this->jsonecho();
         }
 
-        $this->resp->full = $resp;
+        $_SESSION["2FA_".$resp->getTwoFactorInfo()->getTwoFactorIdentifier()] = [
+            "username" => $username,
+            "passhash" => $passhash,
+            "proxy" => $proxy
+        ];
+
         $this->resp->msg = __("SMS sent.");
         $this->resp->identifier = $resp->getTwoFactorInfo()->getTwoFactorIdentifier();
         $this->resp->result = 1;

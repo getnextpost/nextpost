@@ -76,8 +76,8 @@
                                                    disabled>
                                         </div>
 
-                                        <div class="none">
-                                            <div>
+                                        <div>
+                                            <div class="js-not-received-sms">
                                                 <?= __("Didn't get a security code?") ?>
                                                 <a class="resend-btn" href='javascript:void(0)'>
                                                     <?= __("Resend it") ?>
