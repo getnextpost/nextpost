@@ -388,17 +388,17 @@ class App
         $router = new AltoRouter();
         $router->setBasePath(BASEPATH);
 
-        // Load global routes
-        include APPPATH."/inc/routes.inc.php";
-
-        // Load internal routes
-        $this->addInternalRoutes();
-
-        // Load plugin routes
+        // Load plugin/theme routes first
         // TODO: Update router.map in modules to App::addRoute();
         $GLOBALS["_ROUTER_"] = $router;
         \Event::trigger("router.map", "_ROUTER_");
         $router = $GLOBALS["_ROUTER_"];
+
+        // Load internal routes
+        $this->addInternalRoutes();
+
+        // Load global routes
+        include APPPATH."/inc/routes.inc.php";
         
         // Map the routes
         $router->addRoutes(App::getRoutes());

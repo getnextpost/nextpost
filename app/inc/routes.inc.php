@@ -62,8 +62,6 @@ App::addRoute("GET|POST", "/accounts/?", "Accounts");
 App::addRoute("GET|POST", "/accounts/new/?", "Account");
 // Edit Instagram Account
 App::addRoute("GET|POST", "/accounts/[i:id]/?", "Account");
-// Challange
-App::addRoute("GET|POST", "/accounts/challenge/[i:id].[i:choice].[a:hash]?/?", "Challenge");
 
 // Caption Templates
 App::addRoute("GET|POST", "/captions/?", "Captions");
@@ -133,3 +131,6 @@ App::addRoute("GET|POST", "/plugins/?", "Plugins");
 App::addRoute("GET|POST", "/plugins/install/?", "Plugin");
 // Install plugin
 App::addRoute("GET|POST", "/plugins/install/[a:hash]/?", "Plugin");
+
+// Email verification
+App::addRoute("GET|POST", "/verification/email/[i:id].[a:hash]?/?", "EmailVerification");

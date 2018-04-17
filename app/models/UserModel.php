@@ -247,5 +247,87 @@
 	    	             ? "H:i" : "h:i A";
 	    	return $date_format . " " . $time_format;
 	    }
+
+
+	    /**
+	     * Check if user's (primary) email is verified or not
+	     * @return boolean 
+	     */
+	    public function isEmailVerified()
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return false;
+	    	}
+
+	    	if ($this->get("data.email_verification_hash")) {
+	    		return false;
+	    	}
+
+	    	return true;
+	    }
+
+
+	    /**
+	     * Send verification email to the user
+	     * @param  boolean $force_new Create a new hash if it's true
+	     * @return [bool]                  
+	     */
+	    public function sendVerificationEmail($force_new = false)
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return false;
+	    	}
+
+	    	$hash = $this->get("data.email_verification_hash");
+
+	    	if (!$hash || $force_new) {
+	    		$hash = sha1(uniqid(readableRandomString(10), true));
+	    	}
+
+
+	    	// Get site settings
+	    	$site_settings = \Controller::model("GeneralData", "settings");
+	    	
+
+	    	// Send mail
+	    	$mail = new \Email;
+	    	$mail->addAddress($this->get("email"));
+	    	$mail->Subject = __("{site_name} Account Activation", [
+	    		"{site_name}" => $site_settings->get("data.site_name")
+	    	]);
+
+	    	$body = "<p>" . __("Hi %s", htmlchars($this->get("firstname"))) . ", </p>"
+                  . "<p>" . __("Please verify the email address {email} belongs to you. To do so, simply click the button below.", ["{email}" => "<strong>" . $this->get("email") . "</strong>"])
+                  . "<div style='margin-top: 30px; font-size: 14px; color: #9b9b9b'>"
+                  . "<a style='display: inline-block; background-color: #3b7cff; color: #fff; font-size: 14px; line-height: 24px; text-decoration: none; padding: 6px 12px; border-radius: 4px;' href='".APPURL."/verification/email/".$this->get("id").".".$hash."'>".__("Verify Email")."</a>"
+                  . "</div>";
+            $mail->sendmail($body);
+
+	    	// Save (new) hash
+	    	$this->set("data.email_verification_hash", $hash)
+	    	     ->save();
+
+	    	return true;
+	    }
+
+
+	    /**
+	     * Set the user's (primary) email address as verified
+	     */
+	    public function setEmailAsVerified()
+	    {
+	    	if (!$this->isAvailable()) {
+	    		return false;
+	    	}
+
+	    	$data = json_decode($this->get("data"));
+	    	if (isset($data->email_verification_hash)) {
+		    	unset($data->email_verification_hash);
+		    	$this->set("data", json_encode($data))
+		    	     ->update();
+	    	}
+
+	    	return true;
+	    }
 	}
 ?>

@@ -13,6 +13,9 @@ class StatisticsController extends Controller
         if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
+        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+            header("Location: ".APPURL."/profile?a=true");
+            exit;
         } else if ($AuthUser->isExpired()) {
             header("Location: ".APPURL."/expired");
             exit;

@@ -40,6 +40,7 @@
         <script type="text/javascript" charset="utf-8">
             $(function(){
                 NextPost.CancelRecurringPayments();
+                NextPost.Profile();
             })
         </script>
 

@@ -107,6 +107,13 @@ class SignupController extends Controller
                      ->set("expire_date", $expire_date)
                      ->save();
 
+                // Check is email verification setting is ON
+                $EmailSettings = \Controller::model("GeneralData", "email-settings");
+                if ($EmailSettings->get("data.email_verification")) {
+                    // Send verification email to this new user
+                    $User->sendVerificationEmail();
+                }
+                
                 try {
                     // Send notification emails to admins
                     \Email::sendNotification("new-user", ["user" => $User]);

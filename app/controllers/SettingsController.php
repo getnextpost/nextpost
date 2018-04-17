@@ -130,6 +130,7 @@ class SettingsController extends Controller
     private function saveOther()
     {  
         $Settings = $this->getVariable("Settings");
+        $EmailSettings = $this->getVariable("EmailSettings");
         $do_save= false;
         
         if (!is_null(Input::post("currency"))) {
@@ -145,6 +146,10 @@ class SettingsController extends Controller
         if ($do_save) {
             $Settings->save();
         }
+
+        $EmailSettings->set("data.email_verification", (bool)Input::post("email-verification"))
+                      ->save();
+
 
         $this->resp->result = 1;
         $this->resp->msg = __("Changes saved!");

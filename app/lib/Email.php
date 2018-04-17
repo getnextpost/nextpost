@@ -85,7 +85,7 @@ class Email extends PHPMailer{
      */
     public function sendmail($content){
         $html = self::getTemplate();
-        $html = str_replace("{email_content}", $content, $html);
+        $html = str_replace("{{email_content}}", $content, $html);
 
         $this->Body = $html;
 
@@ -127,11 +127,24 @@ class Email extends PHPMailer{
     private static function getTemplate()
     {   
         if (!self::$template) {
-            ob_start();
+            $html = file_get_contents(APPPATH."/inc/email-template.inc.php");
             $Settings = self::getSiteSettings();
-            require_once APPPATH."/inc/email-template.inc.php";
-            $html = ob_get_contents();
-            ob_clean();
+            
+            $html = str_replace(
+                [
+                    "{{site_name}}",
+                    "{{foot_note}}",
+                    "{{appurl}}",
+                    "{{copyright}}"
+                ], 
+                [
+                    htmlchars($Settings->get("data.site_name")),
+                    __("Thanks for using %s.", htmlchars($Settings->get("data.site_name"))),
+                    APPURL,
+                    __("All rights reserved.")
+                ], 
+                $html
+            );
             
             self::$template = $html;
         }

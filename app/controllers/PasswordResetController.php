@@ -56,6 +56,11 @@ class PasswordResetController extends Controller
                      ->set("data", json_encode($data))
                      ->save();
                 $this->setVariable("success", true);
+
+                // Since an password reset url is sent to the email address,
+                // The email address of the user can be set as verified 
+                // after successfully recovering the password
+                $User->setEmailAsVerified();
             }
         } else {
             $this->setVariable("error", __("All fields are required!"));

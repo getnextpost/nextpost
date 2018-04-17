@@ -93,7 +93,7 @@
 
                                 <input class="input"
                                        name="password" 
-                                       type="text" 
+                                       type="password" 
                                        value="<?= htmlchars($password) ?>" 
                                        maxlength="200">
                             </div>

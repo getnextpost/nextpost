@@ -21,22 +21,20 @@ class ProfileController extends Controller
                 // Cancel recurring payment subscption
                 $this->cancelRecurringPayments();
             }
-            
-            if ($AuthUser->isExpired()) {
-                // Expired
-                header("Location: ".APPURL."/expired");
-                exit;
-            }
         } 
 
         // Get Package
         $Package = Controller::model("Package", $AuthUser->get("package_id"));
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
 
         $this->setVariable("TimeZones", getTimezones())
-             ->setVariable("Package", $Package);
+             ->setVariable("Package", $Package)
+             ->setVariable("EmailSettings", $EmailSettings);
 
         if (Input::post("action") == "save") {
             $this->save();
+        } else if (Input::post("action") == "resend-email") {
+            $this->resendVerificationEmail();
         } else {
             // Check recurring payments
             $this->checkRecurringPayments();
@@ -83,6 +81,8 @@ class ProfileController extends Controller
     {
         $this->resp->result = 0;
         $AuthUser = $this->getVariable("AuthUser");
+        $EmailSettings = $this->getVariable("EmailSettings");
+
 
         // Check required fields
         $required_fields = ["email", "firstname", "lastname"];
@@ -94,17 +94,23 @@ class ProfileController extends Controller
             }
         }
 
+        $email = strtolower(Input::post("email"));
+
         // Check email
-        if (!filter_var(Input::post("email"), FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->resp->msg = __("Email is not valid.");
             $this->jsonecho();
         }
 
-        $u = Controller::model("User", Input::post("email"));
+        $u = Controller::model("User", $email);
         if ($u->isAvailable() && $u->get("id") != $AuthUser->get("id")) {
             $this->resp->msg = __("Email is not available.");
             $this->jsonecho();
         }
+
+        // Check if email changed
+        // Verification email must be send if email changed
+        $email_changed = $email == $AuthUser->get("email") ? false : true;
 
         // Check pass.
         if (mb_strlen(Input::post("password")) > 0) {
@@ -118,7 +124,6 @@ class ProfileController extends Controller
                 $this->jsonecho();
             }
         }
-
 
         // Start setting data
         $AuthUser->set("firstname", Input::post("firstname"))
@@ -161,12 +166,17 @@ class ProfileController extends Controller
             $AuthUser->set("password", $passhash);
         }
 
-
         $AuthUser->save();
-
 
         // update cookies
         setcookie("nplh", $AuthUser->get("id").".".md5($AuthUser->get("password")), 0, "/");
+
+
+        // Send verification email if the email changed
+        // and email verification setting is ON
+        if ($email_changed && $EmailSettings->get("data.email_verification")) {
+            $AuthUser->sendVerificationEmail(true);
+        }
 
 
         $this->resp->result = 1;
@@ -199,6 +209,28 @@ class ProfileController extends Controller
         }
         
         $this->resp->result = 1;
+        $this->jsonecho();
+    }
+
+
+    /**
+     * Resend the email to verify the email
+     * @return void 
+     */
+    private function resendVerificationEmail()
+    {
+        $this->resp->result = 0;
+        $AuthUser = $this->getVariable("AuthUser");
+        $EmailSettings = $this->getVariable("EmailSettings");
+
+        if ($EmailSettings->get("data.email_verification")) {
+            // Don't force to create new hash for the verification
+            // Send the link with same hash if the hash is available
+            $AuthUser->sendVerificationEmail(false);
+        }
+
+        $this->resp->result = 1;
+        $this->resp->msg = __("Email sent!");
         $this->jsonecho();
     }
 }

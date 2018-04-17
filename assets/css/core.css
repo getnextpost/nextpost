@@ -14,6 +14,10 @@
     -webkit-transform: rotate(359deg);
     transform: rotate(359deg); } }
 
+@keyframes keyframes-heartbeat {
+  to {
+    transform: scale(1.005); } }
+
 .anim-spin {
   -webkit-animation: keyframes-spin 2s infinite linear;
   animation: keyframes-spin 2s infinite linear; }
@@ -1358,6 +1362,46 @@ tr:nth-child(even) td {
     font-size: 30px;
     font-weight: 300;
     line-height: 40px; }
+
+.alert {
+  position: relative;
+  padding: 11px 25px 9px;
+  margin-bottom: 30px;
+  font-size: 14px;
+  line-height: 20px;
+  border: 1px solid #eeeeee;
+  background-color: #f5f5f5; }
+  .alert .progress {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    z-index: 15;
+    display: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px; }
+  .alert.danger {
+    border-color: rgba(255, 61, 61, 0.2);
+    background-color: rgba(255, 61, 61, 0.1); }
+  .alert.primary {
+    border-color: rgba(59, 124, 255, 0.2);
+    background-color: rgba(59, 124, 255, 0.1); }
+  .alert.heartbeat {
+    -webkit-animation: keyframes-heartbeat .2s 6 alternate;
+    animation: keyframes-heartbeat .2s 6 alternate; }
+
+.alert.onprogress:after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  content: "";
+  background-color: rgba(255, 255, 255, 0.5); }
+
+.alert.onprogress .progress {
+  display: block; }
 
 /**
  * Mini page (expired, checkout result)

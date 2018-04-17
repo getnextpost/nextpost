@@ -12,11 +12,20 @@ class FileManagerController extends Controller
         $AuthUser = $this->getVariable("AuthUser");
 
         if (!$AuthUser){
-            header("Location: ".APPURL."/login");
-            exit;
+            $this->resp->result=0;
+            $this->resp->msg = "User is not authorized.";
+            $this->resp->error_code = "filemanager_unauthorized_user";
+            $this->jsonecho();
+        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+            $this->resp->result=0;
+            $this->resp->msg = "User's email is not verified.";
+            $this->resp->error_code = "filemanager_unverified_email";
+            $this->jsonecho();
         } else if ($AuthUser->isExpired()) {
-            header("Location: ".APPURL."/expired");
-            exit;
+            $this->resp->result=0;
+            $this->resp->msg = "Account expired";
+            $this->resp->error_code = "filemanager_expired_user";
+            $this->jsonecho();
         }
 
         $this->connect();

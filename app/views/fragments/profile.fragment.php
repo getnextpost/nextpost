@@ -1,4 +1,20 @@
         <div class='skeleton' id="profile">
+            <?php if ($EmailSettings->get("data.email_verification") && !$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()): ?>
+                <div class="container-1200">
+                    <div class="row clearfix">
+                        <div class="alert danger <?= \Input::get("a") ? "heartbeat" : "" ?>">
+                            <div class="msg">
+                                <?= __("To continue using our services, you need to confirm your email. Check the instruction sent to %s to verify your email.", "<strong>".$AuthUser->get("email")."</strong>") ?>
+                                <a href="javascript:void(0)" class="js-resend-verification-email" data-url="<?= APPURL."/profile" ?>"><?= __("Resend email") ?></a>
+                                <em class="js-resend-result"></em>
+                            </div>
+
+                            <img src="<?= APPURL."/assets/img/round-loading.svg" ?>" alt="loading" class="progress">
+                        </div>
+                    </div>
+                </div>
+            <?php endif ?>
+
             <form class="js-ajax-form" 
                   action="<?= APPURL . "/profile" ?>"
                   method="POST">
@@ -205,7 +221,7 @@
                                     <tr>
                                         <td colspan="2">
                                             <?php if ($recurring_payments): ?>
-                                                <a class="small button js-cancel-recurring-payments" href="javascript:void(0)"><?= __("Cancel Automatic Payments") ?></a>
+                                                <a class="small button js-cancel-recurring-payments" href="javascript:void(0)" data-url="<?= APPURL."/profile" ?>"><?= __("Cancel Automatic Payments") ?></a>
                                             <?php else: ?>
                                                 <?php if ($Package->isAvailable()): ?>
                                                     <a class="small button" href="<?= APPURL."/renew" ?>"><?= __("Renew Account") ?></a>

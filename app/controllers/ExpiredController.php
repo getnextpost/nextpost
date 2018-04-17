@@ -20,6 +20,9 @@ class ExpiredController extends Controller
         if (!$AuthUser || !$AuthUser->isExpired()) {
             header("Location: ".APPURL."/login");
             exit;
+        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+            header("Location: ".APPURL."/profile?a=true");
+            exit;
         }
 
         $this->integrations = \Controller::model("GeneralData", "integrations");
