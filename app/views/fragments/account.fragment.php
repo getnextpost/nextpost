@@ -68,23 +68,23 @@
                                             </label>
 
                                             <input class="input js-required"
-                                                   name="security-code"
+                                                   name="twofa-security-code"
                                                    type="text" 
                                                    value="" 
                                                    placeholder="<?= __("Enter security code") ?>"
-                                                   maxlength="6"
+                                                   maxlength="8"
                                                    disabled>
                                         </div>
 
                                         <div>
-                                            <div class="js-not-received-sms">
+                                            <div class="js-not-received-security-code">
                                                 <?= __("Didn't get a security code?") ?>
                                                 <a class="resend-btn" href='javascript:void(0)'>
                                                     <?= __("Resend it") ?>
                                                     <span class="timer" data-text="<?= __("after %s seconds", "{seconds}") ?>"></span>
                                                 </a>
                                             </div>
-                                            <div class="sms-resend-result color-danger fz-12"></div>
+                                            <div class="resend-result color-danger fz-12"></div>
                                         </div>
 
                                         <p class="backup-note">
@@ -96,13 +96,38 @@
                                             ?>
                                         </p>
                                     </div>
+
+                                    <div class="js-checkpoint none">
+                                        <input type="hidden" name="checkpointid" value="" disabled>
+
+                                        <div class="mb-20">
+                                            <label class="form-label">
+                                                <?= __("Security Code") ?>
+                                                <span class="compulsory-field-indicator">*</span>    
+                                            </label>
+
+                                            <input class="input js-required"
+                                                   name="checkpoint-security-code"
+                                                   type="text" 
+                                                   value="" 
+                                                   placeholder="<?= __("Enter security code") ?>"
+                                                   maxlength="6"
+                                                   disabled>
+                                        </div>
+
+                                        <p class="backup-note">
+                                            <?= 
+                                                __("You should receive the 6 digit security code sent by Instagram to the mail address of this account.");
+                                            ?>
+                                        </p>
+                                    </div>
                                 </div>
 
                                 <div class="js-login">
                                     <input class="fluid button button--footer js-login" type="submit" value="<?= $Account->isAvailable() ? __("Save changes") :  __("Add account") ?>">
                                 </div>
 
-                                <div class="js-2fa none">
+                                <div class="js-2fa js-checkpoint none">
                                     <input class="fluid button button--footer" type="submit" value="<?= __("Confirm") ?>">
                                 </div>
                             </section>

@@ -1320,6 +1320,7 @@ NextPost.Account = function()
 {
     var $form = $("#account form");
     var resend_ok_timer;
+    var verification_type;
 
     $(document).ajaxComplete(function(event, xhr, settings) {
         var rx_edit = new RegExp("(\/accounts\/[0-9]+(\/)?)");
@@ -1329,8 +1330,27 @@ NextPost.Account = function()
             return;
         }
 
-        if (!xhr.responseJSON.hasOwnProperty("twofa_required") ||
-            !xhr.responseJSON.twofa_required) {
+        if (xhr.responseJSON.hasOwnProperty("changes_saved") &&
+            xhr.responseJSON.changes_saved) {
+            // account (not new) saved successfully
+            $form.find(".js-checkpoint, .js-2fa").addClass("none");
+
+            $form.find(":input[name='password']").val("");
+            $form.find(".js-login").removeClass("none");
+        }
+
+        verification_type = false;
+        if (xhr.responseJSON.hasOwnProperty("twofa_required") &&
+            xhr.responseJSON.twofa_required) {
+            verification_type = "2fa";
+        }
+
+        if (xhr.responseJSON.hasOwnProperty("checkpoint_required") &&
+            xhr.responseJSON.checkpoint_required) {
+            verification_type = "checkpoint";
+        }
+
+        if (!verification_type) {
             return;
         }
 
@@ -1339,29 +1359,46 @@ NextPost.Account = function()
             clearTimeout(__form_result_timer);
         }
 
-        // Update login form state to 2FA
-        $form.find(":input[name='action']").val("2fa");
 
         $form.find(".form-result .icon").attr("class", "sli sli-lock icon");
-        $form.find(".js-login").addClass("none");
-        $form.find(".js-login :input").prop("disabled", true);
+        $form.find(".js-login, .js-checkpoint, .js-2fa").addClass("none");
+        $form.find(".js-login, .js-checkpoint, .js-2fa").find(":input").prop("disabled", true);
 
-        $form.find(":input[name='2faid']").val(xhr.responseJSON.identifier)
-        $form.find(".js-2fa").removeClass("none")
-        $form.find(".js-2fa :input").prop("disabled", false);
+        if (verification_type == "2fa") {
+            // Update login form state to 2FA
+            $form.find(":input[name='action']").val("2fa");
 
-        _resendtimer();
+            $form.find(":input[name='2faid']").val(xhr.responseJSON.identifier)
+            $form.find(".js-2fa").removeClass("none")
+            $form.find(".js-2fa :input").prop("disabled", false);
+            
+            _resendtimer();
+        } else {
+            // Update login form state to checkpoint
+            $form.find(":input[name='action']").val("checkpoint");
+
+            $form.find(":input[name='checkpointid']").val(xhr.responseJSON.identifier)
+            $form.find(".js-checkpoint").removeClass("none")
+            $form.find(".js-checkpoint :input").prop("disabled", false);
+        }
     });
 
 
-    // Resend SMS
+    // Resend Security Code
+    // Compatible for both of 2FA and Checkpoint
     var resend_count = 0;
     $form.find(".resend-btn").on("click", function() {
-        var _this = $(this);
-
-        if (_this.hasClass('inactive')) {
+        if ($(this).hasClass('inactive')) {
             return true;
         }
+
+        var _this = $(this);
+        var $parent = _this.parents(".js-2fa");
+        if ($parent.length != 1) {
+            $parent = _this.parents(".js-checkpoint");
+        }
+        var type = $parent.hasClass('js-2fa') ? "2fa" : "checkpoint";
+
 
         _this.addClass("inactive");
         $.ajax({
@@ -1369,20 +1406,24 @@ NextPost.Account = function()
             type: 'POST',
             dataType: 'jsonp',
             data: {
-                action: "resend",
-                twofaid: $form.find(":input[name='2faid']").val()
+                action: type == "2fa" ? "resend-2fa" : "resend-checkpoint",
+                id: type == "2fa" ? $form.find(":input[name='2faid']").val() : $form.find(":input[name='checkpointid']").val()
             },
             error: function() {
-                $form.find(".resend-btn").addClass('none');
-                $form.find(".sms-resend-result").html(__("Oops! An error occured. Please try again later!")).removeClass('none');
+                $parent.find(".resend-btn").addClass('none');
+                $parent.find(".resend-result").html(__("Oops! An error occured. Please try again later!")).removeClass('none');
             },
 
             success: function(resp) {
-                $form.find(".resend-btn").addClass('none');
-                $form.find(".sms-resend-result").html(resp.msg).removeClass('none');
+                $parent.find(".resend-btn").addClass('none');
+                $parent.find(".resend-result").html(resp.msg).removeClass('none');
 
                 if (resp.result == 1) {
-                    $form.find(":input[name='2faid']").val(resp.identifier);
+                    if (type == "2fa") {
+                        $form.find(":input[name='2faid']").val(resp.identifier);
+                    } else {
+                        $form.find(":input[name='checkpointid']").val(resp.identifier);
+                    }
 
                     if (resend_ok_timer) {
                         clearTimeout(resend_ok_timer);
@@ -1390,25 +1431,29 @@ NextPost.Account = function()
 
                     resend_count++;
                     if (resend_count >= 2) {
-                        $form.find(".js-not-received-sms").remove();
+                        $parent.find(".js-not-received-security-code").remove();
                         
                         resend_ok_timer = setTimeout(function() {
-                            $form.find(".sms-resend-result").addClass('none');
+                            $parent.find(".resend-result").addClass('none');
                         }, 5000);
                     } else {
                         resend_ok_timer = setTimeout(function() {
-                            $form.find(".resend-btn").removeClass('none');
-                            $form.find(".sms-resend-result").addClass('none');
+                            $parent.find(".resend-btn").removeClass('none');
+                            $parent.find(".resend-result").addClass('none');
                             _resendtimer();
                         }, 5000);
                     }
                 }
             }
         });
-
     });
 
 
+    /**
+     * Handle resend timer text
+     * Compatible for both of 2FA and Checkpoint
+     * @return void
+     */
     var _resendtimer = function()
     {
         var $form = $("#account form");
