@@ -39,17 +39,14 @@ class CronController extends Controller
             return true;
         }
 
-        $published = 0;
-        $failed = 0;
         foreach ($Posts->getDataAs("Post") as $Post) {
             // Update post status
             $Post->set("status", "publishing")->save();
 
             try {
-                InstagramController::publish($Post);
-                $published++;
-            } catch (Exception $e) {
-                $failed++;
+                \InstagramController::publish($Post);
+            } catch (\Exception $e) {
+                // Do nothing here
             }
         }
 
