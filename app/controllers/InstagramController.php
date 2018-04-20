@@ -5,6 +5,89 @@
 class InstagramController extends Controller
 {
     /**
+     * Login to the Instagram
+     * 
+     * @param  AccountModel $Account 
+     * @return mixed    
+     */
+    public static function login($Account)
+    {
+        // Check availability
+        if (!$Account->isAvailable()) {
+            throw new Exception(__("Account is not available."));
+        }
+
+        // Check is re-login required
+        if ($Account->get("login_required")) {
+            throw new Exception(__("Re-login required for %s", $Account->get("username")));
+        }
+
+        // Decrypt pass.
+        try {
+            $password = \Defuse\Crypto\Crypto::decrypt($Account->get("password"), 
+                        \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
+        } catch (Exception $e) {
+            throw new Exception(__("Encryption error"));
+        }
+        
+
+        // Temporary directory for image and video processing
+        $temp_dir = TEMP_PATH;
+        if (!file_exists($temp_dir)) {
+            mkdir($temp_dir);
+        } 
+        
+        // Setup Instagram Client
+        // Allow web usage
+        // Since mentioned risks has been consider internally by Nextpost,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
+            
+        // Set location for the temporary files 
+        // which are being created during processing the post media files
+        \InstagramAPI\Media\InstagramMedia::$defaultTmpPath = $temp_dir;
+        \InstagramAPI\Utils::$defaultTmpPath = $temp_dir;
+
+        // Instagram Client
+        $storage_config = [
+            "storage" => "file",
+            "basefolder" => SESSIONS_PATH."/".$Account->get("user_id")."/",
+        ];
+        $Instagram = new \InstagramAPI\Instagram(false, false, $storage_config);
+        $Instagram->setVerifySSL(SSL_ENABLED);
+
+        // Check is valid proxy is available for the account
+        if ($Account->get("proxy") && isValidProxy($Account->get("proxy"))) {
+            $Instagram->setProxy($Account->get("proxy"));
+        }
+
+        // Login to instagram
+        try {
+            $last_login_timestamp = strtotime($Account->get("last_login"));
+            if ($last_login_timestamp && $last_login_timestamp + 15 * 60 > time()) {
+                // Recent login, there is no need to re-send login flow
+                \InstagramAPI\Instagram::$sendLoginFlow = false;
+            }
+            $Instagram->login($Account->get("username"), $password);
+        } catch (\Exception $e) {
+            // Couldn't login to Instagram account
+            $msg = $e->getMessage();
+            if (stripos($msg, "Login required") !== false ||
+                stripos($msg, "Challenge required") !== false) {
+                $Account->set("login_required", 1)->update();
+                throw new Exception(__("Re-login required for %s", $Account->get("username")));
+            } else {
+                // Re-throw the error
+                throw $e;
+            }
+        }
+
+        // Logged in successfully
+        $Account->set("last_login", date("Y-m-d H:i:s"))->update();
+        return $Instagram;
+    }
+    
+    /**
      * Publish the $Post to the Instagram
      * @param  PostModel $Post 
      * @return string          Post media code
@@ -364,114 +447,5 @@ class InstagramController extends Controller
              ->update();
 
         return $ig_media_code;   
-    }
-
-
-    /**
-     * Get account info
-     * @param  AccountModel $Account 
-     * @return array                 Account information
-     */
-    public static function getAccountInfo($Account)
-    {
-        // Login
-        try {
-            $Instagram = self::login($Account);
-        } catch (Exception $e) {
-            throw new Exception($e->getMessage());
-        }
-
-        try {
-            $resp = $Instagram->people->getSelfInfo();
-        } catch (Exception $e) {
-            throw new Exception($e->getMessage());
-        }
-        
-        return $resp;
-    }
-
-
-    /**
-     * login 
-     * If account logged in recently then don't login
-     * 
-     * @param  AccountModel $Account 
-     * @return mixed    
-     */
-    public static function login($Account)
-    {
-        // Check availability
-        if (!$Account->isAvailable()) {
-            throw new Exception(__("Account is not available."));
-        }
-
-        // Check is re-login required
-        if ($Account->get("login_required")) {
-            throw new Exception(__("Re-login required for %s", $Account->get("username")));
-        }
-
-        // Decrypt pass.
-        try {
-            $password = \Defuse\Crypto\Crypto::decrypt($Account->get("password"), 
-                        \Defuse\Crypto\Key::loadFromAsciiSafeString(CRYPTO_KEY));
-        } catch (Exception $e) {
-            throw new Exception(__("Encryption error"));
-        }
-        
-
-        // Temporary directory for image and video processing
-        $temp_dir = TEMP_PATH;
-        if (!file_exists($temp_dir)) {
-            mkdir($temp_dir);
-        } 
-        
-        // Setup Instagram Client
-        // Allow web usage
-        // Since mentioned risks has been consider internally by Nextpost,
-        // setting this property value to the true is not risky as it's name
-        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
-            
-        // Set location for the temporary files 
-        // which are being created during processing the post media files
-        \InstagramAPI\Media\InstagramMedia::$defaultTmpPath = $temp_dir;
-        \InstagramAPI\Utils::$defaultTmpPath = $temp_dir;
-
-        // Instagram Client
-        $storage_config = [
-            "storage" => "file",
-            "basefolder" => SESSIONS_PATH."/".$Account->get("user_id")."/",
-        ];
-        $Instagram = new \InstagramAPI\Instagram(false, false, $storage_config);
-        $Instagram->setVerifySSL(SSL_ENABLED);
-
-        // Check is valid proxy is available for the account
-        if ($Account->get("proxy") && isValidProxy($Account->get("proxy"))) {
-            $Instagram->setProxy($Account->get("proxy"));
-        }
-
-        // Login to instagram
-        try {
-            $last_login_timestamp = strtotime($Account->get("last_login"));
-            if ($last_login_timestamp && $last_login_timestamp + 15 * 60 > time()) {
-                // Recent login, there is no need to re-send login flow
-                \InstagramAPI\Instagram::$sendLoginFlow = false;
-            }
-            $Instagram->login($Account->get("username"), $password);
-        } catch (\Exception $e) {
-            // Couldn't login to Instagram account
-            $msg = $e->getMessage();
-            if (stripos($msg, "Login required") !== false ||
-                stripos($msg, "Challenge required") !== false) {
-                $Account->set("login_required", 1)->update();
-                throw new Exception(__("Re-login required for %s", $Account->get("username")));
-            } else {
-                // Re-throw the error
-                throw $e;
-            }
-        }
-
-        // Logged in successfully
-        $Account->set("last_login", date("Y-m-d H:i:s"))->update();
-        return $Instagram;
     }
 }

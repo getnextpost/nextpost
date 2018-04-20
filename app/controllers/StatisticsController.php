@@ -265,25 +265,37 @@ class StatisticsController extends Controller
         $ActiveAccount = $this->getVariable("ActiveAccount");
 
         if (!$ActiveAccount->isAvailable()) {
-           $this->resp->msg = __("Account is not available.");
+            $this->resp->msg = __("Account is not available.");
             $this->jsonecho();
         }
 
 
-        $username = $ActiveAccount->get("username");
-        $resp = [];
         try {
-            $igresp = InstagramController::getAccountInfo($ActiveAccount);
-            $resp["media_count"] = empty($igresp->user->media_count) ? 0 : $igresp->user->media_count;
-            $resp["following_count"] = empty($igresp->user->following_count) ? 0 : $igresp->user->following_count;
-            $resp["follower_count"] = empty($igresp->user->follower_count) ? 0 : $igresp->user->follower_count;
-        } catch (Exception $e) {
+            $Instagram = \InstagramController::login($ActiveAccount);
+        } catch (\Exception $e) {
+            $this->resp->msg = $e->getMessage();
+            $this->jsonecho();
+        }
+        
+        try {
+            $resp = $Instagram->people->getSelfInfo();
+        } catch (\Exception $e) {
             $this->resp->msg = $e->getMessage();
             $this->jsonecho();
         }
 
+        if (!$resp->isOk()) {
+            $this->resp->msg = __("Couldn't get user info.");
+            $this->jsonecho();   
+        }
+
+
         $this->resp->result = 1;
-        $this->resp->data = $resp;
+        $this->resp->data = [
+            "media_count" => $resp->getUser()->getMediaCount(),
+            "following_count" => $resp->getUser()->getFollowingCount(),
+            "follower_count" => $resp->getUser()->getFollowerCount()
+        ];
         $this->jsonecho();
     }
 }
