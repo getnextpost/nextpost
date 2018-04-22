@@ -17,10 +17,16 @@ class ExpiredController extends Controller
     public function process()
     {
         $AuthUser = $this->getVariable("AuthUser");
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
+        
         if (!$AuthUser || !$AuthUser->isExpired()) {
             header("Location: ".APPURL."/login");
             exit;
-        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+        } else if (
+            !$AuthUser->isAdmin() && 
+            !$AuthUser->isEmailVerified() &&
+            $EmailSettings->get("data.email_verification")) 
+        {
             header("Location: ".APPURL."/profile?a=true");
             exit;
         }

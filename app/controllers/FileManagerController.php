@@ -10,13 +10,18 @@ class FileManagerController extends Controller
     public function process()
     {
         $AuthUser = $this->getVariable("AuthUser");
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
 
         if (!$AuthUser){
             $this->resp->result=0;
             $this->resp->msg = "User is not authorized.";
             $this->resp->error_code = "filemanager_unauthorized_user";
             $this->jsonecho();
-        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+        } else if (
+            !$AuthUser->isAdmin() && 
+            !$AuthUser->isEmailVerified() &&
+            $EmailSettings->get("data.email_verification")) 
+        {
             $this->resp->result=0;
             $this->resp->msg = "User's email is not verified.";
             $this->resp->error_code = "filemanager_unverified_email";

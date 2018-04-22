@@ -15,7 +15,11 @@ class RenewController extends Controller
         if (!$AuthUser) {
             header("Location: ".APPURL."/login");
             exit;
-        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+        } else if (
+            !$AuthUser->isAdmin() && 
+            !$AuthUser->isEmailVerified() &&
+            $EmailSettings->get("data.email_verification")) 
+        {
             header("Location: ".APPURL."/profile?a=true");
             exit;
         }

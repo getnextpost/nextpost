@@ -11,11 +11,16 @@ class CalendarController extends Controller
     {
         $AuthUser = $this->getVariable("AuthUser");
         $Route = $this->getVariable("Route");
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
 
         if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
-        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+        } else if (
+            !$AuthUser->isAdmin() && 
+            !$AuthUser->isEmailVerified() &&
+            $EmailSettings->get("data.email_verification")) 
+        {
             header("Location: ".APPURL."/profile?a=true");
             exit;
         } else if ($AuthUser->isExpired()) {

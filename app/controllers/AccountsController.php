@@ -10,12 +10,17 @@ class AccountsController extends Controller
     public function process()
     {
         $AuthUser = $this->getVariable("AuthUser");
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
 
         // Auth
         if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
-        } else if (!$AuthUser->isAdmin() && !$AuthUser->isEmailVerified()) {
+        } else if (
+            !$AuthUser->isAdmin() && 
+            !$AuthUser->isEmailVerified() &&
+            $EmailSettings->get("data.email_verification")) 
+        {
             header("Location: ".APPURL."/profile?a=true");
             exit;
         } else if ($AuthUser->isExpired()) {
