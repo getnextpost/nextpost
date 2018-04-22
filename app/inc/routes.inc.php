@@ -97,11 +97,11 @@ App::addRoute("GET|POST", "/users/new/?", "User");
 App::addRoute("GET|POST", "/users/[i:id]/?", "User");
 App::addRoute("GET|POST", "/profile/?", "Profile");
 
-// Schedule Calendar
-App::addRoute("GET|POST", "/schedule-calendar/?", "ScheduleCalendar");
-App::addRoute("GET|POST", "/schedule-calendar/[i:year]/[i:month]/?", "ScheduleCalendar");
-// Scheduled Posts
-App::addRoute("GET|POST", "/schedule-calendar/[i:year]/[i:month]/[i:day]?", "ScheduleCalendar");
+// Calendar
+App::addRoute("GET|POST", "/calendar/?", "Calendar");
+App::addRoute("GET|POST", "/calendar/[i:year]/[i:month]/?", "Calendar");
+// Calendar Day
+App::addRoute("GET|POST", "/calendar/[i:year]/[i:month]/[i:day]?", "Calendar");
 
 // Proxies
 App::addRoute("GET|POST", "/proxies/?", "Proxies");

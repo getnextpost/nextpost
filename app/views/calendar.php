@@ -15,38 +15,37 @@
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= APPURL."/assets/css/core.css?v=".VERSION ?>">
 
-        <title><?= __("Schedule Calendar") ?></title>
+        <title><?= __("Calendar") ?></title>
     </head>
 
     <body>
         <?php 
             $Nav = new stdClass;
-            $Nav->activeMenu = "schedule-calendar";
+            $Nav->activeMenu = "calendar";
             require_once(APPPATH.'/views/fragments/navigation.fragment.php');
         ?>
 
         <?php 
             $TopBar = new stdClass;
-            $TopBar->title = __("Scheduled Posts");
+            $TopBar->title = __("Calendar");
             if ($viewtype == "day") {
-                $date = new \Moment\Moment("$year-$month-$day 00:00:00", 
-                                       $AuthUser->get("preferences.timezone"));
+                $date = new DateTime(
+                    $year . "-" . $month . "-" . $day . " 00:00:00", 
+                    new DateTimeZone($AuthUser->get("preferences.timezone")));
                 $TopBar->subtitle = $date->format($AuthUser->get("preferences.dateformat"));
             }
             $TopBar->btn = false;
             require_once(APPPATH.'/views/fragments/topbar.fragment.php'); 
         ?>
 
-        <?php require_once(APPPATH.'/views/fragments/schedule-calendar-'.($viewtype == "day" ? "day" : "month").'.fragment.php'); ?>
+        <?php require_once(APPPATH.'/views/fragments/calendar-'.($viewtype == "day" ? "day" : "month").'.fragment.php'); ?>
         
         <script type="text/javascript" src="<?= APPURL."/assets/js/plugins.js?v=".VERSION ?>"></script>
         <?php require_once(APPPATH.'/inc/js-locale.inc.php'); ?>
         <script type="text/javascript" src="<?= APPURL."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
-                <?php if ($viewtype == "day"): ?>
-                    NextPost.ScheduledPostsDay();
-                <?php endif; ?>
+                NextPost.Calendar();
             })
         </script>
 

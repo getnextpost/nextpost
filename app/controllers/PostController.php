@@ -44,7 +44,7 @@ class PostController extends Controller
         $Accounts = Controller::model("Accounts");
             $Accounts->where("user_id", "=", $AuthUser->get("id"))
                      ->where("login_required", "=", 0)
-                     ->orderBy("username","ASC")
+                     ->orderBy("id","DESC")
                      ->fetchData();
 
         // Get Captions

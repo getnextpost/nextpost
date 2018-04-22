@@ -115,6 +115,11 @@ class InstagramController extends Controller
         }
 
 
+        // Update defaults data for the post (not save yet)
+        $Post->set("status", "failed") // Status will be updated to the published on success
+             ->set("publish_date", date("Y-m-d H:i:s")); // Means last update time
+
+
         // Check type
         $type = $Post->get("type");
         if (!in_array($type, ["timeline", "story", "album"])) {
@@ -123,8 +128,7 @@ class InstagramController extends Controller
             // 
             // Data has been modified by external factors
             $msg = __("Post type is not valid!");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }
@@ -134,8 +138,7 @@ class InstagramController extends Controller
         $User = Controller::model("User", $Post->get("user_id"));
         if (!$User->isAvailable() || !$User->get("is_active") || $User->isExpired()) {
             $msg = __("Your access to the script has been disabled!");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }
@@ -145,16 +148,14 @@ class InstagramController extends Controller
         $Account = Controller::model("Account", $Post->get("account_id"));
         if (!$Account->isAvailable()) {
             $msg = __("Account is not available.");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update($msg);
             throw new Exception($msg);
         }
 
         if ($Account->get("login_required")) {
             $msg = __("Re-login required for %s", $Account->get("username"));
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }
@@ -190,20 +191,17 @@ class InstagramController extends Controller
 
         if ($type == "album" && count($media_ids) < 2) {
             $msg = __("At least 2 media file is required for the album post.");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         } else if ($type == "story" && count($media_ids) < 1) {
             $msg = __("Couldn't find selected media for the story");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         } else if ($type == "timeline" && count($media_ids) < 1) {
             $msg = __("Couldn't find selected media for the post");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }
@@ -240,8 +238,7 @@ class InstagramController extends Controller
             if (in_array($ext, ["mp4"])) {
                 if (!isVideoExtenstionsLoaded()) {
                     $msg = __("It's not possible to post video files right now!");
-                    $Post->set("status", "failed")
-                         ->set("data", $msg)
+                    $Post->set("data", $msg)
                          ->update();
                     throw new Exception($msg);
                 }
@@ -251,8 +248,7 @@ class InstagramController extends Controller
                 $permission = "settings.post_types.".$type."_photo";
             } else {
                 $msg = __("Oops! An error occured. Please try again later!");
-                $Post->set("status", "failed")
-                     ->set("data", $msg)
+                $Post->set("data", $msg)
                      ->update();
                 throw new Exception($msg);
             }
@@ -264,8 +260,7 @@ class InstagramController extends Controller
                     $msg = __("You don't have a permission for this kind of post.");
                 }
 
-                $Post->set("status", "failed")
-                     ->set("data", $msg)
+                $Post->set("data", $msg)
                      ->update();
                 throw new Exception($msg);
             }
@@ -277,8 +272,7 @@ class InstagramController extends Controller
             $Instagram = self::login($Account);
         } catch (Exception $e) {
             $msg = $e->getMessage();
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }
@@ -403,18 +397,15 @@ class InstagramController extends Controller
                 $msg = preg_replace('/"[^"]+"/', "<a href=".$invalid_file_url." target='_blank' class='file-link' data-file='".$invalid_file_name."'>".$human_readable_file_name."</a>", $msg);
             }
 
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
-
 
             throw new Exception($msg);
         }
 
         if (!$resp->isOk()) {
             $msg = __("Something went wrong! Couldn't publish the post.");
-            $Post->set("status", "failed")
-                 ->set("data", $msg)
+            $Post->set("data", $msg)
                  ->update();
             throw new Exception($msg);
         }

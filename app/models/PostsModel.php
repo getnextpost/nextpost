@@ -32,7 +32,8 @@ class PostsModel extends DataList
         $this->getQuery()
              ->select(TABLE_PREFIX.TABLE_POSTS.".*")
              ->select(TABLE_PREFIX.TABLE_USERS.".firstname")
-             ->select(TABLE_PREFIX.TABLE_USERS.".lastname");
+             ->select(TABLE_PREFIX.TABLE_USERS.".lastname")
+             ->select(TABLE_PREFIX.TABLE_ACCOUNTS.".username");
         $this->data = $this->getQuery()->get();
         return $this;
     }

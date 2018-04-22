@@ -916,13 +916,11 @@ NextPost.UserForm = function()
 
 
 /**
- * Scheduled Posts (Day)
+ * Calendar
  */
-NextPost.ScheduledPostsDay = function()
-{
-    var $wrp = $("#schedule-calendar-day");
-    
-    $wrp.find("video").each(function(index, el) {
+NextPost.Calendar = function()
+{   
+    $("#calendar-day").find("video").each(function(index, el) {
         var _this = $(this);
         _this.on("loadedmetadata", function() {
             if (this.videoWidth >= this.videoHeight) {
@@ -939,9 +937,9 @@ NextPost.ScheduledPostsDay = function()
         });
     });
 
-    $wrp.find(":input[name='account']").on("change", function() {
+    $("#calendar-month, #calendar-day").find(":input[name='account']").on("change", function() {
         $(this).parents("form").trigger("submit");
-    })
+    });
 }  
 
 

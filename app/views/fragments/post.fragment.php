@@ -210,8 +210,16 @@
                                                 <img class="loading pe-none" src="<?= APPURL."/assets/img/round-loading.svg" ?>" alt="loading">
 
                                                 <select name="account" disabled>
+                                                    <?php 
+                                                        $selected = 0;
+                                                        if ($Post->isAvailable()) {
+                                                            $selected = $Post->get("account_id");
+                                                        } else if ((int)Input::get("account") > 0) {
+                                                            $selected = (int)Input::get("account");
+                                                        }
+                                                    ?>   
                                                     <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
-                                                        <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $Post->get("account_id") ? "selected" : "" ?>><?= $a->get("username") ?></option>
+                                                        <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $selected ? "selected" : "" ?>><?= $a->get("username") ?></option>
                                                     <?php endforeach; ?>
                                                 </select>
                                                 

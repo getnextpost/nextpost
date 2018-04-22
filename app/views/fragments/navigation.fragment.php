@@ -23,17 +23,17 @@
                             </a>
                         </li>
 
-                        <li class="<?= $Nav->activeMenu == "schedule-calendar" ? "active" : "" ?>">
-                            <a href="<?= APPURL."/schedule-calendar" ?>">
+                        <li class="<?= $Nav->activeMenu == "calendar" ? "active" : "" ?>">
+                            <a href="<?= APPURL."/calendar" ?>">
                                 <span class="sli sli-calendar menu-icon"></span>
-                                <span class="label"><?= __('Scheduled Posts') ?></span>
+                                <span class="label"><?= __('Calendar') ?></span>
 
                                 <span class="tooltip tippy" 
                                       data-position="right"
                                       data-delay="100" 
                                       data-arrow="true"
                                       data-distance="-1"
-                                      title="<?= __('Scheduled Posts') ?>"></span>
+                                      title="<?= __('Calendar') ?>"></span>
                             </a>
                         </li>
 
