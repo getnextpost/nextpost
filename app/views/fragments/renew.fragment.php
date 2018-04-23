@@ -20,7 +20,6 @@
                             </p>
                         </div>
 
-
                         <form class="payment-form" 
                               action="javascript:void(0)" 
                               data-url="<?= APPURL."/renew?package=".$SelectedPackage->get("id") ?>"
