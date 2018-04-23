@@ -95,9 +95,10 @@
                                                     <?php 
                                                         $media_ids = explode(",", $Post->get("media_ids"));
                                                         $File = Controller::model("File", $media_ids[0]);
+                                                    ?>
 
-                                                        $type = null;
-                                                        if ($File->isAvailable()) {
+                                                    <?php if ($File->isAvailable()): ?>
+                                                        <?php 
                                                             $ext = strtolower(pathinfo($File->get("filename"), PATHINFO_EXTENSION));
 
                                                             if (in_array($ext, ["mp4"])) {
@@ -105,23 +106,23 @@
                                                             } else if (in_array($ext, ["jpg", "jpeg", "png"])) {
                                                                 $type = "image";
                                                             }
-                                                        }
 
-                                                        $fileurl = APPURL
-                                                                 . "/assets/uploads/" 
-                                                                 . $AuthUser->get("id") 
-                                                                 . "/" . $File->get("filename");
+                                                            $fileurl = APPURL
+                                                                     . "/assets/uploads/" 
+                                                                     . $AuthUser->get("id") 
+                                                                     . "/" . $File->get("filename");
 
-                                                        $filepath = ROOTPATH
-                                                                  . "/assets/uploads/" 
-                                                                  . $AuthUser->get("id") 
-                                                                  . "/" . $File->get("filename");
-                                                    ?>
-                                                    <?php if (file_exists($filepath)): ?>
-                                                        <?php if ($type == "image"): ?>
-                                                            <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
-                                                        <?php else: ?>
-                                                            <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            $filepath = ROOTPATH
+                                                                      . "/assets/uploads/" 
+                                                                      . $AuthUser->get("id") 
+                                                                      . "/" . $File->get("filename");
+                                                        ?>
+                                                        <?php if (file_exists($filepath)): ?>
+                                                            <?php if ($type == "image"): ?>
+                                                                <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
+                                                            <?php else: ?>
+                                                                <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            <?php endif ?>
                                                         <?php endif ?>
                                                     <?php endif ?>
                                                 </div>
@@ -222,9 +223,10 @@
                                                     <?php 
                                                         $media_ids = explode(",", $Post->get("media_ids"));
                                                         $File = Controller::model("File", $media_ids[0]);
+                                                    ?>
 
-                                                        $type = null;
-                                                        if ($File->isAvailable()) {
+                                                    <?php if ($File->isAvailable()): ?>
+                                                        <?php 
                                                             $ext = strtolower(pathinfo($File->get("filename"), PATHINFO_EXTENSION));
 
                                                             if (in_array($ext, ["mp4"])) {
@@ -232,23 +234,23 @@
                                                             } else if (in_array($ext, ["jpg", "jpeg", "png"])) {
                                                                 $type = "image";
                                                             }
-                                                        }
 
-                                                        $fileurl = APPURL
-                                                                 . "/assets/uploads/" 
-                                                                 . $AuthUser->get("id") 
-                                                                 . "/" . $File->get("filename");
+                                                            $fileurl = APPURL
+                                                                     . "/assets/uploads/" 
+                                                                     . $AuthUser->get("id") 
+                                                                     . "/" . $File->get("filename");
 
-                                                        $filepath = ROOTPATH
-                                                                  . "/assets/uploads/" 
-                                                                  . $AuthUser->get("id") 
-                                                                  . "/" . $File->get("filename");
-                                                    ?>
-                                                    <?php if (file_exists($filepath)): ?>
-                                                        <?php if ($type == "image"): ?>
-                                                            <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
-                                                        <?php else: ?>
-                                                            <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            $filepath = ROOTPATH
+                                                                      . "/assets/uploads/" 
+                                                                      . $AuthUser->get("id") 
+                                                                      . "/" . $File->get("filename");
+                                                        ?>
+                                                        <?php if (file_exists($filepath)): ?>
+                                                            <?php if ($type == "image"): ?>
+                                                                <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
+                                                            <?php else: ?>
+                                                                <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            <?php endif ?>
                                                         <?php endif ?>
                                                     <?php endif ?>
                                                 </div>
@@ -356,9 +358,10 @@
                                                     <?php 
                                                         $media_ids = explode(",", $Post->get("media_ids"));
                                                         $File = Controller::model("File", $media_ids[0]);
+                                                    ?>
 
-                                                        $type = null;
-                                                        if ($File->isAvailable()) {
+                                                    <?php if ($File->isAvailable()): ?>
+                                                        <?php 
                                                             $ext = strtolower(pathinfo($File->get("filename"), PATHINFO_EXTENSION));
 
                                                             if (in_array($ext, ["mp4"])) {
@@ -366,23 +369,23 @@
                                                             } else if (in_array($ext, ["jpg", "jpeg", "png"])) {
                                                                 $type = "image";
                                                             }
-                                                        }
 
-                                                        $fileurl = APPURL
-                                                                 . "/assets/uploads/" 
-                                                                 . $AuthUser->get("id") 
-                                                                 . "/" . $File->get("filename");
+                                                            $fileurl = APPURL
+                                                                     . "/assets/uploads/" 
+                                                                     . $AuthUser->get("id") 
+                                                                     . "/" . $File->get("filename");
 
-                                                        $filepath = ROOTPATH
-                                                                  . "/assets/uploads/" 
-                                                                  . $AuthUser->get("id") 
-                                                                  . "/" . $File->get("filename");
-                                                    ?>
-                                                    <?php if (file_exists($filepath)): ?>
-                                                        <?php if ($type == "image"): ?>
-                                                            <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
-                                                        <?php else: ?>
-                                                            <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            $filepath = ROOTPATH
+                                                                      . "/assets/uploads/" 
+                                                                      . $AuthUser->get("id") 
+                                                                      . "/" . $File->get("filename");
+                                                        ?>
+                                                        <?php if (file_exists($filepath)): ?>
+                                                            <?php if ($type == "image"): ?>
+                                                                <div class="img" style="background-image: url('<?= $fileurl ?>')"></div>
+                                                            <?php else: ?>
+                                                                <video src='<?= $fileurl ?>' playsinline autoplay muted loop></video>
+                                                            <?php endif ?>
                                                         <?php endif ?>
                                                     <?php endif ?>
                                                 </div>
