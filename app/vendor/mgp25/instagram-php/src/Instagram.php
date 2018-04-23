@@ -615,7 +615,7 @@ class Instagram implements ExperimentsInterface
         $twoFactorIdentifier)
     {
         if (empty($username) || empty($password)) {
-            throw new \InvalidArgumentException('You must provide a username and password to finishTwoFactorLogin().');
+            throw new \InvalidArgumentException('You must provide a username and password to sendTwoFactorLoginSMS().');
         }
         if (empty($twoFactorIdentifier)) {
             throw new \InvalidArgumentException('You must provide a two-factor identifier to sendTwoFactorLoginSMS().');
@@ -624,7 +624,7 @@ class Instagram implements ExperimentsInterface
         // Switch the currently active user/pass if the details are different.
         // NOTE: The password IS NOT actually necessary for THIS
         // endpoint, but this extra step helps people who statelessly embed the
-        // library directly into a webpage, so they can `finishTwoFactorLogin()`
+        // library directly into a webpage, so they can `sendTwoFactorLoginSMS()`
         // on their second page load without having to begin any new `login()`
         // call (since they did that in their previous webpage's library calls).
         if ($this->username !== $username || $this->password !== $password) {
