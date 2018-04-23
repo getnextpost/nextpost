@@ -56,7 +56,7 @@
                                             <input class="input"
                                                    name="monthly-price" 
                                                    type="text"
-                                                   value="<?= $Package->get("monthly_price") ?>" 
+                                                   value="<?= isZeroDecimalCurrency($Settings->get("data.currency")) ? round($Package->get("monthly_price")) : $Package->get("monthly_price") ?>" 
                                                    maxlength="10">
                                         </div>
 
@@ -68,7 +68,7 @@
                                             <input class="input"
                                                    name="annual-price" 
                                                    type="text"
-                                                   value="<?= $Package->get("annual_price") ?>" 
+                                                   value="<?= isZeroDecimalCurrency($Settings->get("data.currency")) ? round($Package->get("annual_price")) : $Package->get("annual_price") ?>" 
                                                    maxlength="10">
                                         </div>
                                     </div>

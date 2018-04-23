@@ -11,9 +11,8 @@ class PackageController extends Controller
     {
         $AuthUser = $this->getVariable("AuthUser");
         $Route = $this->getVariable("Route");
-        $Settings = Controller::model("GeneralData", "settings");
 
-        // Auths
+        // Auth
         if (!$AuthUser){
             header("Location: ".APPURL."/login");
             exit;
@@ -25,6 +24,7 @@ class PackageController extends Controller
             exit;
         }
 
+        // Get package
         $Package = Controller::model("Package");
         if (isset($Route->params->id)) {
             $Package->select($Route->params->id);
@@ -35,6 +35,11 @@ class PackageController extends Controller
             }
         }
 
+
+        // Get Settings
+        $Settings = Controller::model("GeneralData", "settings");
+
+        // Set variables
         $this->setVariable("Settings", $Settings)
              ->setVariable("Package", $Package);
         
@@ -54,6 +59,7 @@ class PackageController extends Controller
         $this->resp->result = 0;
         $AuthUser = $this->getVariable("AuthUser");
         $Package = $this->getVariable("Package");
+        $Settings = $this->getVariable("Settings");
 
         // Check if this is new or not
         $is_new = !$Package->isAvailable();
@@ -70,10 +76,16 @@ class PackageController extends Controller
         if ($monthly_price < 0) {
             $monthly_price = 0;
         }
+        if (isZeroDecimalCurrency($Settings->get("data.currency"))) {
+            $monthly_price = round($monthly_price);
+        }
 
         $annual_price = (double)Input::post("annual-price");
         if ($annual_price < 0) {
             $annual_price = 0;
+        }
+        if (isZeroDecimalCurrency($Settings->get("data.currency"))) {
+            $annual_price = round($annual_price);
         }
 
         // Options

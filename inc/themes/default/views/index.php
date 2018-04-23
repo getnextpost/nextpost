@@ -185,7 +185,11 @@
             </div>
         </div>
 
-
+    
+        <?php 
+            $currency = $Settings->get("data.currency");
+            $iszdc = isZeroDecimalCurrency($currency);
+        ?>
         <div id="packages" class="section">
             <div class="container-1100">
                 <div class="row clearfix pos-r">
@@ -196,10 +200,10 @@
                             <div class="package-list-item">
                                 <div>
                                     <div class="price">
-                                        <span class="number"><?= format_price($p->get("monthly_price")) ?></span>
+                                        <span class="number"><?= format_price($p->get("monthly_price"), $iszdc) ?></span>
                                         <span class="per">
-                                            <?= htmlchars($Settings->get("data.currency")) ?>/<?= __("per month") ?>    
-                                        </span>        
+                                            <?= htmlchars($currency) ?>/<?= __("per month") ?>    
+                                        </span>       
                                     </div>
 
                                     <div class="title"><?= htmlchars($p->get("title")) ?></div>
@@ -213,17 +217,21 @@
                                                 $annual = 12 * $p->get("monthly_price");
                                             }
                                         ?>
-                                        <?= format_price($annual) ?>
-                                        <?= htmlchars($Settings->get("data.currency")) ?>
+                                        <?= format_price($annual, $iszdc) ?>
+                                        <?= htmlchars($currency) ?>
 
                                         <div class="save">
                                             <?php 
-                                                $total = 12 * $p->get("monthly_price");
-                                                $dif = $total - $p->get("annual_price"); 
-                                                $save = $dif * 100 / $total;
+                                                if ($iszdc) {
+                                                    $total = 12 * round($p->get("monthly_price"));
+                                                    $dif = $total - round($annual);
+                                                } else {
+                                                    $total = 12 * $p->get("monthly_price");
+                                                    $dif = $total - $annual; 
+                                                }
 
-                                                if ($save > 0) {
-                                                    echo __("You save %s", "<span>".format_price($dif) ." ".htmlchars($Settings->get("data.currency"))."</span>");
+                                                if ($dif > 0) {
+                                                    echo __("You save %s", "<span>" . format_price($dif, $iszdc) ." ".htmlchars($currency)."</span>");
                                                 }
                                             ?>
                                         </div>

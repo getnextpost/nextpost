@@ -118,14 +118,24 @@ function delete($path)
 /**
  * Format price
  * @param  decimal $price 
+ * @param  boolean $zdc Defines the currency mod. TRUE for zero decimal 
+ *                      currencies, FALSE for regular currencies 
  * @return string        
  */
-function format_price($price){
-    $price = number_format($price, 2, ".", "");
-    $parts = explode(".", $price, 2);
+function format_price($price, $zdc = false){
+    if (!is_numeric($price)) {
+        // Not a number, retunr as is
+        return $price;
+    }
 
-    $price = $parts[0] . ".<sup>".$parts[1]."</sup>";
-    return $price;
+    if ($zdc) {
+        // Round the price until zero decimal precision
+        return round($price);
+    } else {
+        $price = number_format($price, 2, ".", "");
+        $parts = explode(".", $price, 2);
+        return $parts[0] . ".<sup>" . $parts[1] . "</sup>";
+    }
 }
 
 
@@ -404,4 +414,25 @@ function integrations($field = null)
     return general_data("integrations", $field);
 }
 
+
+/**
+ * Check if the $currency is the zero decimal currency
+ * @param  string  $currency Currency to be checked
+ * @return boolean           
+ */
+function isZeroDecimalCurrency($currency)
+{
+    if (!is_string($currency)) {
+        return false;
+    }
+
+    $zero_decimal_currencies = [
+        "BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW",
+        "MGA", "PYG", "RWF", "VND", "VUV", "XAF", "XOF", "XPF",
+
+        "HUF", "TWD"
+    ];
+
+    return in_array(strtoupper($currency), $zero_decimal_currencies);
+}
 

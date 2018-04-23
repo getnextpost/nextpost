@@ -45,6 +45,7 @@ class RenewController extends Controller
             $SelectedPackage = Controller::model("Package"); 
         }
 
+        // Set variables
         $this->setVariable("Packages", $Packages)
              ->setVariable("ActivePackage", $ActivePackage)
              ->setVariable("SelectedPackage", $SelectedPackage)
@@ -184,6 +185,10 @@ class RenewController extends Controller
             }
         } else {
             $total = $SelectedPackage->get("monthly_price");
+        }
+
+        if (isZeroDecimalCurrency($Settings->get("data.currency"))) {
+            $total = round($total);
         }
 
         $status = $is_subscription ? "subscription_processing" : "payment_processing";

@@ -117,6 +117,9 @@ class Paypal extends AbstractGateway
             throw new \Exception('Order status must be payment_processing to place it');
         }
 
+        // Check if the order currency is zero decimal currency
+        $iszdc = isZeroDecimalCurrency($Order->get("currency"));
+
         $Payer = new Payer();
         $Payer->setPaymentMethod("paypal");
 
@@ -125,20 +128,18 @@ class Paypal extends AbstractGateway
              ->setDescription($Order->get("data.plan") == "annual" ? __("Annual Plan") : __("Monthly Plan"))
              ->setCurrency($Order->get("currency"))
              ->setQuantity(1)
-             ->setPrice($Order->get("total"));
+             ->setPrice($iszdc ? round($Order->get("total")) : $Order->get("total"));
 
 
         $ItemList = new ItemList();
         $ItemList->setItems(array($Item));
 
-
         $Details = new Details();
-        $Details->setSubtotal($Order->get("total"));
-
+        $Details->setSubtotal($iszdc ? round($Order->get("total")) : $Order->get("total"));
 
         $Amount = new Amount();
         $Amount->setCurrency($Order->get("currency"))
-               ->setTotal($Order->get("total"))
+               ->setTotal($iszdc ? round($Order->get("total")) : $Order->get("total"))
                ->setDetails($Details);
 
 
@@ -148,7 +149,7 @@ class Paypal extends AbstractGateway
                     ->setDescription(__("Payment for Order #%s", $Order->get("id")))
                     ->setInvoiceNumber(uniqid())
                     ->setCustom(json_encode([
-                                "order_id" => $Order->get("id")
+                        "order_id" => $Order->get("id")
                     ]));
 
 

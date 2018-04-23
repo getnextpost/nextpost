@@ -1,3 +1,8 @@
+        <?php 
+            $currency = $Settings->get("data.currency");
+            $iszdc = isZeroDecimalCurrency($currency);
+        ?>
+
         <div id="renew">
             <?php if ($SelectedPackage->isAvailable()): ?>
                 <div class="subscriptions">
@@ -38,13 +43,13 @@
                                                 <div class="option-group-item">
                                                     <label>
                                                         <input class="custom-radio" name="plan" 
-                                                               data-amount="<?= round($SelectedPackage->get("monthly_price"), 2) * 100 ?>" 
+                                                               data-amount="<?= $iszdc ? round($SelectedPackage->get("monthly_price")) : round($SelectedPackage->get("monthly_price"), 2) * 100 ?>" 
                                                                data-desc="<?= htmlchars($SelectedPackage->get("title"))." - ".__("Monthly Plan") ?>"
                                                                type="radio" value="monthly" checked>
                                                         <div>
                                                             <div>
                                                                 <div class="price">
-                                                                    <span class="number"><?= format_price($SelectedPackage->get("monthly_price")) ?></span>
+                                                                    <span class="number"><?= format_price($SelectedPackage->get("monthly_price"), $iszdc) ?></span>
                                                                     <?= $Settings->get("data.currency") ?>
                                                                 </div>
 
@@ -63,13 +68,13 @@
                                                             }
                                                         ?>
                                                         <input class="custom-radio" name="plan" 
-                                                               data-amount="<?= round($annual_price, 2) * 100 ?>" 
+                                                               data-amount="<?= $iszdc ? round($annual_price) : round($annual_price, 2) * 100 ?>" 
                                                                data-desc="<?= htmlchars($SelectedPackage->get("title"))." - ".__("Annual Plan") ?>"
                                                                type="radio" value="annual">
                                                         <div>
                                                             <div>
                                                                 <div class="price">
-                                                                    <span class="number"><?= format_price($annual_price) ?></span>
+                                                                    <span class="number"><?= format_price($annual_price, $iszdc) ?></span>
                                                                     <?= $Settings->get("data.currency") ?>
                                                                 </div>
 
@@ -88,7 +93,7 @@
                                             </label>
 
                                             <div class="clearfix">
-                                                <?php if ($Integrations->get("data.stripe.publishable_key") && $Integrations->get("data.stripe.publishable_key")): ?>
+                                                <?php if ($Integrations->get("data.stripe.publishable_key") && $Integrations->get("data.stripe.secret_key")): ?>
                                                     <div class="option-group-item">
                                                         <label>
                                                             <input class="custom-radio" name="payment-gateway" type="radio" value="stripe" data-recurring="<?= $Integrations->get("data.stripe.recurring") ? "true" : "false" ?>">
@@ -178,9 +183,9 @@
                                 <div class="package-list-item">
                                     <div>
                                         <div class="price">
-                                            <span class="number"><?= format_price($p->get("monthly_price")) ?></span>
+                                            <span class="number"><?= format_price($p->get("monthly_price"), $iszdc) ?></span>
                                             <span class="per">
-                                                <?= htmlchars($Settings->get("data.currency")) ?>/<?= __("per month") ?>    
+                                                <?= htmlchars($currency) ?>/<?= __("per month") ?>    
                                             </span>        
                                         </div>
 
@@ -195,17 +200,21 @@
                                                     $annual = 12 * $p->get("monthly_price");
                                                 }
                                             ?>
-                                            <?= format_price($annual) ?>
-                                            <?= htmlchars($Settings->get("data.currency")) ?>
+                                            <?= format_price($annual, $iszdc) ?>
+                                            <?= htmlchars($currency) ?>
 
                                             <div class="save">
                                                 <?php 
-                                                    $total = 12 * $p->get("monthly_price");
-                                                    $dif = $total - $p->get("annual_price"); 
-                                                    $save = $dif * 100 / $total;
+                                                    if ($iszdc) {
+                                                        $total = 12 * round($p->get("monthly_price"));
+                                                        $dif = $total - round($annual);
+                                                    } else {
+                                                        $total = 12 * $p->get("monthly_price");
+                                                        $dif = $total - $annual; 
+                                                    }
 
-                                                    if ($save > 0) {
-                                                        echo __("You save %s", "<span>".format_price($dif) ." ".htmlchars($Settings->get("data.currency"))."</span>");
+                                                    if ($dif > 0) {
+                                                        echo __("You save %s", "<span>" . format_price($dif, $iszdc) ." ".htmlchars($currency)."</span>");
                                                     }
                                                 ?>
                                             </div>
