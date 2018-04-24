@@ -19,8 +19,13 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
     );
 
     public static $prefixLengthsPsr4 = array (
+        'W' => 
+        array (
+            'Winbox\\' => 7,
+        ),
         'S' => 
         array (
+            'Symfony\\Component\\Process\\' => 26,
             'Stripe\\' => 7,
         ),
         'R' => 
@@ -84,6 +89,14 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
     );
 
     public static $prefixDirsPsr4 = array (
+        'Winbox\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/winbox/args/src',
+        ),
+        'Symfony\\Component\\Process\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/symfony/process',
+        ),
         'Stripe\\' => 
         array (
             0 => __DIR__ . '/..' . '/stripe/stripe-php/lib',

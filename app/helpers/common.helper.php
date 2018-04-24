@@ -202,7 +202,7 @@ function isVideoExtenstionsLoaded()
 
     if (\InstagramAPI\Utils::checkFFPROBE()) {
         try {
-            \InstagramAPI\Utils::getFFmpegWrapper();
+            InstagramAPI\Media\Video\FFmpeg::factory();
             return true;
         } catch (\Exception $e) {
             // FFMPEG not found/installed

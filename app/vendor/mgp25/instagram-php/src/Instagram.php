@@ -92,7 +92,6 @@ class Instagram implements ExperimentsInterface
      */
     public static $allowDangerousWebUsageAtMyOwnRisk = false;
 
-
     /**
      * Set this value to false for the recent 
      * logins. This is required to use this API
@@ -890,6 +889,7 @@ class Instagram implements ExperimentsInterface
             $this->direct->getRankedRecipients('reshare', true);
             $this->direct->getRankedRecipients('raven', true);
             $this->direct->getInbox();
+            $this->account->getPresenceStatus();
             $this->internal->getProfileNotice();
             //$this->internal->getMegaphoneLog();
             $this->people->getRecentActivityInbox();
@@ -930,6 +930,7 @@ class Instagram implements ExperimentsInterface
                 $this->_registerPushChannels();
                 //$this->internal->getMegaphoneLog();
                 $this->direct->getInbox();
+                $this->account->getPresenceStatus();
                 $this->people->getRecentActivityInbox();
                 $this->internal->getProfileNotice();
                 $this->discover->getExploreFeed();

@@ -2,7 +2,7 @@
 
 namespace InstagramAPI;
 
-use InstagramAPI\Media\Video\FFmpegWrapper;
+use InstagramAPI\Media\Video\FFmpeg;
 use InstagramAPI\Response\Model\Item;
 use InstagramAPI\Response\Model\Location;
 
@@ -36,18 +36,14 @@ class Utils
     const BOUNDARY_LENGTH = 30;
 
     /**
-     * Name of the detected ffmpeg executable, or FALSE if none found.
+     * Name of the detected ffmpeg executable.
      *
-     * @var string|bool|null
+     * @var string|null
+     *
+     * @deprecated
+     * @see FFmpeg::$defaultBinary
      */
     public static $ffmpegBin = null;
-
-    /**
-     * Wrapper for a ffmpeg binary.
-     *
-     * @var FFmpegWrapper
-     */
-    protected static $_ffmpegWrapper;
 
     /**
      * Name of the detected ffprobe executable, or FALSE if none found.
@@ -202,16 +198,23 @@ class Utils
     /**
      * Converts a hours/minutes/seconds timestamp to seconds.
      *
-     * @param string $timeStr Either `HH:MM:SS` (24h-clock) or `MM:SS` or `SS`.
+     * @param string $timeStr Either `HH:MM:SS[.###]` (24h-clock) or
+     *                        `MM:SS[.###]` or `SS[.###]`. The `[.###]` is for
+     *                        optional millisecond precision if wanted, such as
+     *                        `00:01:01.149`.
      *
      * @throws \InvalidArgumentException If any part of the input is invalid.
      *
-     * @return int The number of seconds.
+     * @return float The number of seconds, with decimals (milliseconds).
      */
     public static function hmsTimeToSeconds(
         $timeStr)
     {
-        $sec = 0;
+        if (!is_string($timeStr)) {
+            throw new \InvalidArgumentException('Invalid non-string timestamp.');
+        }
+
+        $sec = 0.0;
         foreach (array_reverse(explode(':', $timeStr)) as $offsetKey => $v) {
             if ($offsetKey > 2) {
                 throw new \InvalidArgumentException(sprintf(
@@ -220,16 +223,23 @@ class Utils
                 ));
             }
 
-            if ($v === '' || !ctype_digit($v)) {
+            // Parse component (supports "01" or "01.123" (milli-precision)).
+            if ($v === '' || !preg_match('/^\d+(?:\.\d+)?$/', $v)) {
                 throw new \InvalidArgumentException(sprintf(
                     'Invalid non-digit or empty component "%s" in time string "%s".',
                     $v, $timeStr
                 ));
             }
+            if ($offsetKey !== 0 && strpos($v, '.') !== false) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Unexpected period in time component "%s" in time string "%s". Only the seconds-component supports milliseconds.',
+                    $v, $timeStr
+                ));
+            }
 
-            // Convert the value to integer and cap minutes/seconds to 60 (but
+            // Convert the value to float and cap minutes/seconds to 60 (but
             // allow any number of hours).
-            $v = (int) $v;
+            $v = (float) $v;
             $maxValue = $offsetKey < 2 ? 60 : -1;
             if ($maxValue >= 0 && $v > $maxValue) {
                 throw new \InvalidArgumentException(sprintf(
@@ -245,6 +255,42 @@ class Utils
         }
 
         return $sec;
+    }
+
+    /**
+     * Converts seconds to a hours/minutes/seconds timestamp.
+     *
+     * @param int|float $sec The number of seconds. Can have fractions (millis).
+     *
+     * @throws \InvalidArgumentException If any part of the input is invalid.
+     *
+     * @return string The time formatted as `HH:MM:SS.###` (`###` is millis).
+     */
+    public static function hmsTimeFromSeconds(
+        $sec)
+    {
+        if (!is_int($sec) && !is_float($sec)) {
+            throw new \InvalidArgumentException('Seconds must be a number.');
+        }
+
+        $wasNegative = false;
+        if ($sec < 0) {
+            $wasNegative = true;
+            $sec = abs($sec);
+        }
+
+        $result = sprintf(
+            '%02d:%02d:%06.3f', // "%06f" is because it counts the whole string.
+            floor($sec / 3600),
+            floor(fmod($sec / 60, 60)),
+            fmod($sec, 60)
+        );
+
+        if ($wasNegative) {
+            $result = '-'.$result;
+        }
+
+        return $result;
     }
 
     /**
@@ -293,48 +339,6 @@ class Utils
         $obj = self::reorderByHashCode($obj);
 
         return json_encode($obj);
-    }
-
-    /**
-     * Get a wrapper for ffmpeg/avconv binaries.
-     *
-     * TIP: If your binary isn't findable via the PATH environment locations,
-     * you can manually set the correct path to it. Before calling any functions
-     * that need FFmpeg, you must simply assign a manual value (ONCE) to tell us
-     * where to find your FFmpeg, like this:
-     *
-     * \InstagramAPI\Utils::$ffmpegBin = '/home/exampleuser/ffmpeg/bin/ffmpeg';
-     *
-     * @throws \RuntimeException
-     *
-     * @return FFmpegWrapper
-     */
-    public static function getFFmpegWrapper()
-    {
-        // We only resolve this once per session and then cache the result.
-        if (self::$ffmpegBin === null) {
-            @exec('ffmpeg -version 2>&1', $output, $statusCode);
-            if ($statusCode === 0) {
-                self::$ffmpegBin = 'ffmpeg';
-            } else {
-                @exec('avconv -version 2>&1', $output, $statusCode);
-                if ($statusCode === 0) {
-                    self::$ffmpegBin = 'avconv';
-                } else {
-                    self::$ffmpegBin = false; // Nothing found!
-                }
-            }
-        }
-
-        if (self::$ffmpegBin === false) {
-            throw new \RuntimeException('You must have FFmpeg to process videos.');
-        }
-
-        if (self::$_ffmpegWrapper === null || self::$_ffmpegWrapper->getFFmpegBinary() !== self::$ffmpegBin) {
-            self::$_ffmpegWrapper = new FFmpegWrapper(self::$ffmpegBin);
-        }
-
-        return self::$_ffmpegWrapper;
     }
 
     /**
