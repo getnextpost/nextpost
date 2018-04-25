@@ -26,6 +26,7 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         'S' => 
         array (
             'Symfony\\Component\\Process\\' => 26,
+            'Symfony\\Component\\Filesystem\\' => 29,
             'Stripe\\' => 7,
         ),
         'R' => 
@@ -49,6 +50,7 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         ),
         'M' => 
         array (
+            'Monolog\\' => 8,
             'Moment\\' => 7,
         ),
         'L' => 
@@ -76,6 +78,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             'Emojione\\' => 9,
         ),
+        'D' => 
+        array (
+            'Doctrine\\Common\\Cache\\' => 22,
+        ),
         'C' => 
         array (
             'Clue\\React\\Socks\\' => 17,
@@ -96,6 +102,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         'Symfony\\Component\\Process\\' => 
         array (
             0 => __DIR__ . '/..' . '/symfony/process',
+        ),
+        'Symfony\\Component\\Filesystem\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/symfony/filesystem',
         ),
         'Stripe\\' => 
         array (
@@ -153,6 +163,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         array (
             0 => __DIR__ . '/..' . '/psr/http-message/src',
         ),
+        'Monolog\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/monolog/monolog/src/Monolog',
+        ),
         'Moment\\' => 
         array (
             0 => __DIR__ . '/..' . '/fightbulc/moment/src',
@@ -196,6 +210,10 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
         'Emojione\\' => 
         array (
             0 => __DIR__ . '/..' . '/emojione/emojione/lib/php/src',
+        ),
+        'Doctrine\\Common\\Cache\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/doctrine/cache/lib/Doctrine/Common/Cache',
         ),
         'Clue\\React\\Socks\\' => 
         array (
@@ -245,11 +263,32 @@ class ComposerStaticInit01aa2a3b93f3203b07ec5bbafdd16f78
                 0 => __DIR__ . '/..' . '/paypal/rest-api-sdk-php/lib',
             ),
         ),
+        'N' => 
+        array (
+            'Neutron' => 
+            array (
+                0 => __DIR__ . '/..' . '/neutron/temporary-filesystem/src',
+            ),
+        ),
+        'F' => 
+        array (
+            'FFMpeg' => 
+            array (
+                0 => __DIR__ . '/..' . '/php-ffmpeg/php-ffmpeg/src',
+            ),
+        ),
         'E' => 
         array (
             'Evenement' => 
             array (
                 0 => __DIR__ . '/..' . '/evenement/evenement/src',
+            ),
+        ),
+        'A' => 
+        array (
+            'Alchemy' => 
+            array (
+                0 => __DIR__ . '/..' . '/php-ffmpeg/binary-driver/src',
             ),
         ),
     );

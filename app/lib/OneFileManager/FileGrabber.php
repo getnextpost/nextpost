@@ -206,7 +206,7 @@ class FileGrabber
             "ext" => $ext,
             "url" => $this->manager->getOption("url") . $file->filename,
             "date" => $file->date,
-            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
+            "icon" => Common::isVideo($file->filename) ? "mdi mdi-play" : false
         ];
 
         $this->console->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
@@ -289,7 +289,7 @@ class FileGrabber
             "ext" => $ext,
             "url" => $this->manager->getOption("url") . $file->filename,
             "date" => $file->date,
-            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
+            "icon" => Common::isVideo($file->filename) ? "mdi mdi-play" : false
         ];
 
         $this->console->outdata->max_storage_size = $this->manager->getOption("max_storage_size");

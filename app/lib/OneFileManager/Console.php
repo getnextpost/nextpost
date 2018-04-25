@@ -301,7 +301,7 @@ class Console
                             "ext" => $ext,
                             "url" => $this->manager->getOption("url") . $r->filename,
                             "date" => $r->date,
-                            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
+                            "icon" => Common::isVideo($r->filename) ? "mdi mdi-play" : false
                         ];
 
                     }
@@ -476,6 +476,7 @@ class Console
 
         // Process the media
         $filename = $this->processMedia($filename);
+
         // File type might be changed, 
         // Get file extension again
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
@@ -501,7 +502,7 @@ class Console
             "ext" => $ext,
             "url" => $this->manager->getOption("url") . $file->filename,
             "date" => $file->date,
-            "icon" => $ext == "mp4" ? "mdi mdi-play" : false
+            "icon" => Common::isVideo($file->filename) ? "mdi mdi-play" : false
         ];
         $this->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
         $this->outdata->used_storage_size = $this->getUsedStorageSize();
@@ -569,7 +570,7 @@ class Console
      * @param  string $ext Extension of the file
      * @return bool
      */
-    public function validateFileExt($ext)
+    public function validateFileExt($ext, $allowed_exts = null, $denied_exts = null)
     {
         if (!$ext) {
             throw new \Exception(__("Couldn't detect file extension!"));
@@ -580,8 +581,12 @@ class Console
         }
 
 
-        $denied_exts = $this->manager->getOption("deny");
-        $allowed_exts = $this->manager->getOption("allow");
+        $denied_exts = is_array($denied_exts) 
+                     ? $denied_exts
+                     : $this->manager->getOption("deny");
+        $allowed_exts = is_array($allowed_exts) 
+                      ? $allowed_exts 
+                      : $this->manager->getOption("allow");
 
         $allowed = true;
         if (is_array($denied_exts) && in_array($ext, $denied_exts)) {
@@ -614,13 +619,14 @@ class Console
             return $filename;
         }
 
-
-        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-        if (in_array($ext, ["jpeg", "jpg", "png"])) {
-            $filename = $this->processImage($filename);
-        } else if (in_array($ext, ["mp4"])) {
-            $filename = $this->processVideo($filename);
+        try {
+            if (Common::isImage($filename)) {
+                $filename = $this->processImage($filename);
+            } else if (Common::isVideo($filename)) {
+                $filename = $this->processVideo($filename);
+            }
+        } catch (\Exception $e) {
+            return Common::error($e->getMessage());
         }
 
         return $filename;
@@ -678,8 +684,105 @@ class Console
      */
     private function processVideo($filename)
     {
-        // There is nothing to do here, for now
-        // Return same $filename
+        if (!isVideoExtenstionsLoaded()) {
+            // FFMPEG/FFPROBE not loaded
+            // It's not possible to process the video
+            // Allow only mp4 files to upload without processing
+            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+            try {
+                $this->validateFileExt($ext, ["mp4"]);
+            } catch (\Exception $e) {
+                return Common::error($e->getMessage());
+            }
+
+            return $filename;
+        }
+
+        $file = $this->manager->getOption("path") . $filename;
+        $new_filename = uniqid(readableRandomString(8)."-") . ".mp4";
+
+
+        // Create ffmpeg instance
+        $config = [
+            'timeout'          => 3600, // The timeout for the underlying process
+            'ffmpeg.threads'   => 12,   // The number of threads that FFMpeg should use  
+        ];
+        if (FFMPEGBIN) {
+            $config["ffmpeg.binaries"] = FFMPEGBIN;
+        }
+
+        if (FFPROBEBIN) {
+            $config["ffprobe.binaries"] = FFPROBEBIN;
+        }
+
+        $ffmpeg = \FFMpeg\FFMpeg::create($config);
+        $ffprobe = $ffmpeg->getFFProbe();
+        $video = $ffmpeg->open($file);
+
+        $duration = $ffprobe->format($file)->get("duration");
+        $width = $ffprobe->streams($file)->videos()->first()->get("width");
+        $height = $ffprobe->streams($file)->videos()->first()->get("height");
+        $ratio = $width / $height;
+
+
+        if ($duration < 3) {
+            return Common::error(__("Video should be at least 3 seconds length."));
+        }
+
+        if ($width < \InstagramAPI\Media\Video\VideoDetails::MIN_WIDTH) {
+            return Common::error(__("Video should be at least 480px wide.")); 
+        }
+
+
+        $save = false;
+        if ($width > \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH) {
+            // Video width is too big. Should be resized
+            $new_width = \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH;
+            $new_height = (int)($new_width / $ratio);
+
+            // dimensions must be even numbers (required for h264 library)
+            $new_width = round($new_width/2) * 2;
+            $new_height = round($new_height/2) * 2;
+
+            $video->filters()->resize(
+                new \FFMpeg\Coordinate\Dimension($new_width, $new_height),
+                \FFMpeg\Filters\Video\ResizeFilter::RESIZEMODE_FIT,
+                false
+            );
+            $save = true;
+        }
+
+
+        if ($duration > 60) {
+            // Video is too long, should be clipped
+            $video->filters()->clip(
+                \FFMpeg\Coordinate\TimeCode::fromSeconds(0), 
+                \FFMpeg\Coordinate\TimeCode::fromSeconds(59));
+
+            $save = true;
+        }
+
+
+
+        if ($ffprobe->streams($file)->videos()->first()->get("codec_name") != "h264" ||
+            $ffprobe->streams($file)->audios()->first()->get("codec_name") != "aac") {
+            // Vide is not MP4, should be converted
+            $save = true;
+        }
+
+
+        if ($save) {
+            try {
+                // Save
+                $video->filters()->synchronize();
+                $video->save(new \FFMpeg\Format\Video\X264("aac", "libx264"), $this->manager->getOption("path") . $new_filename);
+                unlink($file);
+                return $new_filename;
+            } catch (\Exception $e) {
+                return Common::error($e->getMessage()); 
+            }
+        } 
+
         return $filename;
     }
 }

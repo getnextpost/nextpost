@@ -107,4 +107,49 @@ class Common
         $extensions = require __DIR__."/mime2ext.php";
         return isset($extensions[$mime]) ? $extensions[$mime] : null;
     }
+
+
+    /**
+     * Get file type (image or video)
+     * @param  string $filename filename
+     * @return string           
+     */
+    public static function fileType($filename)
+    {   
+        if (!is_string($filename)) {
+            return false;
+        }
+
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if (in_array($ext, ["mp4", "mov"])) {
+            return "video";
+        }
+
+        if (in_array($ext, ["jpg", "jpeg", "png"])) {
+            return "image";
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if the file is a video file
+     * @param  string  $filename Name/path of the file
+     * @return boolean           
+     */
+    public static function isVideo($filename)
+    {
+        return self::fileType($filename) == "video";
+    }
+
+    /**
+     * Check if the file is an image file
+     * @param  string  $filename Name/path of the file
+     * @return boolean           
+     */
+    public static function isImage($filename)
+    {
+        return self::fileType($filename) == "image";
+    }
 }

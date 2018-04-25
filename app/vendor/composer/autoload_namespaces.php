@@ -10,5 +10,8 @@ return array(
     'Viocon' => array($vendorDir . '/usmanhalalit/viocon/src'),
     'Pixie' => array($vendorDir . '/usmanhalalit/pixie/src'),
     'PayPal' => array($vendorDir . '/paypal/rest-api-sdk-php/lib'),
+    'Neutron' => array($vendorDir . '/neutron/temporary-filesystem/src'),
+    'FFMpeg' => array($vendorDir . '/php-ffmpeg/php-ffmpeg/src'),
     'Evenement' => array($vendorDir . '/evenement/evenement/src'),
+    'Alchemy' => array($vendorDir . '/php-ffmpeg/binary-driver/src'),
 );

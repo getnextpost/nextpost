@@ -8,6 +8,7 @@ $baseDir = dirname($vendorDir);
 return array(
     'Winbox\\' => array($vendorDir . '/winbox/args/src'),
     'Symfony\\Component\\Process\\' => array($vendorDir . '/symfony/process'),
+    'Symfony\\Component\\Filesystem\\' => array($vendorDir . '/symfony/filesystem'),
     'Stripe\\' => array($vendorDir . '/stripe/stripe-php/lib'),
     'RingCentral\\Psr7\\' => array($vendorDir . '/ringcentral/psr7/src'),
     'React\\Stream\\' => array($vendorDir . '/react/stream/src'),
@@ -22,6 +23,7 @@ return array(
     'Ratchet\\Client\\' => array($vendorDir . '/ratchet/pawl/src'),
     'Psr\\Log\\' => array($vendorDir . '/psr/log/Psr/Log'),
     'Psr\\Http\\Message\\' => array($vendorDir . '/psr/http-message/src'),
+    'Monolog\\' => array($vendorDir . '/monolog/monolog/src/Monolog'),
     'Moment\\' => array($vendorDir . '/fightbulc/moment/src'),
     'LazyJsonMapper\\' => array($vendorDir . '/lazyjsonmapper/lazyjsonmapper/src'),
     'InstagramAPI\\' => array($vendorDir . '/mgp25/instagram-php/src'),
@@ -33,6 +35,7 @@ return array(
     'GetOptionKit\\' => array($vendorDir . '/corneltek/getoptionkit/src'),
     'Fbns\\Client\\' => array($vendorDir . '/valga/fbns-react/src'),
     'Emojione\\' => array($vendorDir . '/emojione/emojione/lib/php/src'),
+    'Doctrine\\Common\\Cache\\' => array($vendorDir . '/doctrine/cache/lib/Doctrine/Common/Cache'),
     'Clue\\React\\Socks\\' => array($vendorDir . '/clue/socks-react/src'),
     'Clue\\React\\HttpProxy\\' => array($vendorDir . '/clue/http-proxy-react/src'),
     'BinSoul\\Net\\Mqtt\\Client\\React\\' => array($vendorDir . '/binsoul/net-mqtt-client-react/src'),

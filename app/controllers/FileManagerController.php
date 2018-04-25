@@ -83,7 +83,7 @@ class FileManagerController extends Controller
             "path" => $path_to_users_directory,
             "url" => $user_dir_url,
 
-            "allow" => array("jpeg", "jpg", "png", "mp4"),
+            "allow" => array("jpeg", "jpg", "png", "mp4", "mov"),
             "queue_size" => 10
         ];
 
