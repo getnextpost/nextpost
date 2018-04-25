@@ -436,3 +436,76 @@ function isZeroDecimalCurrency($currency)
     return in_array(strtoupper($currency), $zero_decimal_currencies);
 }
 
+
+
+
+
+
+
+/**
+ * Add a new option or update if it exists
+ * @param string  $option_name  Name of the option
+ * @param string|int  $option_value Value of the option
+ */
+function save_option($option_name, $option_value) 
+{
+    if (!is_string($option_name)) {
+        // Option name must be string
+        return false;
+    }
+
+    if ($option_value === false || $option_value === null) {
+        $option_value = "";
+    }
+
+    // Save to the database
+    $opt = \Controller::model("Option", $option_name);
+    $opt->set("option_name", $option_name)
+        ->set("option_value", $option_value)
+        ->save();
+
+    // Save the value in the session
+    if (!isset($_SESSION["OPTIONS"])) {
+        $_SESSION["OPTIONS"] = [];
+    }
+
+    $_SESSION["OPTIONS"][$option_name] = $opt->get("option_value");
+
+    return true;
+}
+
+
+/**
+ * Get the value of the given option
+ * @param  string  $option_name   
+ * @param  boolean $default_value If option is not available, 
+ *                                then return $default_value
+ * @return [mixed]                Either option value or $default_value
+ */
+function get_option($option_name, $default_value = false)
+{
+    if (!is_string($option_name)) {
+        // Option name must be string
+        return $default_value;
+    }
+
+    // Check if option exists in session already
+    if (isset($_SESSION["OPTIONS"][$option_name])) {
+        return $_SESSION["OPTIONS"][$option_name];
+    }
+    
+    $opt = \Controller::model("Option", $option_name);
+    if (!$opt->isAvailable()) {
+        return $default_value;
+    }
+
+    // Save the value in the session
+    if (!isset($_SESSION["OPTIONS"])) {
+        $_SESSION["OPTIONS"] = [];
+    }
+
+    $_SESSION["OPTIONS"][$option_name] = $opt->get("option_value");
+
+    // Return the value
+    return $opt->get("option_value");
+}
