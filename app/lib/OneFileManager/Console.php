@@ -684,28 +684,29 @@ class Console
      */
     private function processVideo($filename)
     {
+        $file = $this->manager->getOption("path") . $filename;
+        $new_filename = uniqid(readableRandomString(8)."-") . ".mp4";
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        
         if (!isVideoExtenstionsLoaded()) {
             // FFMPEG/FFPROBE not loaded
             // It's not possible to process the video
             // Allow only mp4 files to upload without processing
-            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
             try {
                 $this->validateFileExt($ext, ["mp4"]);
             } catch (\Exception $e) {
-                return Common::error($e->getMessage());
+                Common::error($e->getMessage());
             }
 
             return $filename;
         }
 
-        $file = $this->manager->getOption("path") . $filename;
-        $new_filename = uniqid(readableRandomString(8)."-") . ".mp4";
 
 
         // Create ffmpeg instance
         $config = [
-            'timeout'          => 3600, // The timeout for the underlying process
-            'ffmpeg.threads'   => 12,   // The number of threads that FFMpeg should use  
+            'timeout'          => 180, // The timeout for the underlying process
         ];
         if (FFMPEGBIN) {
             $config["ffmpeg.binaries"] = FFMPEGBIN;
@@ -723,65 +724,132 @@ class Console
         $width = $ffprobe->streams($file)->videos()->first()->get("width");
         $height = $ffprobe->streams($file)->videos()->first()->get("height");
         $ratio = $width / $height;
+        
 
-
+        // Check minimum duration
         if ($duration < 3) {
-            return Common::error(__("Video should be at least 3 seconds length."));
+            @unlink($file);
+            Common::error(__("Video should be at least 3 seconds length."));
         }
 
+        // Check minimum width
         if ($width < \InstagramAPI\Media\Video\VideoDetails::MIN_WIDTH) {
-            return Common::error(__("Video should be at least 480px wide.")); 
+            @unlink($file);
+            Common::error(__("Video should be at least 480px wide.")); 
+        }
+
+        // Check aspect ratio
+        $ratio_is_valid = false;
+        $feed = null;
+        if ($ratio >= \InstagramAPI\Media\Constraints\StoryConstraints::MIN_RATIO &&
+            $ratio <= \InstagramAPI\Media\Constraints\StoryConstraints::MAX_RATIO) 
+        {
+            $feed = "story";
+            $ratio_is_valid = true;
+        } else if (
+            $ratio >= \InstagramAPI\Media\Constraints\TimelineConstraints::MIN_RATIO &&
+            $ratio <= \InstagramAPI\Media\Constraints\TimelineConstraints::MAX_RATIO) 
+        {
+            $feed = "timeline";
+            $ratio_is_valid = true;
+        }
+
+        if (!$ratio_is_valid) {
+            @unlink($file);
+            Common::error(__("Aspect ratio of the video file is not accepted by Instagram."));
         }
 
 
-        $save = false;
-        if ($width > \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH) {
-            // Video width is too big. Should be resized
-            $new_width = \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH;
-            $new_height = (int)($new_width / $ratio);
-
-            // dimensions must be even numbers (required for h264 library)
-            $new_width = round($new_width/2) * 2;
-            $new_height = round($new_height/2) * 2;
-
-            $video->filters()->resize(
-                new \FFMpeg\Coordinate\Dimension($new_width, $new_height),
-                \FFMpeg\Filters\Video\ResizeFilter::RESIZEMODE_FIT,
-                false
-            );
-            $save = true;
-        }
-
-
-        if ($duration > 60) {
-            // Video is too long, should be clipped
-            $video->filters()->clip(
-                \FFMpeg\Coordinate\TimeCode::fromSeconds(0), 
-                \FFMpeg\Coordinate\TimeCode::fromSeconds(59));
-
-            $save = true;
-        }
-
-
-
-        if ($ffprobe->streams($file)->videos()->first()->get("codec_name") != "h264" ||
-            $ffprobe->streams($file)->audios()->first()->get("codec_name") != "aac") {
-            // Vide is not MP4, should be converted
-            $save = true;
-        }
-
-
-        if ($save) {
-            try {
-                // Save
-                $video->filters()->synchronize();
-                $video->save(new \FFMpeg\Format\Video\X264("aac", "libx264"), $this->manager->getOption("path") . $new_filename);
-                unlink($file);
-                return $new_filename;
-            } catch (\Exception $e) {
-                return Common::error($e->getMessage()); 
+        if (get_option("np_video_processing")) {
+            // Check max duration
+            if ($duration > 300) {
+                @unlink($file);
+                Common::error(__("Video is too long. Unable to process it. Upload the videos with duration up to %s minutes.", 5));
             }
-        } 
+
+
+            $save = false;
+            if ($width > \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH) {
+                // Video width is too big. Should be resized
+                $new_width = 720; // Even though Instagram accepts 1080px wide videos
+                                  // real app never sends 1080px wide videos. It 
+                                  // scales down the video to the 720px and then send it to the server.
+                                  // \InstagramAPI\Media\Video\VideoDetails::MAX_WIDTH has been
+                                  // updated to the 1080 to be used in case fo video processing is not available.
+                $new_height = (int)($new_width / $ratio);
+
+                // dimensions must be even numbers (required for h264 library)
+                // $new_width equals to 720 which is even number
+                // check only $new_height
+                if ($new_height % 2 != 0) {
+                    $new_height--;
+                }
+
+                $video->filters()->resize(
+                    new \FFMpeg\Coordinate\Dimension($new_width, $new_height),
+                    \FFMpeg\Filters\Video\ResizeFilter::RESIZEMODE_FIT,
+                    false
+                );
+                $save = true;
+            }
+
+
+            if ($duration >= 60 || ($feed == "story" && $duration > 15)) {
+                // Video is too long, should be clipped
+                $video->filters()->clip(
+                    \FFMpeg\Coordinate\TimeCode::fromSeconds(0), 
+                    \FFMpeg\Coordinate\TimeCode::fromSeconds(59));
+
+                $save = true;
+            }
+
+
+
+            if ($ffprobe->streams($file)->videos()->first()->get("codec_name") != "h264" ||
+                $ffprobe->streams($file)->audios()->first()->get("codec_name") != "aac") {
+                // Vide is not MP4, should be converted
+                $save = true;
+            }
+
+
+            if ($save) {
+                try {
+                    // Save
+                    $video->filters()->synchronize();
+                    $video->save(new \FFMpeg\Format\Video\X264("aac", "libx264"), $this->manager->getOption("path") . $new_filename);
+                    unlink($file);
+                    $filename =  $new_filename;
+                } catch (\Exception $e) {
+                    unlink($file);
+                    Common::error($e->getMessage()); 
+                }
+            } 
+        } else {
+            // Video processing is not enabled
+            // It's not possible to process the video
+            // Allow only mp4 files to upload without processing
+            try {
+                $this->validateFileExt($ext, ["mp4"]);
+            } catch (\Exception $e) {
+                @unlink($file);
+                Common::error($e->getMessage());
+            }
+
+            // Check duration
+            if ($feed == "story" && $duration > 15) {
+                @unlink($file);
+                Common::error(__("Aspect ratio of the video is only appropriate for Instagram story. Instagram story video duration might be up to %s seconds.", 15));
+            } else if ($duration > 60) {
+                @unlink($file);
+                Common::error(__("Video is too long. Maximum 60 seconds videos are accepted."));
+            }
+
+            // Check dimensions
+            if ($width > 1080) {
+                @unlink($file);
+                Common::error(__("Video might be up to %spx wide", 1080));
+            }
+        }
 
         return $filename;
     }

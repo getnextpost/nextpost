@@ -21,6 +21,29 @@
                                 <label>
                                     <input type="checkbox" 
                                            class="checkbox" 
+                                           name="video-processing" 
+                                           value="1" 
+                                           <?= get_option("np_video_processing") ? "checked" : "" ?>>
+                                    <span>
+                                        <span class="icon unchecked">
+                                            <span class="mdi mdi-check"></span>
+                                        </span>
+                                        <?= __('Video processing') ?>
+                                    </span>
+                                </label>
+
+                                <ul class="field-tips">
+                                    <li>Allows to upload video files with following new formats: mov, m4v, mpg</li>
+                                    <li>Does some resize/clib operations during the upload process</li>
+                                    <li>Requires FFMPEG/FFPROBE</li>
+                                    <li>Uses to many server resources. Video processing might take too many times and RAM/CPU overload.</li>
+                                </ul>
+                            </div>
+
+                            <div class="mb-40">
+                                <label>
+                                    <input type="checkbox" 
+                                           class="checkbox" 
                                            name="search-in-caption" 
                                            value="1" 
                                            <?= get_option("np_search_in_caption") ? "checked" : "" ?>>

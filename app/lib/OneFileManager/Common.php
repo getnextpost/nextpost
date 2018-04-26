@@ -122,7 +122,7 @@ class Common
 
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
-        if (in_array($ext, ["mp4", "mov"])) {
+        if (in_array($ext, ["mp4", "mov", "m4v", "mpg"])) {
             return "video";
         }
 

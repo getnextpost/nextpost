@@ -164,6 +164,9 @@ class SettingsController extends Controller
      */
     private function saveExperimental()
     {   
+        // Toggle video processing
+        save_option("np_video_processing", (bool)Input::post("video-processing") ? 1 : 0);
+
         // Toggle search in caption (applies to the first comment input also)
         save_option("np_search_in_caption", (bool)Input::post("search-in-caption") ? 1 : 0);
 

@@ -79,11 +79,16 @@ class FileManagerController extends Controller
                       . $AuthUser->get("id")
                       . "/";
 
+        $allow = ["jpeg", "jpg", "png", "mp4"];
+        if (get_option("np_video_processing")) {
+            $allow = array_merge($allow, ["mov", "m4v", "mpg"]);
+        }
+
         $options = [
             "path" => $path_to_users_directory,
             "url" => $user_dir_url,
 
-            "allow" => array("jpeg", "jpg", "png", "mp4", "mov"),
+            "allow" => $allow,
             "queue_size" => 10
         ];
 
