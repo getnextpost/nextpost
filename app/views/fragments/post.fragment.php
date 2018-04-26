@@ -261,7 +261,7 @@
                                                         }
                                                     ?>
 
-                                                    <div class="caption input" 
+                                                    <div class="caption input <?= get_option("np_search_in_caption") ? "js-search-enabled" : "" ?>" 
                                                          data-placeholder="<?= __("Write a caption") ?>"
                                                          contenteditable="true"><?= htmlchars($caption) ?></div>
 
@@ -269,7 +269,7 @@
                                                 </div>
 
                                                 <div class="pos-r" data-tab="2">
-                                                    <div class="first-comment input" 
+                                                    <div class="first-comment input <?= get_option("np_search_in_caption") ? "js-search-enabled" : "" ?>" 
                                                          data-placeholder="<?= __("Write the first comment") ?>"
                                                          contenteditable="true"><?= htmlchars($Post->get("first_comment")) ?></div>
 

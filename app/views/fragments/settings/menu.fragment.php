@@ -5,6 +5,7 @@
                     <li class="<?= $page == "site" ? "active" : "" ?>"><a href="<?= APPURL."/settings/site" ?>"><?= __("Site Settings") ?></a></li>
                     <li class="<?= $page == "logotype" ? "active" : "" ?>"><a href="<?= APPURL."/settings/logotype" ?>"><?= __("Logotype") ?></a></li>
                     <li class="<?= $page == "other" ? "active" : "" ?>"><a href="<?= APPURL."/settings/other" ?>"><?= __("Other Settings") ?></a></li>
+                    <li class="<?= $page == "experimental" ? "active" : "" ?>"><a href="<?= APPURL."/settings/experimental" ?>"><?= __("Experimental Features") ?></a></li>
                 </ul>
             </div>
 

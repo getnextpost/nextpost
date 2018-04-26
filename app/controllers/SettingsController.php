@@ -158,6 +158,22 @@ class SettingsController extends Controller
         return $this;
     }
 
+    /**
+     * Save the settings related to the experimental features
+     * @return self 
+     */
+    private function saveExperimental()
+    {   
+        // Toggle search in caption (applies to the first comment input also)
+        save_option("np_search_in_caption", (bool)Input::post("search-in-caption") ? 1 : 0);
+
+        $this->resp->result = 1;
+        $this->resp->msg = __("Changes saved!");
+        $this->jsonecho();
+
+        return $this;
+    }
+
 
     /**
      * Save Google Analytics settings

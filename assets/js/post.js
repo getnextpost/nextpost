@@ -283,6 +283,11 @@ NextPost.Post = function()
      * in the caption and first-comment fields
      */
     $form.find(".caption, .first-comment").each(function() {
+        if (!$(this).hasClass("js-search-enabled")) {
+            // Search feature is disabled
+            return true; // continue to the next iteration
+        }
+
         var selector = ".emojionearea."+($(this).hasClass("caption") ? "caption" : "first-comment")+" .emojionearea-editor";
 
         this.emojioneArea.on("keyup", function() {
@@ -308,7 +313,9 @@ NextPost.Post = function()
         });
     });
 
-
+    /**
+     * Perform a search in location input
+     */
     $form.find(":input[name='location-search']").on("keyup", function() {
         if ($(this).prop("readonly")) {
             return false;
