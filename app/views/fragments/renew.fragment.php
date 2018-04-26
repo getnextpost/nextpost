@@ -178,6 +178,26 @@
                         </div>
 
                         <div class="package-list clearfix">
+                            <?php 
+                                $show_modules = false;
+
+                                $available_modules = [];
+                                foreach ($Plugins->getDataAs("Plugin") as $p) {
+                                    $available_modules[] = $p->get("idname");
+                                }
+
+                                foreach ($Packages->getDataAs("Package") as $p) {
+                                    $package_modules = $p->get("settings.modules");
+                                    if ($package_modules &&
+                                        is_array($package_modules) &&
+                                        array_intersect($package_modules, $available_modules)) 
+                                    {
+                                        $show_modules = true;
+                                        break;
+                                    }
+                                }
+                            ?>
+
                             <?php foreach ($Packages->getDataAs("Package") as $p): ?>
                                 <div class="package-list-item">
                                     <div>
@@ -299,6 +319,47 @@
                                                     <?php endif ?>
                                                 </div>
                                             </div>
+
+                                            <?php if ($show_modules): ?>
+                                                <div class="feature">
+                                                    <div class="feature-title"><?= __("Modules") ?></div>
+                                                    <div class="modules clearfix">
+                                                        <?php $package_modules = $p->get("settings.modules") ?>
+                                                        <?php foreach ($Plugins->getDataAs("Plugin") as $m): ?>
+                                                            <?php 
+                                                                $idname = $m->get("idname");
+
+                                                                $config_path = PLUGINS_PATH . "/" . $idname . "/config.php"; 
+                                                                if (!file_exists($config_path)) {
+                                                                    continue;
+                                                                }
+                                                                $config = include $config_path;
+                                                                $name = empty($config["plugin_name"]) ? $idname : $config["plugin_name"];
+                                                            ?>
+                                                            <span class="module tooltip tippy <?= in_array($m->get("idname"), $package_modules) ? "" : "disabled" ?>"
+                                                                  style="<?= empty($config["icon_style"]) ? "" : $config["icon_style"] ?>"
+                                                                  title="<?= htmlchars($name) ?>"
+                                                                  data-size="small">
+                                                                    
+                                                                <?php if (in_array($m->get("idname"), ["auto-follow", "auto-unfollow"])): ?>
+                                                                    <?php 
+                                                                        $name = empty($config["plugin_name"]) ? $idname : $config["plugin_name"];
+                                                                        echo textInitials($name, 2);
+                                                                    ?>
+                                                                <?php elseif($m->get("idname") == "auto-like") : ?>
+                                                                    <span class="mdi mdi-heart"></span>
+                                                                <?php elseif($m->get("idname") == "auto-comment") : ?>
+                                                                    <span class="mdi mdi-comment-processing"></span>
+                                                                <?php elseif($m->get("idname") == "welcomedm") : ?>
+                                                                    <span class="sli sli-paper-plane"></span>
+                                                                <?php elseif($m->get("idname") == "auto-repost") : ?>
+                                                                    <span class="sli sli-reload"></span>
+                                                                <?php endif ?>
+                                                            </span>
+                                                        <?php endforeach ?>
+                                                    </div>
+                                                </div>
+                                            <?php endif ?>
 
                                             <div class="feature">
                                                 <span class="<?= $p->get("settings.spintax") ? "" : "not" ?>"><?= __("Spintax Support") ?></span>

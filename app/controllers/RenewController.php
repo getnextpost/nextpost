@@ -25,6 +25,15 @@ class RenewController extends Controller
         }
 
 
+        // Get active modules to be displayed in pricing table
+        $Plugins = \Controller::model("Plugins");
+        $Plugins->where("is_active", 1)
+                ->whereIn("idname", [
+                    "auto-follow", "auto-unfollow", "auto-like",
+                    "auto-comment", "welcomedm", "auto-repost"
+                ])->fetchData();
+
+
         // Get Packages...
         $Packages = Controller::model("Packages");
         $Packages->where("is_public", "=", 1)
@@ -49,6 +58,7 @@ class RenewController extends Controller
         $this->setVariable("Packages", $Packages)
              ->setVariable("ActivePackage", $ActivePackage)
              ->setVariable("SelectedPackage", $SelectedPackage)
+             ->setVariable("Plugins", $Plugins)
              ->setVariable("Settings", Controller::model("GeneralData", "settings"))
              ->setVariable("Integrations", Controller::model("GeneralData", "integrations"));
 

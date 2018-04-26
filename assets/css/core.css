@@ -1184,6 +1184,24 @@ textarea.input {
       width: 100%;
       max-width: 210px;
       margin: 0 auto; }
+  .package-list-item .module {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    padding: 7px 6px 5px;
+    margin: 2px 1px;
+    font-size: 14px;
+    line-height: 18px;
+    text-align: center;
+    text-transform: uppercase;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; }
+    .package-list-item .module.disabled {
+      opacity: .3;
+      color: #9b9b9b !important;
+      background: #e0e0e0 !important; }
 
 @media screen and (max-width: 768px) {
   .package-list-item {
