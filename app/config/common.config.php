@@ -1,4 +1,10 @@
 <?php 
+// Used for cache control
+define("VERSION", "040000"); 
+
+// Application version name
+define("APP_VERSION", "4.0.0"); 
+
 // Default timezone
 date_default_timezone_set("UTC"); 
 

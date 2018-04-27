@@ -1,7 +1,7 @@
 <?php 
-require_once APPPATH.'/config/db.config.php';
-require_once APPPATH.'/config/i18n.config.php';
-require_once APPPATH.'/config/common.config.php';
+require_once APPPATH.'/config/common.config.php'; // Common configuration
+require_once APPPATH.'/config/db.config.php'; // Database configuration
+require_once APPPATH.'/config/i18n.config.php'; // i18n configuration
 
 // ASCII Secure random crypto key
 define("CRYPTO_KEY", "NP_CRYPTO_KEY");

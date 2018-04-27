@@ -5,8 +5,6 @@ session_start();
 /**
  * Define very basic constants
  */
-define("VERSION", "035000"); // Used for cache control
-define("APP_VERSION", "3.5.0"); // Application version name
 define("ENVIRONMENT", "installation"); // [development|production|installation]
 
 
