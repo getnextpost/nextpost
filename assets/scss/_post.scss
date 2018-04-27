@@ -210,6 +210,13 @@
             content: "";
         }
     }
+
+    .account-error {
+        color: $color-danger;
+        font-size: 12px;
+        line-height: 20px;
+        margin: 0;
+    }
 }
 
 

@@ -73,8 +73,13 @@
             outline: none;
             background-color: transparent;
 
-            @include appearance(none);
             @include box-sizing(border-box);
+            @include appearance(none);
+
+            &.error {
+                background-color: rgba($color-danger, .1);
+                border-color: rgba($color-danger, .2);
+            }
 
             &:hover {
                 border-color: $field-border-color;
@@ -124,6 +129,20 @@
         &.onprogress .loading {
             display: block;
         }
+    }
+
+    .btn {
+        width: auto;
+        height: 20px;
+
+        font-size: 12px;
+        line-height: 18px;
+
+        cursor: pointer;
+
+        outline: none;
+
+        @include box-sizing(border-box);
     }
 
     .more {

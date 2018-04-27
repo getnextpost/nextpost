@@ -352,12 +352,12 @@ a.field-icon--right:hover {
   border: 1px solid #eeeeee;
   outline: none;
   background-color: #fff;
-  -webkit-transition: border-color ease 0.2s;
-  -moz-transition: border-color ease 0.2s;
-  transition: border-color ease 0.2s;
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
-  box-sizing: border-box; }
+  box-sizing: border-box;
+  -webkit-transition: border-color ease 0.2s;
+  -moz-transition: border-color ease 0.2s;
+  transition: border-color ease 0.2s; }
   .input:focus {
     border-color: #3b7cff; }
   .input:disabled {
@@ -394,15 +394,20 @@ textarea.input {
   border-radius: 0;
   outline: none;
   background-color: #3b7cff;
-  -webkit-transition: all ease 0.2s;
-  -moz-transition: all ease 0.2s;
-  transition: all ease 0.2s;
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
-  box-sizing: border-box; }
+  box-sizing: border-box;
+  -webkit-transition: all ease 0.2s;
+  -moz-transition: all ease 0.2s;
+  transition: all ease 0.2s; }
   .button:hover {
     border-color: #003569;
     background-color: #003569; }
+  .button.disabled, .button:disabled {
+    cursor: default;
+    color: #9b9b9b !important;
+    border: 1px solid #eeeeee !important;
+    background-color: #f5f5f5 !important; }
 
 .button.small {
   height: 30px;
@@ -477,13 +482,13 @@ textarea.input {
   line-height: 20px;
   cursor: pointer;
   color: #9b9b9b;
+  -webkit-transition: all ease 0.2s;
+  -moz-transition: all ease 0.2s;
+  transition: all ease 0.2s;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
-  user-select: none;
-  -webkit-transition: all ease 0.2s;
-  -moz-transition: all ease 0.2s;
-  transition: all ease 0.2s; }
+  user-select: none; }
 
 .checkbox:checked + span {
   color: #212121; }
@@ -565,14 +570,14 @@ textarea.input {
   opacity: 0;
   border-radius: 50%;
   background-color: #3b7cff;
+  -webkit-transition: all ease 0.2s;
+  -moz-transition: all ease 0.2s;
+  transition: all ease 0.2s;
   -webkit-transform: scale(0.5);
   -moz-transform: scale(0.5);
   -ms-transform: scale(0.5);
   -o-transform: scale(0.5);
-  transform: scale(0.5);
-  -webkit-transition: all ease 0.2s;
-  -moz-transition: all ease 0.2s;
-  transition: all ease 0.2s; }
+  transform: scale(0.5); }
 
 .radio:checked + span .icon:after {
   visibility: visible;
@@ -602,15 +607,15 @@ textarea.input {
   border: 1px solid #e0e0e0;
   outline: none;
   background-color: transparent;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  -webkit-transition: all ease 0.2s;
+  -moz-transition: all ease 0.2s;
+  transition: all ease 0.2s;
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
   box-sizing: border-box;
-  -webkit-transition: all ease 0.2s;
-  -moz-transition: all ease 0.2s;
-  transition: all ease 0.2s; }
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; }
   .fileinp + div:hover {
     color: #3b7cff;
     border-color: #3b7cff;
@@ -724,12 +729,15 @@ textarea.input {
       border-radius: 0;
       outline: none;
       background-color: transparent;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
       -webkit-box-sizing: border-box;
       -moz-box-sizing: border-box;
-      box-sizing: border-box; }
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none; }
+      .section-actions .dropdown select.error {
+        background-color: rgba(255, 61, 61, 0.1);
+        border-color: rgba(255, 61, 61, 0.2); }
       .section-actions .dropdown select:hover {
         border-color: #eeeeee;
         background-color: #f5f5f5; }
@@ -760,6 +768,16 @@ textarea.input {
       height: 14px; }
     .section-actions .dropdown.onprogress .loading {
       display: block; }
+  .section-actions .btn {
+    width: auto;
+    height: 20px;
+    font-size: 12px;
+    line-height: 18px;
+    cursor: pointer;
+    outline: none;
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box; }
   .section-actions .more {
     visibility: hidden;
     float: left;
@@ -2138,6 +2156,12 @@ nav {
     width: 100%;
     height: 100%;
     content: ""; }
+
+#post .controls .account-error {
+  color: #ff3d3d;
+  font-size: 12px;
+  line-height: 20px;
+  margin: 0; }
 
 #post .advanced-settings-toggler {
   font-size: 12px;

@@ -27,6 +27,9 @@ NextPost.Post = function()
 
         _this.prop("disabled", true);
         _this.parents(".dropdown").addClass('onprogress');
+        _this.removeClass("error");
+        $form.find(".account-error").addClass("none");
+        $form.find(".post-submit .button").prop("disabled", true);
 
         $.ajax({
             url: $form.data("url"),
@@ -35,6 +38,14 @@ NextPost.Post = function()
             data: {
                 action: "login",
                 account_id: account
+            },
+            success: function(resp) {
+                if (resp.result == 1) {
+                    $form.find(".post-submit .button").prop("disabled", false);
+                } else {
+                    $form.find(".account-error").html(resp.msg).removeClass("none");
+                    _this.addClass("error");
+                }
             },
             complete: function() {
                 _this.prop("disabled", false);

@@ -205,26 +205,33 @@
                                         <h2 class="section-title"><?= __($Post->isAvailable() ? 'Edit Post' : 'New Post') ?></h2>
 
                                         <div class="section-actions">
-                                            <div class="dropdown onprogress">
-                                                <span class="sli sli-social-instagram icon pe-none"></span>
-                                                <img class="loading pe-none" src="<?= APPURL."/assets/img/round-loading.svg" ?>" alt="loading">
+                                            <?php if ($Accounts->getTotalCount() > 0): ?>
+                                                <div class="dropdown onprogress">
+                                                    <span class="sli sli-social-instagram icon pe-none"></span>
+                                                    <img class="loading pe-none" src="<?= APPURL."/assets/img/round-loading.svg" ?>" alt="loading">
 
-                                                <select name="account" disabled>
-                                                    <?php 
-                                                        $selected = 0;
-                                                        if ($Post->isAvailable()) {
-                                                            $selected = $Post->get("account_id");
-                                                        } else if ((int)Input::get("account") > 0) {
-                                                            $selected = (int)Input::get("account");
-                                                        }
-                                                    ?>   
-                                                    <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
-                                                        <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $selected ? "selected" : "" ?>><?= $a->get("username") ?></option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                                
-                                                <span class="mdi mdi-menu-down caret"></span>
-                                            </div>
+                                                    <select name="account" disabled>
+                                                        <?php 
+                                                            $selected = 0;
+                                                            if ($Post->isAvailable()) {
+                                                                $selected = $Post->get("account_id");
+                                                            } else if ((int)Input::get("account") > 0) {
+                                                                $selected = (int)Input::get("account");
+                                                            }
+                                                        ?>   
+                                                        <?php foreach ($Accounts->getDataAs("Account") as $a): ?>
+                                                            <option value="<?= $a->get("id") ?>" <?= $a->get("id") == $selected ? "selected" : "" ?>><?= $a->get("username") ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    
+                                                    <span class="mdi mdi-menu-down caret"></span>
+                                                </div>
+                                            <?php else: ?>
+                                                <a href="<?= APPURL."/accounts/new" ?>" class="btn">
+                                                    <span class="sli sli-user-follow fz-14 mr-5"></span>
+                                                    Add Account
+                                                </a>
+                                            <?php endif ?>
                                         </div>
                                     </div>
 
@@ -380,6 +387,8 @@
                                                 </label>
                                             </div>
                                         </div>
+
+                                        <p class="account-error none"></p>
                                     </div>
 
                                     <div class="post-submit">
@@ -387,7 +396,8 @@
                                                data-value-now="<?= __("Post now") ?>"
                                                data-value-schedule="<?= __("Schedule the post") ?>"
                                                type="submit" 
-                                               value="<?= __($Post->get("is_scheduled") ? "Schedule the post" : "Post now") ?>">
+                                               value="<?= __($Post->get("is_scheduled") ? "Schedule the post" : "Post now") ?>"
+                                               disabled>
                                     </div>
                                 </section>
                             </div>

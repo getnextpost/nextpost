@@ -167,8 +167,8 @@ a.field-icon--right:hover {
     outline: none;
     background-color: #fff;
 
-    @include transition(border-color $transition-ease $transition-duration);
     @include box-sizing(border-box);
+    @include transition(border-color $transition-ease $transition-duration);
 
     &:focus {
         border-color: $color-primary;
@@ -225,12 +225,21 @@ textarea.input {
     outline: none;
     background-color: $color-primary;
 
-    @include transition($transition);
     @include box-sizing(border-box);
+    @include transition($transition);
 
     &:hover {
         border-color: $color-primary-hover;
         background-color: $color-primary-hover;
+    }
+
+    &.disabled,
+    &:disabled {
+        cursor: default;
+
+        color: $color-mid !important;
+        border: 1px solid $field-border-color !important;
+        background-color: $color-light !important;
     }
 }
 
@@ -343,8 +352,8 @@ textarea.input {
 
     color: $color-mid;
 
-    @include user-select(none);
     @include transition($transition);
+    @include user-select(none);
 }
 .checkbox:checked + span {
     color: $color-dark;
@@ -446,8 +455,8 @@ textarea.input {
     border-radius: 50%;
     background-color: $color-primary;
 
-    @include transform(scale(.5));
     @include transition($transition);
+    @include transform(scale(.5));
 }
 .radio:checked + span .icon:after {
     visibility: visible;
@@ -484,9 +493,9 @@ textarea.input {
     outline: none;
     background-color: transparent;
 
-    @include ellipsis;
-    @include box-sizing(border-box);
     @include transition($transition);
+    @include box-sizing(border-box);
+    @include ellipsis;
 
     &:hover {
         color: $color-primary;
