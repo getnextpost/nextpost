@@ -4,13 +4,17 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: POEditor.com\n"
-"Project-Id-Version: Nextpost Main\n"
+"Project-Id-Version: Nextpost v.3 - Main\n"
 "Language: hi\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: 
 msgid "Missing some of required data."
 msgstr "Missing some of required data."
+
+#: 
+msgid "Please include a valid username."
+msgstr "Please include a valid username."
 
 #: 
 msgid "Account is already exists!"
@@ -21,8 +25,20 @@ msgid "Proxy is not valid or active!"
 msgstr "Proxy is not valid or active!"
 
 #: 
-msgid "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!"
-msgstr "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!"
+msgid "Encryption error"
+msgstr "Encryption error"
+
+#: 
+msgid "Enter the code sent to your number ending in %s"
+msgstr "Enter the code sent to your number ending in %s"
+
+#: 
+msgid "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account."
+msgstr "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account."
+
+#: 
+msgid "Your account has been banned from Instagram API for spam behaviour or otherwise abusing."
+msgstr "Your account has been banned from Instagram API for spam behaviour or otherwise abusing."
 
 #: 
 msgid "The password you entered is incorrect. Please try again."
@@ -41,12 +57,60 @@ msgid "Changes saved!"
 msgstr "Changes saved!"
 
 #: 
+msgid "Please check the security code sent you and try again."
+msgstr "Please check the security code sent you and try again."
+
+#: 
+msgid "SMS sent."
+msgstr "SMS sent."
+
+#: 
+msgid "An error occured while verifying the security code."
+msgstr "An error occured while verifying the security code."
+
+#: 
+msgid "Please try again some time later."
+msgstr "Please try again some time later."
+
+#: 
+msgid "Couldn't verify the security code."
+msgstr "Couldn't verify the security code."
+
+#: 
+msgid "Please check the code sent to you and try again."
+msgstr "Please check the code sent to you and try again."
+
+#: 
+msgid "Sorry, we couldn't add this account at the moment."
+msgstr "Sorry, we couldn't add this account at the moment."
+
+#: 
+msgid "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!"
+msgstr "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!"
+
+#: 
+msgid "Enter the 6-digit code sent to the email address %s"
+msgstr "Enter the 6-digit code sent to the email address %s"
+
+#: 
+msgid "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!"
+msgstr "Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass checkpoint!"
+
+#: 
 msgid "ID is requred!"
 msgstr "ID is requred!"
 
 #: 
 msgid "Invalid ID"
 msgstr "Invalid ID"
+
+#: 
+msgid "Account is not available."
+msgstr "Account is not available."
+
+#: 
+msgid "Re-login required for %s"
+msgstr "Re-login required for %s"
 
 #: 
 msgid "Post is not available!"
@@ -65,16 +129,8 @@ msgid "Your access to the script has been disabled!"
 msgstr "Your access to the script has been disabled!"
 
 #: 
-msgid "Account is not available."
-msgstr "Account is not available."
-
-#: 
-msgid "Re-login required for %s"
-msgstr "Re-login required for %s"
-
-#: 
-msgid "At least 2 photo or video is required for the album post."
-msgstr "At least 2 photo or video is required for the album post."
+msgid "At least 2 media file is required for the album post."
+msgstr "At least 2 media file is required for the album post."
 
 #: 
 msgid "Couldn't find selected media for the story"
@@ -83,14 +139,6 @@ msgstr "Couldn't find selected media for the story"
 #: 
 msgid "Couldn't find selected media for the post"
 msgstr "Couldn't find selected media for the post"
-
-#: 
-msgid "It's not possible to post video files right now!"
-msgstr "It's not possible to post video files right now!"
-
-#: 
-msgid "Oops! An error occured. Please try again later!"
-msgstr "Oops! An error occured. Please try again later!"
 
 #: 
 msgid "You don't have a permission for video posts."
@@ -117,16 +165,20 @@ msgid "You don't have a permission for photos in album."
 msgstr "You don't have a permission for photos in album."
 
 #: 
+msgid "It's not possible to post video files right now!"
+msgstr "It's not possible to post video files right now!"
+
+#: 
+msgid "Oops! An error occured. Please try again later!"
+msgstr "Oops! An error occured. Please try again later!"
+
+#: 
 msgid "You don't have a permission for this kind of post."
 msgstr "You don't have a permission for this kind of post."
 
 #: 
-msgid "It's not possible to post video files!"
-msgstr "It's not possible to post video files!"
-
-#: 
-msgid "Encryption error"
-msgstr "Encryption error"
+msgid "Something went wrong! Couldn't publish the post."
+msgstr "Something went wrong! Couldn't publish the post."
 
 #: 
 msgid "Email is not valid."
@@ -221,8 +273,8 @@ msgid "Please select one media for this post."
 msgstr "Please select one media for this post."
 
 #: 
-msgid "Please select at least one Instagram account."
-msgstr "Please select at least one Instagram account."
+msgid "Please select an Instagram account to post."
+msgstr "Please select an Instagram account to post."
 
 #: 
 msgid "Post has been scheduled to %s"
@@ -233,24 +285,26 @@ msgid "Post has been re-scheduled to %s"
 msgstr "Post has been re-scheduled to %s"
 
 #: 
-msgid "Post published successfully! Click on the usernames to view the published posts."
-msgstr "Post published successfully! Click on the usernames to view the published posts."
-
-#: 
 msgid "Post published successfully! <a href='%s'>View post</a>"
 msgstr "Post published successfully! <a href='%s'>View post</a>"
 
 #: 
-msgid "Failed to publish the post! Click on the usernames to view the failed posts."
-msgstr "Failed to publish the post! Click on the usernames to view the failed posts."
+msgid "Invalid account ID"
+msgstr "Invalid account ID"
 
 #: 
-msgid "Post successfully published only for some accounts."
-msgstr "Post successfully published only for some accounts."
+msgid "%s public post"
+msgid_plural "%s public posts"
+msgstr[0] "%s public post"
+msgstr[1] "%s public posts"
 
 #: 
 msgid "Email is not available."
 msgstr "Email is not available."
+
+#: 
+msgid "Email sent!"
+msgstr "Email sent!"
 
 #: 
 msgid "Proxy doesn't exist!"
@@ -365,6 +419,10 @@ msgid "Dec"
 msgstr "Dec"
 
 #: 
+msgid "Couldn't get user info."
+msgstr "Couldn't get user info."
+
+#: 
 msgid "User added successfully! Please refresh the page."
 msgstr "User added successfully! Please refresh the page."
 
@@ -379,6 +437,306 @@ msgstr "You don't have a privilage to modify this user's data!"
 #: 
 msgid "You can not delete your own account!"
 msgstr "You can not delete your own account!"
+
+#: 
+msgid "Are you sure?"
+msgstr "Are you sure?"
+
+#: 
+msgid "It is not possible to get back removed data!"
+msgstr "It is not possible to get back removed data!"
+
+#: 
+msgid "Yes, Delete"
+msgstr "Yes, Delete"
+
+#: 
+msgid "Cancel"
+msgstr "रद्द "
+
+#: 
+msgid "Fill required fields."
+msgstr "Fill required fields."
+
+#: 
+msgid "Please select at least 2 media album post."
+msgstr "Please select at least 2 media album post."
+
+#: 
+msgid "Please select one media for story post."
+msgstr "Please select one media for story post."
+
+#: 
+msgid "Please select one media for post."
+msgstr "Please select one media for post."
+
+#: 
+msgid "Use the TAB key to insert emoji faster"
+msgstr "Use the TAB key to insert emoji faster"
+
+#: 
+msgid "Total Posts"
+msgstr "Total Posts"
+
+#: 
+msgid "Followers"
+msgstr "Followers"
+
+#: 
+msgid "Following"
+msgstr "Following"
+
+#: 
+msgid "Uploading..."
+msgstr "Uploading..."
+
+#: 
+msgid "Do you really want to cancel automatic payments?"
+msgstr "Do you really want to cancel automatic payments?"
+
+#: 
+msgid "Yes, cancel automatic payments"
+msgstr "Yes, cancel automatic payments"
+
+#: 
+msgid "No"
+msgstr "No"
+
+#: 
+msgid "Verification"
+msgstr "Verification"
+
+#: 
+msgid "Searching for %s..."
+msgstr "Searching for %s..."
+
+#: 
+msgid "+%s more"
+msgstr "+%s more"
+
+#: 
+msgid "Sunday"
+msgstr "Sunday"
+
+#: 
+msgid "Monday"
+msgstr "Monday"
+
+#: 
+msgid "Tuesday"
+msgstr "Tuesday"
+
+#: 
+msgid "Wednesday"
+msgstr "Wednesday"
+
+#: 
+msgid "Thursday"
+msgstr "Thursday"
+
+#: 
+msgid "Friday"
+msgstr "Friday"
+
+#: 
+msgid "Saturday"
+msgstr "Saturday"
+
+#: 
+msgid "Sun"
+msgstr "रविवार"
+
+#: 
+msgid "Mon"
+msgstr "सोमवार"
+
+#: 
+msgid "Tue"
+msgstr "मंगलवार"
+
+#: 
+msgid "Wed"
+msgstr "बुधवार"
+
+#: 
+msgid "Thu"
+msgstr "गुरुवार"
+
+#: 
+msgid "Fri"
+msgstr "शुक्रवार"
+
+#: 
+msgid "Sat"
+msgstr "शनिवार"
+
+#: 
+msgid "Su"
+msgstr "Su"
+
+#: 
+msgid "Mo"
+msgstr "Mo"
+
+#: 
+msgid "Tu"
+msgstr "Tu"
+
+#: 
+msgid "We"
+msgstr "We"
+
+#: 
+msgid "Th"
+msgstr "Th"
+
+#: 
+msgid "Fr"
+msgstr "Fr"
+
+#: 
+msgid "Sa"
+msgstr "Sa"
+
+#: 
+msgid "January"
+msgstr "January"
+
+#: 
+msgid "February"
+msgstr "February"
+
+#: 
+msgid "March"
+msgstr "March"
+
+#: 
+msgid "April"
+msgstr "April"
+
+#: 
+msgid "June"
+msgstr "June"
+
+#: 
+msgid "July"
+msgstr "July"
+
+#: 
+msgid "August"
+msgstr "August"
+
+#: 
+msgid "September"
+msgstr "September"
+
+#: 
+msgid "October"
+msgstr "October"
+
+#: 
+msgid "November"
+msgstr "November"
+
+#: 
+msgid "December"
+msgstr "December"
+
+#: 
+msgid "Today"
+msgstr "Today"
+
+#: 
+msgid "Clear"
+msgstr "Clear"
+
+#: 
+msgid "Select files"
+msgstr "Select files"
+
+#: 
+msgid "Load more"
+msgstr "Load more"
+
+#: 
+msgid "View"
+msgstr "View"
+
+#: 
+msgid "Delete"
+msgstr "हटायें"
+
+#: 
+msgid "Paste your link here..."
+msgstr "Paste your link here..."
+
+#: 
+msgid "Your media volume is empty. <br /> Drag some files here."
+msgstr "Your media volume is empty. <br /> Drag some files here."
+
+#: 
+msgid "Drop files here to upload"
+msgstr "Drop files here to upload"
+
+#: 
+msgid "This file and all uncompleted posts which this file is assigned to will be removed. This process cannot be undone. Do you want to proceed?"
+msgstr "This file and all uncompleted posts which this file is assigned to will be removed. This process cannot be undone. Do you want to proceed?"
+
+#: 
+msgid "File size exceeds max allowed file size."
+msgstr "File size exceeds max allowed file size."
+
+#: 
+msgid "File type is not allowed."
+msgstr "File type is not allowed."
+
+#: 
+msgid "There is not enough storage to upload this file"
+msgstr "There is not enough storage to upload this file"
+
+#: 
+msgid "There are so many files in upload queue. Please try again after current upload queue finishes."
+msgstr "There are so many files in upload queue. Please try again after current upload queue finishes."
+
+#: 
+msgid "{count} file(s) selected."
+msgstr "{count} file(s) selected."
+
+#: 
+msgid "Remove?"
+msgstr "Remove?"
+
+#: 
+msgid "Do you want to remove the selected files? This process can not be undone."
+msgstr "Do you want to remove the selected files? This process can not be undone."
+
+#: 
+msgid "Used {used} of {total}"
+msgstr "Used {used} of {total}"
+
+#: 
+msgid "Used {used}"
+msgstr "Used {used}"
+
+#: 
+msgid "Total"
+msgstr "Total"
+
+#: 
+msgid "{count} files"
+msgstr "{count} files"
+
+#: 
+msgid "Remaining storage"
+msgstr "Remaining storage"
+
+#: 
+msgid "Max. file size to upload"
+msgstr "Max. file size to upload"
+
+#: 
+msgid "Unlimited storage"
+msgstr "Unlimited storage"
 
 #: 
 msgid "Thanks for using %s."
@@ -403,6 +761,78 @@ msgstr "Someone requested password reset instructions for your account on %s. If
 #: 
 msgid "Reset Password"
 msgstr "Reset Password"
+
+#: 
+msgid "Unlimited"
+msgstr "Unlimited"
+
+#: 
+msgid "Couldn't save uploaded file."
+msgstr "Couldn't save uploaded file."
+
+#: 
+msgid "Couldn't save uploaded file data."
+msgstr "Couldn't save uploaded file data."
+
+#: 
+msgid "Couldn't detect file extension!"
+msgstr "Couldn't detect file extension!"
+
+#: 
+msgid "Image is to small!"
+msgstr "Image is to small!"
+
+#: 
+msgid "Video should be at least 3 seconds length."
+msgstr "Video should be at least 3 seconds length."
+
+#: 
+msgid "Video should be at least 480px wide."
+msgstr "Video should be at least 480px wide."
+
+#: 
+msgid "Aspect ratio of the video file is not accepted by Instagram."
+msgstr "Aspect ratio of the video file is not accepted by Instagram."
+
+#: 
+msgid "Video is too long. Unable to process it. Upload the videos with duration up to %s minutes."
+msgstr "Video is too long. Unable to process it. Upload the videos with duration up to %s minutes."
+
+#: 
+msgid "Aspect ratio of the video is only appropriate for Instagram story. Instagram story video duration might be up to %s seconds."
+msgstr "Aspect ratio of the video is only appropriate for Instagram story. Instagram story video duration might be up to %s seconds."
+
+#: 
+msgid "Video is too long. Maximum 60 seconds videos are accepted."
+msgstr "Video is too long. Maximum 60 seconds videos are accepted."
+
+#: 
+msgid "Video might be up to %spx wide"
+msgstr "Video might be up to %spx wide"
+
+#: 
+msgid "Missing meta data"
+msgstr "Missing meta data"
+
+#: 
+msgid "Invalid meta data"
+msgstr "Invalid meta data"
+
+#: 
+msgid "Couldn't get the file"
+msgstr "Couldn't get the file"
+
+#: 
+msgid "Couldn't download the file"
+msgstr "Couldn't download the file"
+
+#: 
+msgid "Couldn't find the image!"
+msgstr "Couldn't find the image!"
+
+#: 
+msgid "Couldn't get file type!"
+msgstr "Couldn't get file type!"
 
 #: 
 msgid "Annual Plan"
@@ -433,47 +863,20 @@ msgid "Couldn't approve the payment!"
 msgstr "Couldn't approve the payment!"
 
 #: 
-msgid "You must have FFprobe to analyze video details."
-msgstr "वीडियो विवरण का विश्लेषण करने के लिए आपके पास ऍफ़ऍफ़ प्रोब होना चाहिए।"
+msgid "This is account will already be active for at least 5 years. <br> It's not possible to create a new payment subscription for this account."
+msgstr "This is account will already be active for at least 5 years. <br> It's not possible to create a new payment subscription for this account."
 
 #: 
-msgid "The video file \"%s\" does not exist on disk."
-msgstr "वीडियो फ़ाइल \"%s\" डिस्क पर मौजूद नहीं है।"
+msgid "{site_name} Account Activation"
+msgstr "{site_name} Account Activation"
 
 #: 
-msgid "FFprobe failed to analyze your video file \"%s\"."
-msgstr "ऍफ़ऍफ़ प्रोब आपकी वीडियो फ़ाइल \"%s\" का विश्लेषण करने में विफल रहा।"
+msgid "Please verify the email address {email} belongs to you. To do so, simply click the button below."
+msgstr "Please verify the email address {email} belongs to you. To do so, simply click the button below."
 
 #: 
-msgid "FFprobe gave us invalid JSON for \"%s\"."
-msgstr "ऍफ़ऍफ़ प्रोब ने हमें  \"%s\" के लिए अमान्य JSON दिया।"
-
-#: 
-msgid "FFprobe failed to detect any video format details. Is \"%s\" a valid video file?"
-msgstr "ऍफ़ऍफ़ प्रोब कोई भी वीडियो प्रारूप विवरण का पता लगाने में विफल रहा। क्या \"%s\" एक मान्य वीडियो फाइल है?"
-
-#: 
-msgid "Instagram only accepts story videos that are between 3 and 15 seconds long. Your story video \"%s\" is %.3f seconds long."
-msgstr "इन्स्टाग्राम केवल उन स्टोरी वीडियो को स्वीकार करता है जो 3 से 15 सेकंड के बीच हैं आपका स्टोरी वीडियो \"%s\"  %.3f  सेकंड लंबा है"
-
-#: 
-msgid "Instagram only accepts direct videos that are between 0.1 and 15 seconds long. Your direct video \"%s\" is %.3f seconds long."
-msgstr "इन्स्टाग्राम केवल उन प्रत्यक्ष वीडियो को स्वीकार करते हैं जो कि 0.1 और 15 सेकंड के बीच हैं आपका प्रत्यक्ष वीडियो  \"%s\"  % .3f सेकंड लंबा है"
-
-#: 
-msgid "Instagram only accepts videos that are between 3 and 60 seconds long. Your video \"%s\" is %.3f seconds long."
-msgstr "इन्स्टाग्राम केवल उन वीडियो को स्वीकार करता है जो 3 से 60 सेकंड के बीच हैं आपका वीडियो \"%s\" %.3f  सेकंड लंबा है\n"
-""
-
-#: 
-msgid "You must have FFmpeg to generate video thumbnails."
-msgstr "वीडियो थंबनेल उत्त्पन्न करने के लिए आपके पास ऍफ़एफएमपीइजी होना चाहिए।\n"
-""
-
-#: 
-msgid "FFmpeg failed to generate a video thumbnail."
-msgstr "एफएफएमपीईजी एक वीडियो थंबनेल उत्पन्न करने में विफल रहा।\n"
-""
+msgid "Verify Email"
+msgstr "Verify Email"
 
 #: 
 msgid "New Account"
@@ -482,6 +885,10 @@ msgstr "नया खाता "
 #: 
 msgid "Saved Accounts"
 msgstr "सुरक्षित खाते "
+
+#: 
+msgid "Calendar"
+msgstr "Calendar"
 
 #: 
 msgid "New Caption"
@@ -496,8 +903,16 @@ msgid "Add new"
 msgstr "नया जोड़ें "
 
 #: 
+msgid "Account Verification"
+msgstr "Account Verification"
+
+#: 
 msgid "Checkout Result"
 msgstr "परिणाम देखें "
+
+#: 
+msgid "Email Verification"
+msgstr "Email Verification"
 
 #: 
 msgid "Account Expired"
@@ -536,12 +951,44 @@ msgid "It's recommended to to use a proxy belongs to the country where you've lo
 msgstr "यह अनुशंसा की जाती है कि आप अपने देश की प्रॉक्सी का उपयोग करें, जहां से आपने इन्स्टाग्राम के आधिकारिक ऐप या वेबसाइट में इस खाते में लॉग इन किया है।"
 
 #: 
+msgid "Security Code"
+msgstr "Security Code"
+
+#: 
+msgid "Enter security code"
+msgstr "Enter security code"
+
+#: 
+msgid "Didn't get a security code?"
+msgstr "Didn't get a security code?"
+
+#: 
+msgid "Resend it"
+msgstr "Resend it"
+
+#: 
+msgid "after %s seconds"
+msgstr "after %s seconds"
+
+#: 
+msgid "If you're unable to receive a security code, use one of your <a href='{url}' target='_blank'>backup codes</a>."
+msgstr "If you're unable to receive a security code, use one of your <a href='{url}' target='_blank'>backup codes</a>."
+
+#: 
+msgid "You should receive the 6 digit security code sent by Instagram to the mail address of this account."
+msgstr "You should receive the 6 digit security code sent by Instagram to the mail address of this account."
+
+#: 
 msgid "Save changes"
 msgstr "परिवर्तनों को सुरक्षित करें"
 
 #: 
 msgid "Add account"
 msgstr "खाता जोड़ें"
+
+#: 
+msgid "Confirm"
+msgstr "Confirm"
 
 #: 
 msgid "Added on %s"
@@ -554,10 +1001,6 @@ msgstr "पुनः लॉग इन की आवश्यकता है!"
 #: 
 msgid "Edit"
 msgstr "संपादित करें"
-
-#: 
-msgid "Delete"
-msgstr "हटायें"
 
 #: 
 msgid "View timeline"
@@ -574,6 +1017,104 @@ msgstr "आपने अभी तक कोई भी इन्स्टाग�
 #: 
 msgid "You don't have a permission to add any Instagram account."
 msgstr "आपको किसी भी इन्स्टाग्राम खाते को जोड़ने की अनुमति नहीं है।"
+
+#: 
+msgid "Search..."
+msgstr "Search..."
+
+#: 
+msgid "Select Account"
+msgstr "खाता चुनें"
+
+#: 
+msgid "All accounts"
+msgstr "All accounts"
+
+#: 
+msgid "Submit"
+msgstr "जमा करें"
+
+#: 
+msgid "In Progress"
+msgstr "कार्य चालु है "
+
+#: 
+msgid "Processing now..."
+msgstr "कार्य चल रहा है ..."
+
+#: 
+msgid "In a few moments"
+msgstr "कुछ ही क्षणों में"
+
+#: 
+msgid "System task error"
+msgstr "सिस्टम कार्य त्रुटि"
+
+#: 
+msgid "Album"
+msgstr "एल्बम"
+
+#: 
+msgid "Story"
+msgstr "कहानी"
+
+#: 
+msgid "Regular Post"
+msgstr "नियमित पोस्ट"
+
+#: 
+msgid "There is not any scheduled post for {account} on this date."
+msgstr "There is not any scheduled post for {account} on this date."
+
+#: 
+msgid "There is not any scheduled post on this date."
+msgstr "There is not any scheduled post on this date."
+
+#: 
+msgid "Published"
+msgstr "प्रकाशित"
+
+#: 
+msgid "View on Instagram"
+msgstr "इन्सटाग्राम पर देखें"
+
+#: 
+msgid "There is not any published post for {account} on this date yet."
+msgstr "There is not any published post for {account} on this date yet."
+
+#: 
+msgid "There is not any published post on this date yet."
+msgstr "There is not any published post on this date yet."
+
+#: 
+msgid "Failed"
+msgstr "असफल"
+
+#: 
+msgid "There is not any failed post for {account} on this date yet."
+msgstr "There is not any failed post for {account} on this date yet."
+
+#: 
+msgid "There is not any failed post on this date yet."
+msgstr "There is not any failed post on this date yet."
+
+#: 
+msgid "Add post"
+msgstr "पोस्ट जोड़ें"
+
+#: 
+msgid "%s post"
+msgid_plural "%s posts"
+msgstr[0] "%s post"
+msgstr[1] "%s posts"
+
+#: 
+msgid "Delayed"
+msgstr "Delayed"
+
+#: 
+msgid "Scheduled"
+msgstr "Scheduled"
 
 #: 
 msgid "Title"
@@ -608,6 +1149,30 @@ msgid "Add New"
 msgstr "नया जोड़ें"
 
 #: 
+msgid "Enter Your Security Code"
+msgstr "Enter Your Security Code"
+
+#: 
+msgid "Enter the 6-digit code sent to your email/phone"
+msgstr "Enter the 6-digit code sent to your email/phone"
+
+#: 
+msgid "Enter the 6-digit code sent to the number ending in %s"
+msgstr "Enter the 6-digit code sent to the number ending in %s"
+
+#: 
+msgid "Error!"
+msgstr "Error!"
+
+#: 
+msgid "An error occured while sending the verification code! Please try again later!"
+msgstr "An error occured while sending the verification code! Please try again later!"
+
+#: 
+msgid "Try Again"
+msgstr "पुनः प्रयास करें"
+
+#: 
 msgid "Payment Error!"
 msgstr "भुगतान त्रुटि!"
 
@@ -616,24 +1181,32 @@ msgid "An error occured during the payment process! Please try again later!"
 msgstr "भुगतान प्रक्रिया के दौरान एक त्रुटि हुई!  कृपया बाद में पुन: प्रयास करें!"
 
 #: 
-msgid "Try Again"
-msgstr "पुनः प्रयास करें"
-
-#: 
 msgid "Go to Home"
 msgstr "मुख्य पेज पर जाएँ"
+
+#: 
+msgid "You've successfully activated the Automatic Payment Model for your account."
+msgstr "You've successfully activated the Automatic Payment Model for your account."
+
+#: 
+msgid "We'll renew your account as soon as payment processing finished successfully."
+msgstr "We'll renew your account as soon as payment processing finished successfully."
 
 #: 
 msgid "Payment accepted successfully! Your account will be active until %s"
 msgstr "भुगतान सफलतापूर्वक स्वीकार किया गया! आपका खाता %s  तक सक्रिय रहेगा"
 
 #: 
-msgid "Add post"
-msgstr "पोस्ट जोड़ें"
-
-#: 
 msgid "Go to Account"
 msgstr "खाते पर जाएं"
+
+#: 
+msgid "You've successfully verified the your email address."
+msgstr "You've successfully verified the your email address."
+
+#: 
+msgid "Login"
+msgstr "Login"
 
 #: 
 msgid "Get Started"
@@ -646,6 +1219,26 @@ msgstr "मूल्य निर्धारण पैकेज देखने
 #: 
 msgid "View Plans"
 msgstr "योजनाएं देखें"
+
+#: 
+msgid "You've been subscribed to the automatic payment model."
+msgstr "You've been subscribed to the automatic payment model."
+
+#: 
+msgid "As soon as we charge the payment from your credit card to renew the account, your account will be activated automatially."
+msgstr "As soon as we charge the payment from your credit card to renew the account, your account will be activated automatially."
+
+#: 
+msgid "Upcoming Invoice"
+msgstr "Upcoming Invoice"
+
+#: 
+msgid "%s on %s at %s"
+msgstr "%s on %s at %s"
+
+#: 
+msgid "Cancel Automatic Payments"
+msgstr "Cancel Automatic Payments"
 
 #: 
 msgid "Your account has been expired! <br> Please renew your account to use the app."
@@ -672,20 +1265,8 @@ msgid "URL"
 msgstr "यूआरएल"
 
 #: 
-msgid "Submit"
-msgstr "जमा करें"
-
-#: 
-msgid "Cancel"
-msgstr "रद्द "
-
-#: 
 msgid "Add Post"
 msgstr "पोस्ट जोड़ें"
-
-#: 
-msgid "Scheduled Posts"
-msgstr "अनुसूचित पोस्ट"
 
 #: 
 msgid "Captions"
@@ -714,6 +1295,10 @@ msgstr "उपभोक्ता"
 #: 
 msgid "Settings"
 msgstr "सेटिंग्स"
+
+#: 
+msgid "You don't have any Instagram account."
+msgstr "आपके पास कोई भी इन्सटाग्राम खाता नहीं है।"
 
 #: 
 msgid "Trial Package"
@@ -786,10 +1371,6 @@ msgstr "स्टोरी फोटो"
 #: 
 msgid "Story Video"
 msgstr "स्टोरी वीडियो"
-
-#: 
-msgid "Album"
-msgstr "एल्बम"
 
 #: 
 msgid "Album (video)"
@@ -876,10 +1457,6 @@ msgid "View Modules"
 msgstr "View Modules"
 
 #: 
-msgid "Error!"
-msgstr "Error!"
-
-#: 
 msgid "An error occured during the installation process! Please try again later!"
 msgstr "An error occured during the installation process! Please try again later!"
 
@@ -890,6 +1467,10 @@ msgstr "Version %s"
 #: 
 msgid "By %s"
 msgstr "By %s"
+
+#: 
+msgid "Module Settings"
+msgstr "Module Settings"
 
 #: 
 msgid "Deactivate"
@@ -928,16 +1509,24 @@ msgid "Add Story"
 msgstr "कहानी जोड़ें"
 
 #: 
-msgid "Story"
-msgstr "कहानी"
-
-#: 
 msgid "Add Album"
 msgstr "एल्बम जोड़ें"
 
 #: 
 msgid "Pick a file from your device"
 msgstr "Pick a file from your device"
+
+#: 
+msgid "Media"
+msgstr "Media"
+
+#: 
+msgid "Delete Mode"
+msgstr "Delete Mode"
+
+#: 
+msgid "Info"
+msgstr "Info"
 
 #: 
 msgid "Drop here"
@@ -948,12 +1537,32 @@ msgid "Drag media here to post"
 msgstr "पोस्ट करने के लिए मीडिया यहां खींचें"
 
 #: 
-msgid "Choose Accounts"
-msgstr "खाते चुनें"
+msgid "First Comment"
+msgstr "First Comment"
+
+#: 
+msgid "Write the first comment"
+msgstr "Write the first comment"
 
 #: 
 msgid "Schedule"
 msgstr "अनुसूची"
+
+#: 
+msgid "Advanced Settings"
+msgstr "Advanced Settings"
+
+#: 
+msgid "Location"
+msgstr "Location"
+
+#: 
+msgid "Auto remove media"
+msgstr "Auto remove media"
+
+#: 
+msgid "Remove media files after posting"
+msgstr "Remove media files after posting"
 
 #: 
 msgid "Post now"
@@ -962,6 +1571,14 @@ msgstr "अब पोस्ट करें"
 #: 
 msgid "Schedule the post"
 msgstr "पोस्ट शेड्यूल करें"
+
+#: 
+msgid "To continue using our services, you need to confirm your email. Check the instruction sent to %s to verify your email."
+msgstr "To continue using our services, you need to confirm your email. Check the instruction sent to %s to verify your email."
+
+#: 
+msgid "Resend email"
+msgstr "Resend email"
 
 #: 
 msgid "Firstname"
@@ -1028,20 +1645,56 @@ msgid "If you don't want to change password then leave these password fields emp
 msgstr "अगर आप पासवर्ड बदलना नहीं चाहते हैं तो ये पासवर्ड फ़ील्ड रिक्त छोड़ दें!"
 
 #: 
-msgid "Your account is subscribed to %s and will be expired on %s at %s"
-msgstr "आपका खाता %s में सब्सक्राइब किया गया है और यह %s  को %s पर समाप्त हो जाएगा"
+msgid "Your Package"
+msgstr "Your Package"
 
 #: 
-msgid "Your account is in trial mode and will be expired on %s at %s"
-msgstr "आपका खाता परीक्षण मोड में है और %s को %s पर समाप्त हो जाएगा"
+msgid "Trial Mode"
+msgstr "Trial Mode"
+
+#: 
+msgid "Unknown Package"
+msgstr "Unknown Package"
+
+#: 
+msgid "Expire Date"
+msgstr "Expire Date"
+
+#: 
+msgid "Payment Model"
+msgstr "Payment Model"
+
+#: 
+msgid "Automatic"
+msgstr "Automatic"
+
+#: 
+msgid "Annual"
+msgstr "Annual"
+
+#: 
+msgid "Monthly"
+msgstr "Monthly"
+
+#: 
+msgid "Manual"
+msgstr "Manual"
+
+#: 
+msgid "Upcoming invoice"
+msgstr "Upcoming invoice"
+
+#: 
+msgid "We'll charge your credit card automatically at the account expire date."
+msgstr "We'll charge your credit card automatically at the account expire date."
+
+#: 
+msgid "After the expire date, your account will be locked until you renew your account."
+msgstr "After the expire date, your account will be locked until you renew your account."
 
 #: 
 msgid "Upgrade Account"
 msgstr "खाते का उन्नयन"
-
-#: 
-msgid "Your account will be expired on %s at %s"
-msgstr "आपका खाता% s पर% s पर समाप्त हो जाएगा"
 
 #: 
 msgid "Used once"
@@ -1096,6 +1749,26 @@ msgstr "वार्षिक योजना"
 #: 
 msgid "Choose a payment method"
 msgstr "एक भुगतान विधि का चयन करें"
+
+#: 
+msgid "Payment Cycle"
+msgstr "Payment Cycle"
+
+#: 
+msgid "One time"
+msgstr "One time"
+
+#: 
+msgid "This is one time payment"
+msgstr "This is one time payment"
+
+#: 
+msgid "Recurring Payment"
+msgstr "Recurring Payment"
+
+#: 
+msgid "You'll be charged at the end of each cycle automatically"
+msgstr "You'll be charged at the end of each cycle automatically"
 
 #: 
 msgid "Place Order"
@@ -1160,84 +1833,6 @@ msgid "Select"
 msgstr "चुने"
 
 #: 
-msgid "Select Account"
-msgstr "खाता चुनें"
-
-#: 
-msgid "In Progress"
-msgstr "कार्य चालु है "
-
-#: 
-msgid "Processing now..."
-msgstr "कार्य चल रहा है ..."
-
-#: 
-msgid "In a few moments"
-msgstr "कुछ ही क्षणों में"
-
-#: 
-msgid "System task error"
-msgstr "सिस्टम कार्य त्रुटि"
-
-#: 
-msgid "Regular Post"
-msgstr "नियमित पोस्ट"
-
-#: 
-msgid "Completed"
-msgstr "पूर्ण"
-
-#: 
-msgid "View on Instagram"
-msgstr "इन्सटाग्राम पर देखें"
-
-#: 
-msgid "Published"
-msgstr "प्रकाशित"
-
-#: 
-msgid "Failed"
-msgstr "असफल"
-
-#: 
-msgid "You don't have any Instagram account."
-msgstr "आपके पास कोई भी इन्सटाग्राम खाता नहीं है।"
-
-#: 
-msgid "Mon"
-msgstr "सोमवार"
-
-#: 
-msgid "Tue"
-msgstr "मंगलवार"
-
-#: 
-msgid "Wed"
-msgstr "बुधवार"
-
-#: 
-msgid "Thu"
-msgstr "गुरुवार"
-
-#: 
-msgid "Fri"
-msgstr "शुक्रवार"
-
-#: 
-msgid "Sat"
-msgstr "शनिवार"
-
-#: 
-msgid "Sun"
-msgstr "रविवार"
-
-#: 
-msgid "%s scheduled post"
-msgid_plural "%s scheduled posts"
-msgstr[0] "%s शेड्यूल पोस्ट"
-msgstr[1] "%s शेड्यूल पोस्ट"
-
-#: 
 msgid "Dropbox Chooser"
 msgstr "ड्रॉपबॉक्स चयनकर्ता"
 
@@ -1248,6 +1843,18 @@ msgstr "ड्रॉपबॉक्स एपीआई कुंजी"
 #: 
 msgid "Leave this field empty if you don't want to enable Dropbox Chooser."
 msgstr "यदि आप डॉपबॉक्स चूजर को सक्षम नहीं करना चाहते हैं तो यह फ़ील्ड खाली छोड़ें"
+
+#: 
+msgid "Experimental Features"
+msgstr "Experimental Features"
+
+#: 
+msgid "Video processing"
+msgstr "Video processing"
+
+#: 
+msgid "Search in post caption and first comment"
+msgstr "Search in post caption and first comment"
 
 #: 
 msgid "Facebook Login"
@@ -1402,6 +2009,26 @@ msgid "Required for getting correct data for user's location to use in proxy and
 msgstr "प्रॉक्सी और समयक्षेत्र में उपयोग करने के लिए उपयोगकर्ता के स्थान का सही डेटा प्राप्त करने के लिए आवश्यक है "
 
 #: 
+msgid "Require Email Verification"
+msgstr "Require Email Verification"
+
+#: 
+msgid "Enabling this settings will not affect current users until they update their email address."
+msgstr "Enabling this settings will not affect current users until they update their email address."
+
+#: 
+msgid "Users with unverified email address will not be able to use the app until they verify the email address."
+msgstr "Users with unverified email address will not be able to use the app until they verify the email address."
+
+#: 
+msgid "This setting will not affect admin accounts."
+msgstr "This setting will not affect admin accounts."
+
+#: 
+msgid "Enabling SMTP is highly recommended."
+msgstr "Enabling SMTP is highly recommended."
+
+#: 
 msgid "Environment"
 msgstr "वातावरण"
 
@@ -1510,6 +2137,42 @@ msgid "Secret Key"
 msgstr "गुप्त कुंजी"
 
 #: 
+msgid "Enable Recurring Payments"
+msgstr "Enable Recurring Payments"
+
+#: 
+msgid "User's will have an option to make the recurring payments"
+msgstr "User's will have an option to make the recurring payments"
+
+#: 
+msgid "Webhook Signing Secret Key"
+msgstr "Webhook Signing Secret Key"
+
+#: 
+msgid "Notes"
+msgstr "Notes"
+
+#: 
+msgid "If you're going to enable the recurring payments, you should follow these steps:"
+msgstr "If you're going to enable the recurring payments, you should follow these steps:"
+
+#: 
+msgid "Go to webhook settings at Stripe account dashboard"
+msgstr "Go to webhook settings at Stripe account dashboard"
+
+#: 
+msgid "Click the \"+Add endpoint\" button at \"Endpoints receiving events from your account\" section"
+msgstr "Click the \"+Add endpoint\" button at \"Endpoints receiving events from your account\" section"
+
+#: 
+msgid "Include the following address to the \"URL to be called\" section"
+msgstr "Include the following address to the \"URL to be called\" section"
+
+#: 
+msgid "Select \"Send all event types\" as a value of \"Filter event\""
+msgstr "Select \"Send all event types\" as a value of \"Filter event\""
+
+#: 
 msgid "Account Summary"
 msgstr "खाता सारांश"
 
@@ -1520,6 +2183,10 @@ msgstr "पोस्ट सारांश"
 #: 
 msgid "Last 30 days"
 msgstr "पिछले 30 दिनों में"
+
+#: 
+msgid "Completed"
+msgstr "पूर्ण"
 
 #: 
 msgid "Posts"
@@ -1586,16 +2253,20 @@ msgid "Your account"
 msgstr "आपका खाता"
 
 #: 
-msgid "Expire date: %s"
-msgstr "तिथि की समाप्ति:%s"
-
-#: 
 msgid "Regular user"
 msgstr "नियमित उपयोगकर्ता"
 
 #: 
+msgid "Expire date: %s"
+msgstr "तिथि की समाप्ति:%s"
+
+#: 
 msgid "Expired"
 msgstr "वैधता समाप्त"
+
+#: 
+msgid "Couldn't find any result for your search query."
+msgstr "Couldn't find any result for your search query."
 
 #: 
 msgid "Please select a user from left side list to view or modify it's details."
@@ -1624,316 +2295,4 @@ msgstr "प्रॉक्सी"
 #: 
 msgid "Account Renewal"
 msgstr "खाता नवीकरण"
-
-#: 
-msgid "Schedule Calendar"
-msgstr "शेड्यूल कैलेंडर"
-
-#: 
-msgid "File size exceeds max allowed file size."
-msgstr "File size exceeds max allowed file size."
-
-#: 
-msgid "There is not enough storage to upload this file"
-msgstr "There is not enough storage to upload this file"
-
-#: 
-msgid "File type is not allowed."
-msgstr "File type is not allowed."
-
-#: 
-msgid "Couldn't save uploaded file."
-msgstr "Couldn't save uploaded file."
-
-#: 
-msgid "Image is to small!"
-msgstr "Image is to small!"
-
-#: 
-msgid "Couldn't save uploaded file data."
-msgstr "Couldn't save uploaded file data."
-
-#: 
-msgid "Couldn't find the image!"
-msgstr "Couldn't find the image!"
-
-#: 
-msgid "Couldn't get file type!"
-msgstr "Couldn't get file type!"
-
-#: 
-msgid "Couldn't detect file extension!"
-msgstr "Couldn't detect file extension!"
-
-#: 
-msgid "Missing meta data"
-msgstr "Missing meta data"
-
-#: 
-msgid "Invalid meta data"
-msgstr "Invalid meta data"
-
-#: 
-msgid "Couldn't get the file"
-msgstr "Couldn't get the file"
-
-#: 
-msgid "Couldn't download the file"
-msgstr "Couldn't download the file"
-
-#: 
-msgid "The photo file \"%s\" does not exist on disk."
-msgstr "The photo file \"%s\" does not exist on disk."
-
-#: 
-msgid "The photo file \"%s\" is empty."
-msgstr "The photo file \"%s\" is empty."
-
-#: 
-msgid "The photo file \"%s\" is not a valid image."
-msgstr "The photo file \"%s\" is not a valid image."
-
-#: 
-msgid "The video \"%s\" is empty."
-msgstr "The video \"%s\" is empty."
-
-#: 
-msgid "Instagram only accepts photos that are between 320 and %d pixels wide. Your file \"%s\" is %d pixels wide."
-msgstr "Instagram only accepts photos that are between 320 and %d pixels wide. Your file \"%s\" is %d pixels wide."
-
-#: 
-msgid "Instagram only accepts videos that are between 480 and 720 pixels wide. Your file \"%s\" is %d pixels wide."
-msgstr "Instagram only accepts videos that are between 480 and 720 pixels wide. Your file \"%s\" is %d pixels wide."
-
-#: 
-msgid "Instagram only accepts story media with aspect ratios between %.3f and %.3f. Your file \"%s\" has a %.4f aspect ratio."
-msgstr "Instagram only accepts story media with aspect ratios between %.3f and %.3f. Your file \"%s\" has a %.4f aspect ratio."
-
-#: 
-msgid "Instagram only accepts media with aspect ratios between %.3f and %.3f. Your file \"%s\" has a %.4f aspect ratio."
-msgstr "Instagram only accepts media with aspect ratios between %.3f and %.3f. Your file \"%s\" has a %.4f aspect ratio."
-
-#: 
-msgid "The photo file \"%s\" is not a JPEG file."
-msgstr "The photo file \"%s\" is not a JPEG file."
-
-#: 
-msgid "Invalid usertags array. The value for key \"%s\" must be an array."
-msgstr "Invalid usertags array. The value for key \"%s\" must be an array."
-
-#: 
-msgid "Invalid user ID in usertags \"removed\" array."
-msgstr "Invalid user ID in usertags \"removed\" array."
-
-#: 
-msgid "Invalid user entry in usertags array."
-msgstr "Invalid user entry in usertags array."
-
-#: 
-msgid "Invalid caption for hashtag."
-msgstr "Invalid caption for hashtag."
-
-#: 
-msgid "Tag name \"%s\" does not exist in the caption text."
-msgstr "Tag name \"%s\" does not exist in the caption text."
-
-#: 
-msgid "Invalid key \"%s\" for hashtag."
-msgstr "Invalid key \"%s\" for hashtag."
-
-#: 
-msgid "Invalid value \"%s\" for hashtag \"%s\"."
-msgstr "Invalid value \"%s\" for hashtag \"%s\"."
-
-#: 
-msgid "\"%s\" is not a valid media type."
-msgstr "\"%s\" is not a valid media type."
-
-#: 
-msgid "Are you sure?"
-msgstr "Are you sure?"
-
-#: 
-msgid "It is not possible to get back removed data!"
-msgstr "It is not possible to get back removed data!"
-
-#: 
-msgid "Yes, Delete"
-msgstr "Yes, Delete"
-
-#: 
-msgid "Fill required fields."
-msgstr "Fill required fields."
-
-#: 
-msgid "Please select at least 2 media album post."
-msgstr "Please select at least 2 media album post."
-
-#: 
-msgid "Please select one media for story post."
-msgstr "Please select one media for story post."
-
-#: 
-msgid "Please select one media for post."
-msgstr "Please select one media for post."
-
-#: 
-msgid "Use the TAB key to insert emoji faster"
-msgstr "Use the TAB key to insert emoji faster"
-
-#: 
-msgid "Total Posts"
-msgstr "Total Posts"
-
-#: 
-msgid "Followers"
-msgstr "Followers"
-
-#: 
-msgid "Following"
-msgstr "Following"
-
-#: 
-msgid "Uploading..."
-msgstr "Uploading..."
-
-#: 
-msgid "Sunday"
-msgstr "Sunday"
-
-#: 
-msgid "Monday"
-msgstr "Monday"
-
-#: 
-msgid "Tuesday"
-msgstr "Tuesday"
-
-#: 
-msgid "Wednesday"
-msgstr "Wednesday"
-
-#: 
-msgid "Thursday"
-msgstr "Thursday"
-
-#: 
-msgid "Friday"
-msgstr "Friday"
-
-#: 
-msgid "Saturday"
-msgstr "Saturday"
-
-#: 
-msgid "Su"
-msgstr "Su"
-
-#: 
-msgid "Mo"
-msgstr "Mo"
-
-#: 
-msgid "Tu"
-msgstr "Tu"
-
-#: 
-msgid "We"
-msgstr "We"
-
-#: 
-msgid "Th"
-msgstr "Th"
-
-#: 
-msgid "Fr"
-msgstr "Fr"
-
-#: 
-msgid "Sa"
-msgstr "Sa"
-
-#: 
-msgid "January"
-msgstr "January"
-
-#: 
-msgid "February"
-msgstr "February"
-
-#: 
-msgid "March"
-msgstr "March"
-
-#: 
-msgid "April"
-msgstr "April"
-
-#: 
-msgid "June"
-msgstr "June"
-
-#: 
-msgid "July"
-msgstr "July"
-
-#: 
-msgid "August"
-msgstr "August"
-
-#: 
-msgid "September"
-msgstr "September"
-
-#: 
-msgid "October"
-msgstr "October"
-
-#: 
-msgid "November"
-msgstr "November"
-
-#: 
-msgid "December"
-msgstr "December"
-
-#: 
-msgid "Today"
-msgstr "Today"
-
-#: 
-msgid "Clear"
-msgstr "Clear"
-
-#: 
-msgid "Select files"
-msgstr "Select files"
-
-#: 
-msgid "Load more"
-msgstr "Load more"
-
-#: 
-msgid "View"
-msgstr "View"
-
-#: 
-msgid "Paste your link here..."
-msgstr "Paste your link here..."
-
-#: 
-msgid "Your media volume is empty. <br /> Drag some files here."
-msgstr "Your media volume is empty. <br /> Drag some files here."
-
-#: 
-msgid "Drop files here to upload"
-msgstr "Drop files here to upload"
-
-#: 
-msgid "This file and all uncompleted posts which this file is assigned to will be removed. This process cannot be undone. Do you want to proceed?"
-msgstr "This file and all uncompleted posts which this file is assigned to will be removed. This process cannot be undone. Do you want to proceed?"
-
-#: 
-msgid "There are so many files in upload queue. Please try again after current upload queue finishes."
-msgstr "There are so many files in upload queue. Please try again after current upload queue finishes."
 

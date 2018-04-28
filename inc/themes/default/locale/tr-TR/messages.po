@@ -20,7 +20,6 @@ msgstr "Özellikler"
 msgid "Prices"
 msgstr "Fiyatlar"
 
-#. %s is the first name of the users. Ex: Hi, John
 #: 
 msgid "Hi, %s"
 msgstr "Selam, %s"
@@ -33,7 +32,6 @@ msgstr "Oturum aç"
 msgid "Sign up"
 msgstr "Kaydol"
 
-#. br is user?
 #: 
 msgid "A Smarter way to <br> Auto Post on Instagram"
 msgstr "Instagram'da Otomatik gönderiler için daha akıllı bir yol"
@@ -50,7 +48,6 @@ msgstr "Başlayın"
 msgid "Free trial available"
 msgstr "Ücretsiz deneme sürümü mevcuttur"
 
-#. %s is the number of the days. Ex: 5 days free trial or 1 day free trial. Plural forms should be considered
 #: 
 msgid "%s day free trial"
 msgid_plural "%s days free trial"
@@ -105,7 +102,6 @@ msgstr "Aylık"
 msgid "Annual Price"
 msgstr "Yıllık fiyatlar"
 
-#. %s is the amount of saving. Ex: You save 5USD
 #: 
 msgid "You save %s"
 msgstr "Siz %s tasarruf etdiniz."
@@ -165,6 +161,10 @@ msgid "Not available"
 msgstr "Geçerli değil"
 
 #: 
+msgid "Modules"
+msgstr "Modules"
+
+#: 
 msgid "Spintax Support"
 msgstr "Spintax Yardım"
 
@@ -172,7 +172,6 @@ msgstr "Spintax Yardım"
 msgid "Storage"
 msgstr "Hafıza"
 
-#. İt needs to translate?
 #: 
 msgid "Copyright"
 msgstr "Copyright"
@@ -205,7 +204,6 @@ msgstr "Şifrenizi mi unuttunuz?"
 msgid "Sign in"
 msgstr "Giriş yap"
 
-#. What is the difference between password reset and reset password?
 #: 
 msgid "Password Reset"
 msgstr "Şifre sıfırlama"

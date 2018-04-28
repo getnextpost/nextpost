@@ -20,7 +20,6 @@ msgstr "Características"
 msgid "Prices"
 msgstr "Preços"
 
-#. %s is the first name of the users. Ex: Hi, John
 #: 
 msgid "Hi, %s"
 msgstr "Oi %s"
@@ -49,7 +48,6 @@ msgstr "Comece"
 msgid "Free trial available"
 msgstr "Avaliação gratuita disponível"
 
-#. %s is the number of the days. Ex: 5 days free trial or 1 day free trial. Plural forms should be considered
 #: 
 msgid "%s day free trial"
 msgid_plural "%s days free trial"
@@ -104,7 +102,6 @@ msgstr "por mês"
 msgid "Annual Price"
 msgstr "Preço anual"
 
-#. %s is the amount of saving. Ex: You save 5USD
 #: 
 msgid "You save %s"
 msgstr "Você economiza %s\n"
@@ -163,6 +160,10 @@ msgstr "Importar da nuvem"
 #: 
 msgid "Not available"
 msgstr "Não disponível"
+
+#: 
+msgid "Modules"
+msgstr "Modules"
 
 #: 
 msgid "Spintax Support"

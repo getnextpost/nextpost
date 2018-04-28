@@ -20,7 +20,6 @@ msgstr "Характеристика"
 msgid "Prices"
 msgstr "Цены"
 
-#. %s is the first name of the users. Ex: Hi, John
 #: 
 msgid "Hi, %s"
 msgstr "Привет, %s"
@@ -50,7 +49,6 @@ msgstr "Начать"
 msgid "Free trial available"
 msgstr "Доступна бесплатная пробная версия"
 
-#. %s is the number of the days. Ex: 5 days free trial or 1 day free trial. Plural forms should be considered
 #: 
 msgid "%s day free trial"
 msgid_plural "%s days free trial"
@@ -107,7 +105,6 @@ msgstr "помесячно"
 msgid "Annual Price"
 msgstr "Годовые цены"
 
-#. %s is the amount of saving. Ex: You save 5USD
 #: 
 msgid "You save %s"
 msgstr "Вы економили %s"
@@ -117,8 +114,8 @@ msgid "Only 1 account"
 msgid_plural "Up to %s accounts"
 msgstr[0] "Только один учетный запись"
 msgstr[1] "До %s учетных записей"
-msgstr[2] ""
-msgstr[3] ""
+msgstr[2] "Up to %s accounts"
+msgstr[3] "Up to %s accounts"
 
 #: 
 msgid "Unlimited accounts"
@@ -167,6 +164,10 @@ msgstr "Импорт доступен"
 #: 
 msgid "Not available"
 msgstr "Недоступен"
+
+#: 
+msgid "Modules"
+msgstr "Modules"
 
 #: 
 msgid "Spintax Support"
@@ -260,7 +261,6 @@ msgstr "Инструкции по сбросу пароля отправлены
 msgid "Signup"
 msgstr "Зарегистрироваться"
 
-#. <br> is user?
 #: 
 msgid "Sign up to <br> managing Instagram!"
 msgstr "Подпишитесь как <br> для управления Instagram!"

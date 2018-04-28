@@ -10,281 +10,285 @@ msgstr ""
 
 #: 
 msgid "About"
-msgstr ""
+msgstr "About"
 
 #: 
 msgid "Features"
-msgstr ""
+msgstr "Features"
 
 #: 
 msgid "Prices"
-msgstr ""
+msgstr "Prices"
 
 #: 
 msgid "Hi, %s"
-msgstr ""
+msgstr "Hi, %s"
 
 #: 
 msgid "Login"
-msgstr ""
+msgstr "Login"
 
 #: 
 msgid "Sign up"
-msgstr ""
+msgstr "Sign up"
 
 #: 
 msgid "A Smarter way to <br> Auto Post on Instagram"
-msgstr ""
+msgstr "A Smarter way to <br> Auto Post on Instagram"
 
 #: 
 msgid "Save time managing your Instagram accounts, publish and analyze all your posts in one panel."
-msgstr ""
+msgstr "Save time managing your Instagram accounts, publish and analyze all your posts in one panel."
 
 #: 
 msgid "Get started"
-msgstr ""
+msgstr "Get started"
 
 #: 
 msgid "Free trial available"
-msgstr ""
+msgstr "Free trial available"
 
 #: 
 msgid "%s day free trial"
 msgid_plural "%s days free trial"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s day free trial"
+msgstr[1] "%s days free trial"
 
 #: 
 msgid "Here is features for you"
-msgstr ""
+msgstr "Here is features for you"
 
 #: 
 msgid "Unique Design"
-msgstr ""
+msgstr "Unique Design"
 
 #: 
 msgid "Multi Accounts"
-msgstr ""
+msgstr "Multi Accounts"
 
 #: 
 msgid "Auto Post Content"
-msgstr ""
+msgstr "Auto Post Content"
 
 #: 
 msgid "Schedule Calendar"
-msgstr ""
+msgstr "Schedule Calendar"
 
 #: 
 msgid "Free Trial"
-msgstr ""
+msgstr "Free Trial"
 
 #: 
 msgid "Safe to use"
-msgstr ""
+msgstr "Safe to use"
 
 #: 
 msgid "Mobile Responsive"
-msgstr ""
+msgstr "Mobile Responsive"
 
 #: 
 msgid "Could Import"
-msgstr ""
+msgstr "Could Import"
 
 #: 
 msgid "Relevant prices for you"
-msgstr ""
+msgstr "Relevant prices for you"
 
 #: 
 msgid "per month"
-msgstr ""
+msgstr "per month"
 
 #: 
 msgid "Annual Price"
-msgstr ""
+msgstr "Annual Price"
 
 #: 
 msgid "You save %s"
-msgstr ""
+msgstr "You save %s"
 
 #: 
 msgid "Only 1 account"
 msgid_plural "Up to %s accounts"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Only 1 account"
+msgstr[1] "Up to %s accounts"
 
 #: 
 msgid "Unlimited accounts"
-msgstr ""
+msgstr "Unlimited accounts"
 
 #: 
 msgid "Zero accounts"
-msgstr ""
+msgstr "Zero accounts"
 
 #: 
 msgid "Post Types"
-msgstr ""
+msgstr "Post Types"
 
 #: 
 msgid "Photo"
-msgstr ""
+msgstr "Photo"
 
 #: 
 msgid "Video"
-msgstr ""
+msgstr "Video"
 
 #: 
 msgid "Story"
-msgstr ""
+msgstr "Story"
 
 #: 
 msgid "Photo+Video"
-msgstr ""
+msgstr "Photo+Video"
 
 #: 
 msgid "Photo only"
-msgstr ""
+msgstr "Photo only"
 
 #: 
 msgid "Video only"
-msgstr ""
+msgstr "Video only"
 
 #: 
 msgid "Album"
-msgstr ""
+msgstr "Album"
 
 #: 
 msgid "Cloud Import"
-msgstr ""
+msgstr "Cloud Import"
 
 #: 
 msgid "Not available"
-msgstr ""
+msgstr "Not available"
+
+#: 
+msgid "Modules"
+msgstr "Modules"
 
 #: 
 msgid "Spintax Support"
-msgstr ""
+msgstr "Spintax Support"
 
 #: 
 msgid "Storage"
-msgstr ""
+msgstr "Storage"
 
 #: 
 msgid "Copyright"
-msgstr ""
+msgstr "Copyright"
 
 #: 
 msgid "Login credentials didn't match!"
-msgstr ""
+msgstr "Login credentials didn't match!"
 
 #: 
 msgid "Login with Facebook"
-msgstr ""
+msgstr "Login with Facebook"
 
 #: 
 msgid "Email address"
-msgstr ""
+msgstr "Email address"
 
 #: 
 msgid "Password"
-msgstr ""
+msgstr "Password"
 
 #: 
 msgid "Remember me"
-msgstr ""
+msgstr "Remember me"
 
 #: 
 msgid "Forgot your password?"
-msgstr ""
+msgstr "Forgot your password?"
 
 #: 
 msgid "Sign in"
-msgstr ""
+msgstr "Sign in"
 
 #: 
 msgid "Password Reset"
-msgstr ""
+msgstr "Password Reset"
 
 #: 
 msgid "New Password"
-msgstr ""
+msgstr "New Password"
 
 #: 
 msgid "Password confirm"
-msgstr ""
+msgstr "Password confirm"
 
 #: 
 msgid "Reset Password"
-msgstr ""
+msgstr "Reset Password"
 
 #: 
 msgid "Success!"
-msgstr ""
+msgstr "Success!"
 
 #: 
 msgid "You've successfully reset your password!"
-msgstr ""
+msgstr "You've successfully reset your password!"
 
 #: 
 msgid "Password Recovery"
-msgstr ""
+msgstr "Password Recovery"
 
 #: 
 msgid "Your e-mail address"
-msgstr ""
+msgstr "Your e-mail address"
 
 #: 
 msgid "Submit"
-msgstr ""
+msgstr "Submit"
 
 #: 
 msgid "Enter your registration email address to receive password reset instructions."
-msgstr ""
+msgstr "Enter your registration email address to receive password reset instructions."
 
 #: 
 msgid "Email Sent!"
-msgstr ""
+msgstr "Email Sent!"
 
 #: 
 msgid "Password reset instruction sent to your email address."
-msgstr ""
+msgstr "Password reset instruction sent to your email address."
 
 #: 
 msgid "Signup"
-msgstr ""
+msgstr "Signup"
 
 #: 
 msgid "Sign up to <br> managing Instagram!"
-msgstr ""
+msgstr "Sign up to <br> managing Instagram!"
 
 #: 
 msgid "Firstname"
-msgstr ""
+msgstr "Firstname"
 
 #: 
 msgid "Lastname"
-msgstr ""
+msgstr "Lastname"
 
 #: 
 msgid "Email"
-msgstr ""
+msgstr "Email"
 
 #: 
 msgid "Confirm password"
-msgstr ""
+msgstr "Confirm password"
 
 #: 
 msgid "Select your timezone"
-msgstr ""
+msgstr "Select your timezone"
 
 #: 
 msgid "Get Started"
-msgstr ""
+msgstr "Get Started"
 
 #: 
 msgid "By creating an acount you agree to our terms of service."
-msgstr ""
+msgstr "By creating an acount you agree to our terms of service."
 
 #: 
 msgid "Already have an account?"
-msgstr ""
+msgstr "Already have an account?"
 
