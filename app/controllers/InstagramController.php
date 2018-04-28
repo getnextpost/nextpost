@@ -382,21 +382,8 @@ class InstagramController extends Controller
             }
         } catch (Exception $e) {
             $msg = $e->getMessage();
-
-            // Extract full file path from exception messages
-            // Found in configuration and validation error messages
-            preg_match('/"[^"]+"/', $msg, $matches);
-            if ($matches && strpos($matches[0], ROOTPATH) !== false) {
-                $invalid_file_path = $matches[0];
-                $invalid_file_url = str_replace(ROOTPATH, APPURL, $invalid_file_path);
-                $invalid_file_name = basename($invalid_file_path, '"');
-
-                $human_readable_file_name = explode("-", $invalid_file_name, 2);
-                $human_readable_file_name = $human_readable_file_name[0];
-
-                $msg = preg_replace('/"[^"]+"/', "<a href=".$invalid_file_url." target='_blank' class='file-link' data-file='".$invalid_file_name."'>".$human_readable_file_name."</a>", $msg);
-            }
-
+            $msg = explode(":", $msg, 2);
+            $msg = isset($msg[1]) ? $msg[1] : $msg[0];
             $Post->set("data", $msg)
                  ->update();
 
