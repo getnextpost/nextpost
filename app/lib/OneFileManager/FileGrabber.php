@@ -236,7 +236,7 @@ class FileGrabber
         if (is_array($mime)) {
             $mime = array_pop($mime);
         }
-        $ext = Common::mimeToExt($mime);
+        $ext = trim(Common::mimeToExt($mime), ".");
 
         try {
             $this->console->validateFileExt($ext);
