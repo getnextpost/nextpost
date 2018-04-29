@@ -69,17 +69,15 @@ class InstagramController extends Controller
                 \InstagramAPI\Instagram::$sendLoginFlow = false;
             }
             $Instagram->login($Account->get("username"), $password);
-        } catch (\Exception $e) {
+        } catch (InstagramAPI\Exception\InstagramException $e) {
             // Couldn't login to Instagram account
             $msg = $e->getMessage();
-            if (stripos($msg, "Login required") !== false ||
-                stripos($msg, "Challenge required") !== false) {
-                $Account->set("login_required", 1)->update();
-                throw new Exception(__("Re-login required for %s", $Account->get("username")));
-            } else {
-                // Re-throw the error
-                throw $e;
-            }
+            $msg = explode(":", $msg, 2);
+            $msg = isset($msg[1]) ? $msg[1] : $msg[0];
+            $Account->set("login_required", 1)->update();
+            throw new \Exception($msg);
+        } catch (\Exception $e) {
+            throw $e;
         }
 
         // Logged in successfully
