@@ -136,7 +136,7 @@ class Process implements \IteratorAggregate
      *
      * @throws RuntimeException When proc_open is not installed
      */
-    public function __construct($commandline, string $cwd = null, array $env = null, $input = null, ?float $timeout = 60)
+    public function __construct($commandline, /*string*/ $cwd = null, /*array*/ $env = null, $input = null, /*?float*/ $timeout = 60)
     {
         if (!function_exists('proc_open')) {
             throw new RuntimeException('The Process class relies on proc_open, which is not available on your PHP installation.');
@@ -194,7 +194,7 @@ class Process implements \IteratorAggregate
      *
      * @final
      */
-    public function run(callable $callback = null, array $env = array()): int
+    public function run(/*callable*/ $callback = null, /*array*/ $env = array())/*: int*/
     {
         $this->start($callback, $env);
 
@@ -216,7 +216,7 @@ class Process implements \IteratorAggregate
      *
      * @final
      */
-    public function mustRun(callable $callback = null, array $env = array())
+    public function mustRun(/*callable*/ $callback = null, /*array*/ $env = array())
     {
         if (0 !== $this->run($callback, $env)) {
             throw new ProcessFailedException($this);
@@ -245,7 +245,7 @@ class Process implements \IteratorAggregate
      * @throws RuntimeException When process is already running
      * @throws LogicException   In case a callback is provided and output has been disabled
      */
-    public function start(callable $callback = null, array $env = array())
+    public function start(/*callable*/ $callback = null, /*array*/ $env = array())
     {
         if ($this->isRunning()) {
             throw new RuntimeException('Process is already running');
@@ -337,7 +337,7 @@ class Process implements \IteratorAggregate
      *
      * @final
      */
-    public function restart(callable $callback = null, array $env = array())
+    public function restart(/*callable*/ $callback = null, /*array*/ $env = array())
     {
         if ($this->isRunning()) {
             throw new RuntimeException('Process is already running');
@@ -364,7 +364,7 @@ class Process implements \IteratorAggregate
      * @throws RuntimeException When process stopped after receiving signal
      * @throws LogicException   When process is not yet started
      */
-    public function wait(callable $callback = null)
+    public function wait(/*callable*/ $callback = null)
     {
         $this->requireProcessIsStarted(__FUNCTION__);
 
@@ -852,7 +852,7 @@ class Process implements \IteratorAggregate
      *
      * @internal
      */
-    public function addOutput(string $line)
+    public function addOutput(/*string*/ $line)
     {
         $this->lastOutputTime = microtime(true);
 
@@ -866,7 +866,7 @@ class Process implements \IteratorAggregate
      *
      * @internal
      */
-    public function addErrorOutput(string $line)
+    public function addErrorOutput(/*string*/ $line)
     {
         $this->lastOutputTime = microtime(true);
 
@@ -1080,7 +1080,7 @@ class Process implements \IteratorAggregate
      *
      * @return self The current Process instance
      */
-    public function setEnv(array $env)
+    public function setEnv(/*array*/ $env)
     {
         // Process can not handle env values that are arrays
         $env = array_filter($env, function ($value) {
@@ -1190,7 +1190,7 @@ class Process implements \IteratorAggregate
     /**
      * Creates the descriptors needed by the proc_open.
      */
-    private function getDescriptors(): array
+    private function getDescriptors()/*: array*/
     {
         if ($this->input instanceof \Iterator) {
             $this->input->rewind();
@@ -1214,7 +1214,7 @@ class Process implements \IteratorAggregate
      *
      * @return \Closure A PHP closure
      */
-    protected function buildCallback(callable $callback = null)
+    protected function buildCallback(/*callable*/ $callback = null)
     {
         if ($this->outputDisabled) {
             return function ($type, $data) use ($callback) {
@@ -1293,7 +1293,7 @@ class Process implements \IteratorAggregate
      *
      * @throws LogicException in case output has been disabled or process is not started
      */
-    private function readPipesForOutput(string $caller, bool $blocking = false)
+    private function readPipesForOutput(/*string*/ $caller, /*bool*/ $blocking = false)
     {
         if ($this->outputDisabled) {
             throw new LogicException('Output has been disabled.');
@@ -1309,7 +1309,7 @@ class Process implements \IteratorAggregate
      *
      * @throws InvalidArgumentException if the given timeout is a negative number
      */
-    private function validateTimeout(?float $timeout): ?float
+    private function validateTimeout(/*?float*/ $timeout)/*: ?float*/
     {
         $timeout = (float) $timeout;
 
@@ -1328,7 +1328,7 @@ class Process implements \IteratorAggregate
      * @param bool $blocking Whether to use blocking calls or not
      * @param bool $close    Whether to close file handles or not
      */
-    private function readPipes(bool $blocking, bool $close)
+    private function readPipes(/*bool*/ $blocking, /*bool*/ $close)
     {
         $result = $this->processPipes->readAndWrite($blocking, $close);
 
@@ -1347,7 +1347,7 @@ class Process implements \IteratorAggregate
      *
      * @return int The exitcode
      */
-    private function close(): int
+    private function close()/*: int*/
     {
         $this->processPipes->close();
         if (is_resource($this->process)) {
@@ -1405,7 +1405,7 @@ class Process implements \IteratorAggregate
      * @throws RuntimeException In case --enable-sigchild is activated and the process can't be killed
      * @throws RuntimeException In case of failure
      */
-    private function doSignal(int $signal, bool $throwException): bool
+    private function doSignal(/*int*/ $signal, /*bool*/ $throwException)/*: bool*/
     {
         if (null === $pid = $this->getPid()) {
             if ($throwException) {
@@ -1449,7 +1449,7 @@ class Process implements \IteratorAggregate
         return true;
     }
 
-    private function prepareWindowsCommandLine(string $cmd, array &$env)
+    private function prepareWindowsCommandLine(/*string*/ $cmd, /*array*/ &$env)
     {
         $uid = uniqid('', true);
         $varCount = 0;
@@ -1500,7 +1500,7 @@ class Process implements \IteratorAggregate
      *
      * @throws LogicException if the process has not run
      */
-    private function requireProcessIsStarted(string $functionName)
+    private function requireProcessIsStarted(/*string*/ $functionName)
     {
         if (!$this->isStarted()) {
             throw new LogicException(sprintf('Process must be started before calling %s.', $functionName));
@@ -1512,7 +1512,7 @@ class Process implements \IteratorAggregate
      *
      * @throws LogicException if the process is not yet terminated
      */
-    private function requireProcessIsTerminated(string $functionName)
+    private function requireProcessIsTerminated(/*string*/ $functionName)
     {
         if (!$this->isTerminated()) {
             throw new LogicException(sprintf('Process must be terminated before calling %s.', $functionName));
@@ -1522,7 +1522,7 @@ class Process implements \IteratorAggregate
     /**
      * Escapes a string to be used as a shell argument.
      */
-    private function escapeArgument(string $argument): string
+    private function escapeArgument(/*string*/ $argument)/*: string*/
     {
         if ('\\' !== DIRECTORY_SEPARATOR) {
             return "'".str_replace("'", "'\\''", $argument)."'";

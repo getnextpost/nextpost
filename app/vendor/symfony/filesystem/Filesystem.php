@@ -540,7 +540,7 @@ class Filesystem
      *
      * @throws IOException When file type is unknown
      */
-    public function mirror($originDir, $targetDir, \Traversable $iterator = null, $options = array())
+    public function mirror($originDir, $targetDir, /*\Traversable*/ $iterator = null, $options = array())
     {
         $targetDir = rtrim($targetDir, '/\\');
         $originDir = rtrim($originDir, '/\\');
@@ -729,7 +729,7 @@ class Filesystem
         }
     }
 
-    private function toIterable($files): iterable
+    private function toIterable($files)/*: iterable*/
     {
         return is_array($files) || $files instanceof \Traversable ? $files : array($files);
     }
@@ -737,7 +737,7 @@ class Filesystem
     /**
      * Gets a 2-tuple of scheme (may be null) and hierarchical part of a filename (e.g. file:///tmp -> array(file, tmp)).
      */
-    private function getSchemeAndHierarchy(string $filename): array
+    private function getSchemeAndHierarchy(/*string*/ $filename)/*: array*/
     {
         $components = explode('://', $filename, 2);
 

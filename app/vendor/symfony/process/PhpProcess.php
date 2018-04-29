@@ -30,7 +30,7 @@ class PhpProcess extends Process
      * @param array|null  $env     The environment variables or null to use the same environment as the current PHP process
      * @param int         $timeout The timeout in seconds
      */
-    public function __construct(string $script, string $cwd = null, array $env = null, int $timeout = 60)
+    public function __construct(/*string*/ $script, /*string*/ $cwd = null, /*array*/ $env = null, /*int*/ $timeout = 60)
     {
         $executableFinder = new PhpExecutableFinder();
         if (false === $php = $executableFinder->find(false)) {
@@ -60,7 +60,7 @@ class PhpProcess extends Process
     /**
      * {@inheritdoc}
      */
-    public function start(callable $callback = null, array $env = array())
+    public function start(/*callable*/ $callback = null, /*array*/ $env = array())
     {
         if (null === $this->getCommandLine()) {
             throw new RuntimeException('Unable to find the PHP executable.');
