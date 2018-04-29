@@ -1,7 +1,5 @@
         <form action="install.php" id="controls" class="step">
-            <div class="form-errors color-red">
-                
-            </div>
+            <div class="form-errors color-red"></div>
 
             <div class="inner-wrapper">
                 <div class="subsection">
@@ -40,6 +38,7 @@
                                 <option value="">No, do clean install</option>
                                 <option value="1.0">Yes, upgrade from version 1.0</option>
                                 <option value="2.0">Yes, upgrade from version 2.0</option>
+                                <option value="3.0">Yes, upgrade from version 3.0 or 3.0.X</option>
                             </select>
                         </div>
                     </div>
@@ -167,14 +166,13 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
-                <div class="gotonext mt-40">
-                    <div class="clearfix">
-                        <div class="col s12 m6 offset-m3 m-last l4 offset-l4 l-last">
-                            <input type="submit" value="Finish Installation" class="oval fluid button">
-                        </div>
+            <div class="gotonext mt-40">
+                <div class="clearfix">
+                    <div class="col s12 m6 offset-m3 m-last l4 offset-l4 l-last">
+                        <input type="submit" value="Finish Installation" class="oval fluid button">
                     </div>
                 </div>
+            </div>
         </form>
