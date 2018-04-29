@@ -28,3 +28,4 @@ define("TABLE_CAPTIONS", "captions");
 define("TABLE_PROXIES", "proxies");
 
 define("TABLE_PLUGINS", "plugins");
+define("TABLE_THEMES", "themes");
