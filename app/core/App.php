@@ -274,7 +274,8 @@ class App
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
             "u" => APPURL,
-            "l" => $l]));
+            "l" => $l,
+            "v" => APP_VERSION]));
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         $r = curl_exec ($ch);
         curl_close ($ch);
