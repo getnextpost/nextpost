@@ -103,7 +103,7 @@ class AccountController extends Controller
         }
 
         // Check username syntax
-        if (!preg_match("/^([a-z0-9_]+[a-z0-9\.]){1,30}$/", $username)) {
+        if (!preg_match("/^([a-z0-9_][a-z0-9_\.]{1,28}[a-z0-9_])$/", $username)) {
             $this->resp->msg = __("Please include a valid username.");
             $this->jsonecho();
         }
