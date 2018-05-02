@@ -534,7 +534,7 @@ class AccountController extends Controller
         }
 
         if ($resp->status != "ok") {
-            $msg = empty($resp->challenge->errors) 
+            $msg = empty($resp->challenge->errors[0]) 
                  ? __("Couldn't verify the security code.") ." ". 
                    __("Please try again some time later.") 
                  : $resp->challenge->errors[0];
@@ -599,10 +599,12 @@ class AccountController extends Controller
         } catch (InstagramAPI\Exception\CheckpointRequiredException $e) {
             $this->resp->msg = __("Sorry, we couldn't add this account at the moment.") ." "
                              . __("Please try again some time later.");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\ChallengeRequiredException $e) {
-            $this->resp->result = 2;
-            $this->resp->msg = __("Please goto <a href='http://instagram.com' target='_blank'>instagram.com</a> and pass challenge!");
+            $this->resp->msg = __("Sorry, we couldn't add this account at the moment.") ." "
+                             . __("Please try again some time later.");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\AccountDisabledException $e) {
             $this->resp->msg = __(
@@ -678,12 +680,9 @@ class AccountController extends Controller
         $Checkpoint = new \Checkpoint(false, $proxy, $cookies_dir);
         $Checkpoint->doFirstStep();
         $chk_login_resp = $Checkpoint->login($username, $password);
-        $this->resp->checkpoint_url = $chk_login_resp->checkpoint_url;
-        $this->resp->chk_login_resp = $chk_login_resp;
 
         if (isset($chk_login_resp->checkpoint_url)) {
             $chk_choice_resp = $Checkpoint->selectChoice(\Checkpoint::EMAIL);
-            $this->resp->chk_choice_resp = $chk_choice_resp;
 
             if (isset($chk_choice_resp->status) && $chk_choice_resp->status == "ok") {
                 // Checkpoint URL found

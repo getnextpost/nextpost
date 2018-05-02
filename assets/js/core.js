@@ -1335,6 +1335,26 @@ NextPost.Account = function()
 
             $form.find(":input[name='password']").val("");
             $form.find(".js-login").removeClass("none");
+            $form.find(".js-login :input").prop("disabled", false);
+
+            return;
+        }
+
+        if (xhr.responseJSON.hasOwnProperty("login_failed") &&
+            xhr.responseJSON.login_failed) {
+            // Unable to login
+            $form.find(".js-checkpoint, .js-2fa").addClass("none");
+
+            $form.find(":input[name='password']").val("");
+            $form.find(".js-login").removeClass("none");
+            $form.find(".js-login :input").prop("disabled", false);
+
+            // Clear timeout for form result timer
+            if (__form_result_timer) {
+                clearTimeout(__form_result_timer);
+            }
+
+            return;
         }
 
         verification_type = false;

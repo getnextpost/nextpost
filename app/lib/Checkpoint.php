@@ -156,7 +156,7 @@ class Checkpoint
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $this->ssl);
         if ($this->proxy !== null) {
             $proxyData = explode('@', $this->proxy);
-            if (count($proxyData > 1)) {
+            if (count($proxyData) > 1) {
                 curl_setopt($ch, CURLOPT_PROXYUSERPWD, $proxyData[0]);
 
                 $ipport = explode(':', $proxyData[1]);
