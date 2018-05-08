@@ -11,6 +11,7 @@ class RenewController extends Controller
     {
         $AuthUser = $this->getVariable("AuthUser");
         $Route = $this->getVariable("Route");
+        $EmailSettings = \Controller::model("GeneralData", "email-settings");
         
         if (!$AuthUser) {
             header("Location: ".APPURL."/login");
