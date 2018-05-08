@@ -201,7 +201,7 @@
 
                             <div class="col s12 m6 m-last l4">
                                 <section class="section">
-                                    <div class="section-header clearfix hide-on-small-only">
+                                    <div class="section-header clearfix">
                                         <h2 class="section-title"><?= __($Post->isAvailable() ? 'Edit Post' : 'New Post') ?></h2>
 
                                         <div class="section-actions">
