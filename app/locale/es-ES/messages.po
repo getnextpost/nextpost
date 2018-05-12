@@ -615,6 +615,10 @@ msgid "April"
 msgstr "April"
 
 #: 
+msgid "May"
+msgstr "May"
+
+#: 
 msgid "June"
 msgstr "June"
 
