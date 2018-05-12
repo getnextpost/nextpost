@@ -1,5 +1,5 @@
 {
-    "name": "php-ffmpeg/binary-driver",
+    "name": "alchemy/binary-driver",
     "type": "library",
     "description": "A set of tools to build binary drivers",
     "keywords": ["binary", "driver"],
@@ -18,12 +18,6 @@
             "name": "Phraseanet Team",
             "email": "info@alchemy.fr",
             "homepage": "http://www.phraseanet.com/"
-        },
-        {
-            "name": "Jens Hausdorf",
-            "email": "hello@jens-hausdorf.de",
-            "homepage": "https://jens-hausdorf.de",
-            "role": "Maintainer"
         }
     ],
     "require": {
@@ -31,7 +25,7 @@
         "evenement/evenement" : "^2.0|^1.0",
         "monolog/monolog"     : "^1.3",
         "psr/log"             : "^1.0",
-        "symfony/process"     : "^2.3|^3.0|^4.0"
+        "symfony/process"     : "^2.0|^3.0"
     },
     "require-dev": {
         "phpunit/phpunit"     : "^4.0|^5.0"
@@ -40,9 +34,5 @@
         "psr-0": {
             "Alchemy": "src"
         }
-    },
-
-    "replace": {
-        "alchemy/binary-driver": "1.6.0"
     }
 }
