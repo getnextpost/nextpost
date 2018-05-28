@@ -18,6 +18,7 @@ class Stripe extends AbstractGateway
     {
         $this->integrations = \Controller::model("GeneralData", "integrations");
         \Stripe\Stripe::setApiKey($this->integrations->get("data.stripe.secret_key"));
+        \Stripe\Stripe::setApiVersion("2018-05-21");
     }
 
 
@@ -176,9 +177,11 @@ class Stripe extends AbstractGateway
                     "id" => $plan_id,
                     "amount" => $iszdc ? round($Order->get("total")) : $Order->get("total") * 100,
                     "interval" => $Order->get("data.plan") == "annual" ? "year" : "month",
-                    "name" => $Order->get("data.package.title")
-                            . " - " 
-                            . ($Order->get("data.plan") == "annual" ? "Annual" : "Monthly"),
+                    "product" => [
+                        "name" => $Order->get("data.package.title")
+                                . " - " 
+                                . ($Order->get("data.plan") == "annual" ? "Annual" : "Monthly")
+                    ],
                     "currency" => $Order->get("currency")
                 ]);
             } catch (\Exception $e) {
@@ -407,7 +410,7 @@ class Stripe extends AbstractGateway
                 return $subscription;
             }
         } catch (\Exception $e) {
-            return $e->getMessage();
+            throw $e;
         }
 
         return null;
