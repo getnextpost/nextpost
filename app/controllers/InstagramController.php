@@ -361,8 +361,8 @@ class InstagramController extends Controller
                         $temp_files_handlers[] = new \InstagramAPI\Media\Photo\InstagramPhoto($file_path, [
                             "targetFeed" => \InstagramAPI\Constants::FEED_TIMELINE_ALBUM,
                             "operation" => \InstagramAPI\Media\InstagramMedia::CROP,
-                            "minAspectRatio" => 1,
-                            "maxAspectRatio" => 1
+                            "minAspectRatio" => 1.0,
+                            "maxAspectRatio" => 1.0
                         ]);
                         $file_path = $temp_files_handlers[count($temp_files_handlers) - 1]->getFile();
                     }
