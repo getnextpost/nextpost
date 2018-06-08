@@ -29,9 +29,9 @@
             $TopBar = new stdClass;
             $TopBar->title = __("Calendar");
             if ($viewtype == "day") {
-                $date = new DateTime(
+                $date = new \Moment\Moment(
                     $year . "-" . $month . "-" . $day . " 00:00:00", 
-                    new DateTimeZone($AuthUser->get("preferences.timezone")));
+                    $AuthUser->get("preferences.timezone"));
                 $TopBar->subtitle = $date->format($AuthUser->get("preferences.dateformat"));
             }
             $TopBar->btn = false;

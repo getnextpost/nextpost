@@ -32,7 +32,7 @@
 
                     <div class="month">
                         <a class="sli sli-arrow-left nav left" href="<?= APPURL . "/calendar/" . ($prevmonth == "12" ? $year - 1 : $year) . "/" . $prevmonth . ($ActiveAccount->isAvailable() ? "?account=".$ActiveAccount->get("id") : ""); ?>" ></a>
-                        <?= $date->format("F") ?>
+                        <?= __($date->format("F")) ?>
                         <a class="sli sli-arrow-right nav right" href="<?= APPURL . "/calendar/" . ($nextmonth == "01" ? $year + 1 : $year) . "/" . $nextmonth . ($ActiveAccount->isAvailable() ? "?account=".$ActiveAccount->get("id") : ""); ?>" ></a>
                     </div>
 
