@@ -54,8 +54,7 @@ class MomentLocale
 
         if (file_exists($pathFile) === false)
         {
-            self::$locale = "en_GB";
-            //throw new MomentException('Locale does not exist: ' . $pathFile);
+            self::setLocale("en_GB");
         } else {
             self::$localeContent = require $pathFile;
         }
