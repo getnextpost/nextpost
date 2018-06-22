@@ -35,6 +35,7 @@
                     <li class="<?= $page == "paypal" ? "active" : "" ?>"><a href="<?= APPURL."/settings/paypal" ?>"><?= __("PayPal Integration") ?></a></li>
                     <li class="<?= $page == "stripe" ? "active" : "" ?>"><a href="<?= APPURL."/settings/stripe" ?>"><?= __("Stripe Integration") ?></a></li>
                     <li class="<?= $page == "facebook" ? "active" : "" ?>"><a href="<?= APPURL."/settings/facebook" ?>"><?= __("Facebook Login") ?></a></li>
+                    <li class="<?= $page == "recaptcha" ? "active" : "" ?>"><a href="<?= APPURL."/settings/recaptcha" ?>"><?= __("ReCaptcha") ?></a></li>
                 </ul>
             </div>
         </div>

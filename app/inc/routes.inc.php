@@ -73,7 +73,7 @@ App::addRoute("GET|POST", "/captions/[i:id]/?", "Caption");
 // Settings
 $settings_pages = [
   "site", "logotype", "other", "experimental",
-  "google-analytics", "google-drive", "dropbox", "onedrive", "paypal", "stripe", "facebook",
+  "google-analytics", "google-drive", "dropbox", "onedrive", "paypal", "stripe", "facebook", "recaptcha",
   "proxy",
 
   "notifications", "smtp"

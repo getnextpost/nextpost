@@ -13,6 +13,10 @@
         <link rel="icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
         <link rel="shortcut icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
 
+        <?php if ($recaptcha_enabled): ?>
+            <script src="https://www.google.com/recaptcha/api.js?hl=<?= active_lang("shortcode") ?>" async defer></script>
+        <?php endif ?>
+
         <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/plugins.css?v=".VERSION ?>">
         <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/core.css?v=".VERSION ?>">
 
@@ -100,6 +104,15 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
+
+                <?php if ($recaptcha_enabled): ?>
+                    <div class="mb-40 recaptcha">
+                        <div class="g-recaptcha" 
+                             data-sitekey="<?= htmlchars(get_option("np_recaptcha_site_key")) ?>"></div>
+
+                        <div class="recaptcha-error"></div>
+                    </div>
+                <?php endif ?>
 
                 <div>
                     <input class="fluid button button--oval" type="submit" value="<?= __("Get Started") ?>">

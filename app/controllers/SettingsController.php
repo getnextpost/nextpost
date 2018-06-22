@@ -593,4 +593,25 @@ class SettingsController extends Controller
 
         return $this;
     }
+
+
+    /**
+     * Save recaptcha settings
+     * @return [self] 
+     */
+    private function saveRecaptcha()
+    {
+        // Save the site key and secret key
+        save_option("np_recaptcha_site_key", Input::post("site-key"));
+        save_option("np_recaptcha_secret_key", Input::post("secret-key"));
+
+        // Toggle recaptcha verification option in the signup page
+        save_option("np_signup_recaptcha_verification", (bool)Input::post("signup-recaptcha-verification") ? 1 : 0);
+
+        $this->resp->result = 1;
+        $this->resp->msg = __("Changes saved!");
+        $this->jsonecho();
+
+        return $this;
+    }
 }
