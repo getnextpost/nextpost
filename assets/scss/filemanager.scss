@@ -320,6 +320,8 @@ textarea.input{
     }
 
     .progress {
+        position: relative;
+
         .bar {
             position: relative;
             height: 20px;
@@ -343,6 +345,22 @@ textarea.input{
             line-height: 20px;
 
             span { font-weight: 500; }
+        }
+
+        .clear-storage {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+
+            color: inherit;
+
+            font-size: 12px;
+            line-height: 20px;
+
+            &:hover {
+                color: $color-primary;
+                text-decoration: underline;
+            }
         }
     }
 

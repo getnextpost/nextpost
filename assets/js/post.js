@@ -507,6 +507,11 @@ NextPost.Post = function()
         }
     });
 
+    filemanager.setOption("onInfoboxHide", function($file) {
+        $page.find(".js-fm-infobox").removeClass("active");
+    });
+
+
 
     // Sortable mini preview items
     $mini_preview.find(".items").sortable({

@@ -78,6 +78,8 @@
             remainingStorage: '<?= js_str_format(__("Remaining storage")) ?>',
             maxUploadSize: '<?= js_str_format(__("Max. file size to upload")) ?>',
             unlimitedStorage: '<?= js_str_format(__("Unlimited storage")) ?>',
+            clearStorage: '<?= js_str_format(__("Clear storage")) ?>',
+            clearStorageConfirm: '<?= js_str_format(__("Do you really want to remove all of your files? Your scheduled posts will not be published. This action not be undone.")) ?>',
         };
     }
 </script>

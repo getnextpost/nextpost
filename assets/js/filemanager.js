@@ -84,6 +84,10 @@
             // Will be fired after bulk remove
             onBulkRemove: function(ids) {},
 
+            // Will be fired after sending the cmd successfull 
+            // (not waiting for response)
+            onClearStorage: function() {},
+
             // Will be fired when any file in upload queue
             // has been uploaded successfully
             // $file: jQuery ref. to new added file
@@ -431,6 +435,7 @@
             if (_validateSettings()) {
                 _notifications();
                 _deleteSelection();
+                _clearStorage();
                 _contextMenu();
                 _getInitialData();
                 _deviceBrowser();
@@ -503,6 +508,7 @@
             $infobox.append("<div class='progress'></div>");
                 $infobox.find(".progress").append("<div class='bar'><div class='used'></div></div>");
                 $infobox.find(".progress").append("<div class='label'></div>");
+                $infobox.find(".progress").append("<a href='javascript:void(0)' class='clear-storage'>"+__("clearStorage")+"</a>");
             $infobox.append("<div class='details'></div>");
                 $infobox.find(".details").append(
                     "<div>" +
@@ -579,6 +585,38 @@
                 var ids = Object.keys(plugin.getSelection());
                 plugin.bulkRemove(ids);
             })
+        }
+
+
+        var _clearStorage = function()
+        {
+            $element.on("click", ".clear-storage", function() {
+                if (!confirm(__("clearStorageConfirm"))) {
+                    return false;
+                }
+
+                $element.addClass('onprogress');
+
+                var data = {};
+                    data.cmd = "clearStorage";
+                _get(data, function(respdata, resp) {
+                    $files.find(".ofm-file").stop(true).fadeOut(200, function() {
+                        $(this).remove();
+                        plugin.checkNoFiles();
+                    });
+                    
+                    $loadmore.removeClass('onprogress').addClass('none');
+                    plugin.showInfobox();
+
+                    $element.removeClass('onprogress');
+                });
+
+                if (typeof plugin.settings.onClearStorage === "function") {
+                    plugin.settings.onClearStorage();
+                }
+
+                return plugin;
+            });
         }
 
 
@@ -1174,6 +1212,7 @@
         plugin.openUrlForm = function()
         {
             if (!$element.hasClass('url-form-open')) {
+                plugin.hideInfobox();
                 $element.addClass('url-form-open').removeClass('notification-open');
 
                 $url_form.find(".ofm-input").trigger("focus");
@@ -1397,6 +1436,12 @@
                 $infobox.find(".ofm-infobox-total-files").text(respdata.total_files);
                 $infobox.find(".ofm-infobox-max-upload-size").text(respdata.max_file_size_readable);
 
+                if (respdata.total_files > 0 || respdata.used_storage > 0) {
+                    $infobox.find(".clear-storage").show();
+                } else {
+                    $infobox.find(".clear-storage").hide();
+                }
+
                 $element.removeClass('onprogress');
                 $element.addClass('infobox-open');
 
@@ -1484,7 +1529,9 @@
         xfiles: "{count} files",
         remainingStorage: "Remaining storage",
         maxUploadSize: "Max. file size to upload",
-        unlimitedStorage: "Unlimited storage"
+        unlimitedStorage: "Unlimited storage",
+        clearStorage: "Clear storage",
+        clearStorageConfirm: "Do you really want to remove all of your files? Your scheduled posts will not be published. This action not be undone."
     };
 })(jQuery);
 

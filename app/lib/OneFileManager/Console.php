@@ -73,7 +73,7 @@ class Console
     {
         $params = [];
 
-        $clausess_sql = "";
+        $clauses_sql = "";
 
         if ($clauses || $raw_clauses) {
             $sql_arr = [];
@@ -368,6 +368,10 @@ class Console
     }
 
 
+    /**
+     * Bulk remove files with an array of the file IDs
+     * @return void 
+     */
     public function bulkRemove()
     {
         $input = $this->getInputData();
@@ -417,6 +421,33 @@ class Console
             }
         }
 
+
+        $this->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
+        $this->outdata->used_storage_size = $this->getUsedStorageSize();
+        
+        return Common::success($this->outdata);
+    }
+
+
+    /**
+     * Remove all files from the storage
+     * @return void 
+     */
+    public function clearStorage()
+    {
+        $input = $this->getInputData();
+
+        // Clear database
+        // Author has been set during the configuration, so this is secure.
+        $sql = "DELETE FROM ".$this->connector->getOption("table_name")." {clauses_sql}";
+        $stmt = $this->runsql($sql, $this->clauses, null);
+
+        // Remove actual files
+        // Remove the folder with content and re-create an empty directory
+        delete($this->manager->getOption("path"));
+        if (!file_exists($this->manager->getOption("path"))) {
+            mkdir($this->manager->getOption("path"));
+        }
 
         $this->outdata->max_storage_size = $this->manager->getOption("max_storage_size");
         $this->outdata->used_storage_size = $this->getUsedStorageSize();
