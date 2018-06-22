@@ -83,7 +83,7 @@ class SignupController extends Controller
 
 
         // Check recaptcha
-        if ($recaptcha_enabled) {
+        if ($recaptcha_enabled && Input::post("recaptcha")) {
             if (empty($errors)) {
                 if (!Input::post("g-recaptcha-response")) {
                     $errors[] = __("Please verify the reCaptcha.");

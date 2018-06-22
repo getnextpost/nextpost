@@ -106,6 +106,8 @@
                 </div>
 
                 <?php if ($recaptcha_enabled): ?>
+                    <input type="hidden" name="recaptcha" value="1">
+                    
                     <div class="mb-40 recaptcha">
                         <div class="g-recaptcha" 
                              data-sitekey="<?= htmlchars(get_option("np_recaptcha_site_key")) ?>"></div>
