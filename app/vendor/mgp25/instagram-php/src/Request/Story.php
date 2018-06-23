@@ -72,6 +72,7 @@ class Story extends RequestCollection
     {
         return $this->ig->request('feed/reels_tray/')
             ->setSignedPost(false)
+            ->addPost('supported_capabilities_new', json_encode(Constants::SUPPORTED_CAPABILITIES))
             ->addPost('_uuid', $this->ig->uuid)
             ->addPost('_csrftoken', $this->ig->client->getToken())
             ->getResponse(new Response\ReelsTrayFeedResponse());
@@ -136,6 +137,7 @@ class Story extends RequestCollection
      * Simply pass their `id` values as the argument to this API to get details.
      *
      * @param string|string[] $feedList List of numerical UserPK IDs, OR highlight IDs (such as `highlight:123882132324123`).
+     * @param string          $source   (optional) Source app-module where the request was made.
      *
      * @throws \InstagramAPI\Exception\InstagramException
      *
@@ -144,7 +146,8 @@ class Story extends RequestCollection
      * @see Highlight::getUserFeed() More info about when to use this API for highlight-details.
      */
     public function getReelsMediaFeed(
-        $feedList)
+        $feedList,
+        $source = 'feed_timeline')
     {
         if (!is_array($feedList)) {
             $feedList = [$feedList];
@@ -156,7 +159,12 @@ class Story extends RequestCollection
         unset($value); // Clear reference.
 
         return $this->ig->request('feed/reels_media/')
+            ->addPost('supported_capabilities_new', json_encode(Constants::SUPPORTED_CAPABILITIES))
+            ->addPost('_uuid', $this->ig->uuid)
+            ->addPost('_uid', $this->ig->account_id)
+            ->addPost('_csrftoken', $this->ig->client->getToken())
             ->addPost('user_ids', $feedList) // Must be string[] array.
+            ->addPost('source', $source)
             ->getResponse(new Response\ReelsMediaResponse());
     }
 
@@ -191,7 +199,8 @@ class Story extends RequestCollection
         $storyPk,
         $maxId = null)
     {
-        $request = $this->ig->request("media/{$storyPk}/list_reel_media_viewer/");
+        $request = $this->ig->request("media/{$storyPk}/list_reel_media_viewer/")
+            ->addParam('supported_capabilities_new', json_encode(Constants::SUPPORTED_CAPABILITIES));
         if ($maxId !== null) {
             $request->addParam('max_id', $maxId);
         }

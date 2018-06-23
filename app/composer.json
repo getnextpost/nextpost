@@ -11,9 +11,9 @@
         "stripe/stripe-php": "^5.1",
         "phpmailer/phpmailer": "^5.2",
         "claviska/simpleimage": "^3.3",
-        "mgp25/instagram-php": "dev-master",
         "php-ffmpeg/php-ffmpeg": "^0.11.1",
-        "fightbulc/moment": "dev-master"
+        "fightbulc/moment": "dev-master",
+        "mgp25/instagram-php": "dev-master"
     },
 
     "config": {
