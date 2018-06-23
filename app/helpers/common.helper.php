@@ -464,13 +464,6 @@ function save_option($option_name, $option_value)
         ->set("option_value", $option_value)
         ->save();
 
-    // Save the value in the session
-    if (!isset($_SESSION["OPTIONS"])) {
-        $_SESSION["OPTIONS"] = [];
-    }
-
-    $_SESSION["OPTIONS"][$option_name] = $opt->get("option_value");
-
     return true;
 }
 
@@ -488,23 +481,11 @@ function get_option($option_name, $default_value = false)
         // Option name must be string
         return $default_value;
     }
-
-    // Check if option exists in session already
-    if (isset($_SESSION["OPTIONS"][$option_name])) {
-        return $_SESSION["OPTIONS"][$option_name];
-    }
     
     $opt = \Controller::model("Option", $option_name);
     if (!$opt->isAvailable()) {
         return $default_value;
     }
-
-    // Save the value in the session
-    if (!isset($_SESSION["OPTIONS"])) {
-        $_SESSION["OPTIONS"] = [];
-    }
-
-    $_SESSION["OPTIONS"][$option_name] = $opt->get("option_value");
 
     // Return the value
     return $opt->get("option_value");
