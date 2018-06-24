@@ -292,3 +292,7 @@ msgstr "By creating an acount you agree to our terms of service."
 msgid "Already have an account?"
 msgstr "Already have an account?"
 
+#: 
+msgid "It’s absolutely free and takes less than 30 seconds."
+msgstr "It’s absolutely free and takes less than 30 seconds."
+

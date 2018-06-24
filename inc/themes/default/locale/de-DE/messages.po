@@ -293,3 +293,7 @@ msgstr "Durch die Erstellung eines Kontos erklären Sie sich mit unseren Nutzung
 msgid "Already have an account?"
 msgstr "Habe schon einen konto?"
 
+#: 
+msgid "It’s absolutely free and takes less than 30 seconds."
+msgstr "It’s absolutely free and takes less than 30 seconds."
+

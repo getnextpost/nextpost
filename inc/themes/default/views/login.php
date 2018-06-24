@@ -87,7 +87,7 @@
             <div class="rightside">
                 <div class="innerwrp">
                     <h2 class="section-title"><?= __("Sign up") ?></h2>
-                    <p class="subinfo">It’s absolutely free and takes less than 30 seconds.</p>
+                    <p class="subinfo"><?= __("It’s absolutely free and takes less than 30 seconds.") ?></p>
 
                     <a class="button button--oval button--outline" href="<?= APPURL."/signup" ?>"><?= __("Sign up") ?></a>
                 </div>
