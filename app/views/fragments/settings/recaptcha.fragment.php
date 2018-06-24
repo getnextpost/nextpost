@@ -51,7 +51,7 @@
                                 </label>
 
                                 <ul class="field-tips">
-                                    <li><?= __("Valid site key and secret are required.") ?></li>
+                                    <li><?= __("Valid site and secret keys are required.") ?></li>
                                 </ul>
                             </div>
                         </div>
