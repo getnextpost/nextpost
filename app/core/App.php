@@ -250,6 +250,34 @@ class App
     }
 
 
+    /**
+     * Load active theme (skin)
+     * @return void 
+     */
+    private function loadTheme()
+    {  
+        $idname = active_theme("idname");
+        $config_file = active_theme("path") . "/config.php";
+        $loader_file = active_theme("path") . "/" . $idname . ".php";
+
+        if (!file_exists($config_file) || !file_exists($loader_file)) {
+            return;
+        }
+
+        // Load and check config file
+        $config = include $config_file;
+        if (!isset($config["idname"]) || $config["idname"] != $idname) {
+            return;
+        }
+
+        // Load the them
+        require_once $loader_file;
+
+        // trigger theme load event
+        Event::trigger("theme.load");
+    }
+
+
     private function loadInt()
     {
         $l = null;
@@ -351,7 +379,7 @@ class App
         }
 
         // Load theme locale
-        $path = active_theme_path() . "/locale/" . ACTIVE_LANG . "/messages.po";
+        $path = active_theme("path") . "/locale/" . ACTIVE_LANG . "/messages.po";
         if (file_exists($path)) {
             $translations = Gettext\Translations::fromPoFile($path);
             $Translator->loadTranslations($translations);
@@ -472,6 +500,11 @@ class App
          * Load plugins
          */
         $this->loadPlugins();
+
+        /**
+         * Load active theme
+         */
+        $this->loadTheme();
 
 
         /**

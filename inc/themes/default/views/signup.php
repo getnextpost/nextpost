@@ -17,8 +17,8 @@
             <script src="https://www.google.com/recaptcha/api.js?hl=<?= active_lang("shortcode") ?>" async defer></script>
         <?php endif ?>
 
-        <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/plugins.css?v=".VERSION ?>">
-        <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/core.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= active_theme("url")."/assets/css/plugins.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= active_theme("url")."/assets/css/core.css?v=".VERSION ?>">
 
         <title><?= __("Signup") ?></title>
     </head>
@@ -127,8 +127,8 @@
             </div>
         </div>
     
-        <script type="text/javascript" src="<?= active_theme_url()."/assets/js/plugins.js?v=".VERSION ?>"></script>
-        <script type="text/javascript" src="<?= active_theme_url()."/assets/js/core.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= active_theme("url")."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= active_theme("url")."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
                 NPTheme.Signup();

@@ -81,7 +81,7 @@ class Controller
                 break;
 
             case "site":
-                $path = active_theme_path() . "/views/" . $view .".php";
+                $path = active_theme("path") . "/views/" . $view .".php";
                 break;
 
             default: 

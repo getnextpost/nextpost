@@ -92,5 +92,9 @@
  * @event  user.signout
  * @desc   Event is being fired when someone logs out of system successfully
  * @param  \UserModel $User User model data
+ *
+ *
+  @event  theme.load
+ * @desc  After active theme loaded
  */
 

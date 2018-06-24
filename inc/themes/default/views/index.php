@@ -13,8 +13,8 @@
         <link rel="icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
         <link rel="shortcut icon" href="<?= site_settings("logomark") ? site_settings("logomark") : APPURL."/assets/img/logomark.png" ?>" type="image/x-icon">
 
-        <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/plugins.css?v=".VERSION ?>">
-        <link rel="stylesheet" type="text/css" href="<?= active_theme_url()."/assets/css/core.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= active_theme("url")."/assets/css/plugins.css?v=".VERSION ?>">
+        <link rel="stylesheet" type="text/css" href="<?= active_theme("url")."/assets/css/core.css?v=".VERSION ?>">
 
         <title><?= site_settings("site_name") ?></title>
     </head>
@@ -89,7 +89,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/1.png" ?>" alt="<?= __("Unique Design") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/1.png" ?>" alt="<?= __("Unique Design") ?>">
                                     </div>
                                 </div>
 
@@ -101,7 +101,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/2.png" ?>" alt="<?= __("Multi Accounts") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/2.png" ?>" alt="<?= __("Multi Accounts") ?>">
                                     </div>
                                 </div>
 
@@ -113,7 +113,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/3.png" ?>" alt="<?= __("Auto Post Content") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/3.png" ?>" alt="<?= __("Auto Post Content") ?>">
                                     </div>
                                 </div>
 
@@ -125,7 +125,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/4.png" ?>" alt="<?= __("Schedule Calendar") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/4.png" ?>" alt="<?= __("Schedule Calendar") ?>">
                                     </div>
                                 </div>
 
@@ -137,7 +137,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/5.png" ?>" alt="<?= __("Free Trial") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/5.png" ?>" alt="<?= __("Free Trial") ?>">
                                     </div>
                                 </div>
 
@@ -149,7 +149,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/6.png" ?>" alt="<?= __("Safe to use") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/6.png" ?>" alt="<?= __("Safe to use") ?>">
                                     </div>
                                 </div>
 
@@ -161,7 +161,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/7.png" ?>" alt="<?= __("Mobile Responsive") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/7.png" ?>" alt="<?= __("Mobile Responsive") ?>">
                                     </div>
                                 </div>
 
@@ -173,7 +173,7 @@
                             <div>
                                 <div class="imgbox">
                                     <div>
-                                        <img src="<?= active_theme_url() . "/assets/img/features/8.png" ?>" alt="<?= __("Could Import") ?>">
+                                        <img src="<?= active_theme("url") . "/assets/img/features/8.png" ?>" alt="<?= __("Could Import") ?>">
                                     </div>
                                 </div>
 
@@ -428,8 +428,8 @@
         </footer>
         
         
-        <script type="text/javascript" src="<?= active_theme_url()."/assets/js/plugins.js?v=".VERSION ?>"></script>
-        <script type="text/javascript" src="<?= active_theme_url()."/assets/js/core.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= active_theme("url")."/assets/js/plugins.js?v=".VERSION ?>"></script>
+        <script type="text/javascript" src="<?= active_theme("url")."/assets/js/core.js?v=".VERSION ?>"></script>
         <script type="text/javascript" charset="utf-8">
             $(function(){
             })
