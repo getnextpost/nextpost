@@ -11,10 +11,10 @@
                 </div>
 
                 <div class="section-content">
+                    <div class="form-result"></div>
+
                     <div class="clearfix">
                         <div class="col s12 m6 l5">
-                            <div class="form-result"></div>
-
                             <div class="mb-20">
                                 <label class="form-label"><?= __("Site name") ?></label>
 
@@ -47,7 +47,26 @@
                                           maxlength="500"
                                           rows="3"><?= htmlchars($Settings->get("data.site_keywords")) ?></textarea>
                             </div>
+                        </div>
 
+                        <div class="col s12 m6 l5">
+                            <div class="mb-20">
+                                <label class="form-label"><?= __("Active Theme") ?></label>
+
+                                <select class="input" name="active-theme">
+                                    <?php $scan = array_diff(scandir(THEMES_PATH), array('.', '..')); ?>
+                                    <?php foreach ($scan as $value): ?>
+                                        <?php if (is_dir(THEMES_PATH . "/" . $value)): ?>
+                                            <option value="<?= $value ?>" <?= get_option("np_active_theme_idname") == $value ? "selected" : "" ?>><?= ucfirst($value) ?></option>
+                                        <?php endif ?>
+                                    <?php endforeach ?>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clearfix">
+                        <div class="col s12 m6 l5">
                             <input class="fluid button" type="submit" value="<?= __("Save") ?>">
                         </div>
                     </div>

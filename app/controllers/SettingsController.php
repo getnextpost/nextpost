@@ -79,9 +79,14 @@ class SettingsController extends Controller
             $do_save = true;
         }
 
-
         if ($do_save) {
             $Settings->save();
+        }
+
+        if (!is_null(Input::post("active-theme")) && 
+            is_dir(THEMES_PATH . "/" . Input::post("active-theme"))) 
+        {
+            save_option("np_active_theme_idname", Input::post("active-theme"));
         }
 
         $this->resp->result = 1;

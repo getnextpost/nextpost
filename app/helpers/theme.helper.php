@@ -13,8 +13,8 @@ function active_theme($param)
 {
     // Idname of the active theme
     if ($param == "idname") {
-        // Always return 'default' for now
-        return "default";
+        $np_active_theme_idname = get_option("np_active_theme_idname");
+        return $np_active_theme_idname ? $np_active_theme_idname : "default";
     }
 
 
