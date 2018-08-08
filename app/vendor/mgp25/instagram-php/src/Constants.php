@@ -74,4 +74,8 @@ class Constants
 
     // General Constants.
     const SRC_DIR = __DIR__; // Absolute path to the "src" folder.
+
+    // Checkpoint challenge choices to receive the code
+    const CHALLENGE_CHOICE_SMS = 0;
+    const CHALLENGE_CHOICE_EMAIL = 1;
 }

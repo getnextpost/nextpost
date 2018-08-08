@@ -646,6 +646,83 @@ class Instagram implements ExperimentsInterface
     }
 
     /**
+     * Send the choice to get the verification code in case of checkppoint.
+     * @param  string $apiPath Challange api path
+     * @param  int $choice   Choice of the user. Possible values: 0, 1
+     * @return Array           [description]
+     */
+    public function sendChallangeCode($apiPath, $choice) 
+    {
+        if (!is_string($apiPath) || !$apiPath) {
+            throw new \InvalidArgumentException('You must provide a valid apiPath to sendChallangeCode().');
+        }
+
+        $apiPath = ltrim($apiPath, "/");
+
+        return $this->request($apiPath)
+            ->setNeedsAuth(false)
+            ->addPost('choice', $choice)
+            ->getDecodedResponse(false);    
+    }
+    
+    /**
+     * Finish a challenge login
+     *
+     * This function finishes a checkpoint challenge that was provided by the 
+     * sendChallangeCode method. If you successfully answer their challenge,
+     * you will be logged in after this function call.
+     * 
+     * @param  string  $username           Instagram username.
+     * @param  string  $password           Instagram password.
+     * @param  string  $apiPath            Relative path to the api endpoint 
+     *                                     for the challenge.
+     * @param  string  $securityCode       Verification code you have received
+     *                                     via SMS or Email.
+     * @param  integer $appRefreshInterval See `login()` for description of this
+     *                                     parameter.
+     *
+     * @throws \InvalidArgumentException
+     * @throws \InstagramAPI\Exception\InstagramException
+     * 
+     * @return \InstagramAPI\Response\LoginResponse
+     */
+    public function finishChallengeLogin(
+        $username, 
+        $password,
+        $apiPath, 
+        $securityCode, 
+        $appRefreshInterval = 1800
+    ) {
+        if (empty($username) || empty($password)) {
+            throw new \InvalidArgumentException('You must provide a username and password to finishChallengeLogin().');
+        }
+        if (empty($apiPath) || empty($securityCode)) {
+            throw new \InvalidArgumentException('You must provide a api path and security code to finishChallengeLogin().');
+        }
+
+        // Remove all whitespace from the verification code.
+        $securityCode = preg_replace('/\s+/', '', $securityCode);
+
+        $this->_setUser($username, $password);
+        $this->_sendPreLoginFlow();
+
+        try {
+            $response = $this->request(ltrim($apiPath, "/"))
+                ->setNeedsAuth(false)
+                ->addPost('security_code', $securityCode)
+                ->getResponse(new Response\LoginResponse());
+
+            $this->_updateLoginState($response);
+            $this->_sendLoginFlow(true, $appRefreshInterval);
+        } catch (\InstagramAPI\Exception\InstagramException $e) {
+            throw $e;
+        }
+ 
+        return $response;
+    }
+
+
+    /**
      * Request information about available password recovery methods for an account.
      *
      * This will tell you things such as whether SMS or EMAIL-based recovery is

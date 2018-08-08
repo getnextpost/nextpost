@@ -97,8 +97,8 @@
                                         </p>
                                     </div>
 
-                                    <div class="js-checkpoint none">
-                                        <input type="hidden" name="checkpointid" value="" disabled>
+                                    <div class="js-challenge none">
+                                        <input type="hidden" name="challengeid" value="" disabled>
 
                                         <div class="mb-20">
                                             <label class="form-label">
@@ -107,7 +107,7 @@
                                             </label>
 
                                             <input class="input js-required"
-                                                   name="checkpoint-security-code"
+                                                   name="challenge-security-code"
                                                    type="text" 
                                                    value="" 
                                                    placeholder="<?= __("Enter security code") ?>"
@@ -117,7 +117,7 @@
 
                                         <p class="backup-note">
                                             <?= 
-                                                __("You should receive the 6 digit security code sent by Instagram to the mail address of this account.");
+                                                __("You should receive the 6 digit security code sent by Instagram.");
                                             ?>
                                         </p>
                                     </div>
@@ -127,7 +127,7 @@
                                     <input class="fluid button button--footer js-login" type="submit" value="<?= $Account->isAvailable() ? __("Save changes") :  __("Add account") ?>">
                                 </div>
 
-                                <div class="js-2fa js-checkpoint none">
+                                <div class="js-2fa js-challenge none">
                                     <input class="fluid button button--footer" type="submit" value="<?= __("Confirm") ?>">
                                 </div>
                             </section>

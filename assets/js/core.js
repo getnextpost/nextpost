@@ -1331,7 +1331,7 @@ NextPost.Account = function()
         if (xhr.responseJSON.hasOwnProperty("changes_saved") &&
             xhr.responseJSON.changes_saved) {
             // account (not new) saved successfully
-            $form.find(".js-checkpoint, .js-2fa").addClass("none");
+            $form.find(".js-challenge, .js-2fa").addClass("none");
 
             $form.find(":input[name='password']").val("");
             $form.find(".js-login").removeClass("none");
@@ -1343,7 +1343,7 @@ NextPost.Account = function()
         if (xhr.responseJSON.hasOwnProperty("login_failed") &&
             xhr.responseJSON.login_failed) {
             // Unable to login
-            $form.find(".js-checkpoint, .js-2fa").addClass("none");
+            $form.find(".js-challenge, .js-2fa").addClass("none");
 
             $form.find(":input[name='password']").val("");
             $form.find(".js-login").removeClass("none");
@@ -1363,9 +1363,9 @@ NextPost.Account = function()
             verification_type = "2fa";
         }
 
-        if (xhr.responseJSON.hasOwnProperty("checkpoint_required") &&
-            xhr.responseJSON.checkpoint_required) {
-            verification_type = "checkpoint";
+        if (xhr.responseJSON.hasOwnProperty("challenge_required") &&
+            xhr.responseJSON.challenge_required) {
+            verification_type = "challenge";
         }
 
         if (!verification_type) {
@@ -1377,10 +1377,9 @@ NextPost.Account = function()
             clearTimeout(__form_result_timer);
         }
 
-
         $form.find(".form-result .icon").attr("class", "sli sli-lock icon");
-        $form.find(".js-login, .js-checkpoint, .js-2fa").addClass("none");
-        $form.find(".js-login, .js-checkpoint, .js-2fa").find(":input").prop("disabled", true);
+        $form.find(".js-login, .js-challenge, .js-2fa").addClass("none");
+        $form.find(".js-login, .js-challenge, .js-2fa").find(":input").prop("disabled", true);
 
         if (verification_type == "2fa") {
             // Update login form state to 2FA
@@ -1392,18 +1391,18 @@ NextPost.Account = function()
             
             _resendtimer();
         } else {
-            // Update login form state to checkpoint
-            $form.find(":input[name='action']").val("checkpoint");
+            // Update login form state to challenge
+            $form.find(":input[name='action']").val("challenge");
 
-            $form.find(":input[name='checkpointid']").val(xhr.responseJSON.identifier)
-            $form.find(".js-checkpoint").removeClass("none")
-            $form.find(".js-checkpoint :input").prop("disabled", false);
+            $form.find(":input[name='challengeid']").val(xhr.responseJSON.identifier)
+            $form.find(".js-challenge").removeClass("none")
+            $form.find(".js-challenge :input").prop("disabled", false);
         }
     });
 
 
     // Resend Security Code
-    // Compatible for both of 2FA and Checkpoint
+    // Compatible for both of 2FA and challenge
     var resend_count = 0;
     $form.find(".resend-btn").on("click", function() {
         if ($(this).hasClass('inactive')) {
@@ -1413,9 +1412,9 @@ NextPost.Account = function()
         var _this = $(this);
         var $parent = _this.parents(".js-2fa");
         if ($parent.length != 1) {
-            $parent = _this.parents(".js-checkpoint");
+            $parent = _this.parents(".js-challenge");
         }
-        var type = $parent.hasClass('js-2fa') ? "2fa" : "checkpoint";
+        var type = $parent.hasClass('js-2fa') ? "2fa" : "challenge";
 
 
         _this.addClass("inactive");
@@ -1424,8 +1423,8 @@ NextPost.Account = function()
             type: 'POST',
             dataType: 'jsonp',
             data: {
-                action: type == "2fa" ? "resend-2fa" : "resend-checkpoint",
-                id: type == "2fa" ? $form.find(":input[name='2faid']").val() : $form.find(":input[name='checkpointid']").val()
+                action: type == "2fa" ? "resend-2fa" : "resend-challenge",
+                id: type == "2fa" ? $form.find(":input[name='2faid']").val() : $form.find(":input[name='challengeid']").val()
             },
             error: function() {
                 $parent.find(".resend-btn").addClass('none');
@@ -1440,7 +1439,7 @@ NextPost.Account = function()
                     if (type == "2fa") {
                         $form.find(":input[name='2faid']").val(resp.identifier);
                     } else {
-                        $form.find(":input[name='checkpointid']").val(resp.identifier);
+                        $form.find(":input[name='challengeid']").val(resp.identifier);
                     }
 
                     if (resend_ok_timer) {
@@ -1469,7 +1468,7 @@ NextPost.Account = function()
 
     /**
      * Handle resend timer text
-     * Compatible for both of 2FA and Checkpoint
+     * Compatible for both of 2FA and challenge
      * @return void
      */
     var _resendtimer = function()

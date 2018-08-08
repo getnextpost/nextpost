@@ -238,6 +238,22 @@ class Client
     }
 
     /**
+     * Set the value of the CSRF token
+     * @param string $token 
+     */
+    public function setToken($token)
+    {
+        $cookie = $this->getCookie('csrftoken', 'i.instagram.com');
+        if ($cookie === null) {
+            return false;
+        }
+
+        $cookie->setValue($value);
+
+        return true;
+    }
+
+    /**
      * Searches for a specific cookie in the current jar.
      *
      * @param string      $name   The name of the cookie.
