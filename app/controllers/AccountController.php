@@ -92,6 +92,8 @@ class AccountController extends Controller
             $this->resend2FA();
         } else if (Input::post("action") == "challenge") {
             $this->challenge();
+        } else if (Input::post("action") == "resend-challenge") {
+            $this->resendChallenge();
         }
 
         $this->view("account");
@@ -358,16 +360,18 @@ class AccountController extends Controller
             $this->jsonecho();
         } catch (InstagramAPI\Exception\ChallengeRequiredException $e) {
             $this->handleChallengeException($Instagram, $e);
+        } catch (InstagramAPI\Exception\InvalidSmsCodeException $e) {
+            $this->resp->msg = __("Please check the security code sent you and try again.");
+            $this->jsonecho();
         } catch (InstagramAPI\Exception\AccountDisabledException $e) {
             $this->resp->msg = __(
                 "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account.", 
                 "https://help.instagram.com/366993040048856");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\SentryBlockException $e) {
             $this->resp->msg = __("Your account has been banned from Instagram API for spam behaviour or otherwise abusing.");
-            $this->jsonecho();
-        } catch (InstagramAPI\Exception\InvalidSmsCodeException $e) {
-            $this->resp->msg = __("Please check the security code sent you and try again.");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InstagramException $e) {
             if ($e->hasResponse()) {
@@ -380,6 +384,7 @@ class AccountController extends Controller
             $this->jsonecho();
         } catch (\Exception $e) {
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         }
 
@@ -518,7 +523,6 @@ class AccountController extends Controller
 
         // These variables have been saved to the session after validation
         // There is no need to validate them again here.
-        $token = $_SESSION["CHALLENGE".$challengeid]["token"];
         $api_path = $_SESSION["CHALLENGE".$challengeid]["api_path"];
         $username = $_SESSION["CHALLENGE".$challengeid]["username"];
         $password = $_SESSION["CHALLENGE".$challengeid]["password"];
@@ -547,7 +551,6 @@ class AccountController extends Controller
 
         $Instagram = new \InstagramAPI\Instagram(false, false, $storageConfig);
         $Instagram->setVerifySSL(SSL_ENABLED);
-        $Instagram->client->setToken($token);
 
         if ($proxy) {
             $Instagram->setProxy($proxy);
@@ -569,9 +572,11 @@ class AccountController extends Controller
             $this->resp->msg = __(
                 "Your account has been disabled for violating Instagram terms. <a href='%s'>Click here</a> to learn how you may be able to restore your account.", 
                 "https://help.instagram.com/366993040048856");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\SentryBlockException $e) {
             $this->resp->msg = __("Your account has been banned from Instagram API for spam behaviour or otherwise abusing.");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         } catch (InstagramAPI\Exception\InstagramException $e) {
             if ($e->hasResponse()) {
@@ -584,6 +589,7 @@ class AccountController extends Controller
             $this->jsonecho();
         } catch (\Exception $e) {
             $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->login_failed = true;
             $this->jsonecho();
         }
 
@@ -620,6 +626,83 @@ class AccountController extends Controller
         $this->jsonecho();
     }
 
+    /**
+     * Resend the same verification code for the checkpoint challenge
+     * @return void 
+     */
+    protected function resendChallenge()
+    {
+        $this->resp->result = 0;
+
+        $AuthUser = $this->getVariable("AuthUser");
+        $Account = $this->getVariable("Account");
+
+        $challengeid = Input::post("id");
+
+        if (!isset($_SESSION["CHALLENGE".$challengeid])) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->error_code = "account_invalid_identifier";
+            $this->jsonecho();
+        }
+
+        // These variables have been saved to the session after validation
+        // There is no need to validate them again here.
+        $api_path = $_SESSION["CHALLENGE".$challengeid]["api_path"];
+        $username = $_SESSION["CHALLENGE".$challengeid]["username"];
+        $choice = $_SESSION["CHALLENGE".$challengeid]["choice"];
+        $proxy = $_SESSION["CHALLENGE".$challengeid]["proxy"];
+
+
+        // Parse the API path and generate api path for the verification code resend.
+        preg_match("/^\/challenge\/([0-9]+)\/([A-Za-z0-9]+)(\/)?/", $api_path, $matches);
+        if (!$matches) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->error_code = "invalid_api_path";
+            $this->jsonecho();
+        }
+
+        $api_resend_path = "/challenge/replay/" . $matches[1] . "/" . $matches[2] . "/";
+
+        // Setup Instagram Client
+        // Allow web usage
+        // Since mentioned risks has been consider internally by Nextpost,
+        // setting this property value to the true is not risky as it's name
+        \InstagramAPI\Instagram::$allowDangerousWebUsageAtMyOwnRisk = true;
+
+        $storageConfig = [
+            "storage" => "file",
+            "basefolder" => SESSIONS_PATH."/".$AuthUser->get("id")."/",
+        ];
+
+        $Instagram = new \InstagramAPI\Instagram(false, false, $storageConfig);
+        $Instagram->setVerifySSL(SSL_ENABLED);
+
+        if ($proxy) {
+            $Instagram->setProxy($proxy);
+        }
+
+        try {
+            $resp = $Instagram->resendChallengeCode($username, $api_resend_path, $choice);
+        } catch (InstagramAPI\Exception\InstagramException $e) {
+            if ($e->hasResponse()) {
+                $msg = $e->getResponse()->getMessage();
+            } else {
+                $msg = explode(":", $e->getMessage(), 2);
+                $msg = end($msg);
+            }
+            $this->resp->msg = $msg;
+            $this->jsonecho();
+        } catch (\Exception $e) {
+            $this->resp->msg = __("Oops! Something went wrong. Please try again later!");
+            $this->resp->devmsg = $e->getMessage();
+            $this->jsonecho();
+        }
+
+        $this->resp->msg = __("Verification code sent.");
+        $this->resp->identifier = $challengeid;
+        $this->resp->result = 1;
+        $this->jsonecho();
+    }
 
     /**
      * Handle the InstagramAPI\Exception\ChallengeRequiredException
@@ -656,7 +739,7 @@ class AccountController extends Controller
             if ($challenge_resp->status != "ok") {
                 // Failed to send challenge code via SMS. Try with email.
                 $choice = InstagramAPI\Constants::CHALLENGE_CHOICE_EMAIL;
-                $challenge_resp = $Instagram->sendChallangeCode( $api_path, $choice);
+                $challenge_resp = $Instagram->sendChallangeCode($api_path, $choice);
             }
 
             if ($challenge_resp->status != "ok") {
@@ -680,8 +763,8 @@ class AccountController extends Controller
             
 
             $_SESSION["CHALLENGE".$this->resp->identifier] = [
-                "token" => $Instagram->client->getToken(),
                 "api_path" => $api_path,
+                "choice" => $choice,
                 "username" => $this->username,
                 "password" => $this->password,
                 "proxy" => $this->proxy,

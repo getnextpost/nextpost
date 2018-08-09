@@ -1388,8 +1388,6 @@ NextPost.Account = function()
             $form.find(":input[name='2faid']").val(xhr.responseJSON.identifier)
             $form.find(".js-2fa").removeClass("none")
             $form.find(".js-2fa :input").prop("disabled", false);
-            
-            _resendtimer();
         } else {
             // Update login form state to challenge
             $form.find(":input[name='action']").val("challenge");
@@ -1398,12 +1396,16 @@ NextPost.Account = function()
             $form.find(".js-challenge").removeClass("none")
             $form.find(".js-challenge :input").prop("disabled", false);
         }
+        _resendtimer();
     });
 
 
     // Resend Security Code
     // Compatible for both of 2FA and challenge
-    var resend_count = 0;
+    var resend_count = {
+        "2fa": 0,
+        "challenge": 0
+    };
     $form.find(".resend-btn").on("click", function() {
         if ($(this).hasClass('inactive')) {
             return true;
@@ -1446,8 +1448,8 @@ NextPost.Account = function()
                         clearTimeout(resend_ok_timer);
                     }
 
-                    resend_count++;
-                    if (resend_count >= 2) {
+                    resend_count[type]++;
+                    if (resend_count[type] >= 2) {
                         $parent.find(".js-not-received-security-code").remove();
                         
                         resend_ok_timer = setTimeout(function() {

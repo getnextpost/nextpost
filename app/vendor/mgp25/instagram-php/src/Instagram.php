@@ -621,6 +621,7 @@ class Instagram implements ExperimentsInterface
         if (empty($username) || empty($password)) {
             throw new \InvalidArgumentException('You must provide a username and password to sendTwoFactorLoginSMS().');
         }
+
         if (empty($twoFactorIdentifier)) {
             throw new \InvalidArgumentException('You must provide a two-factor identifier to sendTwoFactorLoginSMS().');
         }
@@ -648,8 +649,8 @@ class Instagram implements ExperimentsInterface
     /**
      * Send the choice to get the verification code in case of checkppoint.
      * @param  string $apiPath Challange api path
-     * @param  int $choice   Choice of the user. Possible values: 0, 1
-     * @return Array           [description]
+     * @param  int $choice     Choice of the user. Possible values: 0, 1
+     * @return Array           
      */
     public function sendChallangeCode($apiPath, $choice) 
     {
@@ -663,6 +664,33 @@ class Instagram implements ExperimentsInterface
             ->setNeedsAuth(false)
             ->addPost('choice', $choice)
             ->getDecodedResponse(false);    
+    }
+
+    /**
+     * Re-send the virification code for the checkpoint challenge
+     * @param  string $username Instagram username. Used to load user's settings
+     *                          from the database.
+     * @param  string $apiPath  Api path to send a resend request
+     * @return Array           
+     */
+    public function resendChallengeCode($username, $apiPath, $choice)
+    {
+        if (empty($username)) {
+            throw new \InvalidArgumentException('You must provide a username resendChallengeCode().');
+        }
+        
+        if (empty($apiPath)) {
+            throw new \InvalidArgumentException('You must provide a api path to resendChallengeCode().');
+        }
+
+        $this->_setUserWithoutPassword($username);
+
+        $apiPath = ltrim($apiPath, "/");
+
+        return $this->request($apiPath)
+            ->setNeedsAuth(false)
+            ->addPost('choice', $choice)
+            ->getDecodedResponse(false);
     }
     
     /**
@@ -706,17 +734,13 @@ class Instagram implements ExperimentsInterface
         $this->_setUser($username, $password);
         $this->_sendPreLoginFlow();
 
-        try {
-            $response = $this->request(ltrim($apiPath, "/"))
-                ->setNeedsAuth(false)
-                ->addPost('security_code', $securityCode)
-                ->getResponse(new Response\LoginResponse());
+        $response = $this->request(ltrim($apiPath, "/"))
+            ->setNeedsAuth(false)
+            ->addPost('security_code', $securityCode)
+            ->getResponse(new Response\LoginResponse());
 
-            $this->_updateLoginState($response);
-            $this->_sendLoginFlow(true, $appRefreshInterval);
-        } catch (\InstagramAPI\Exception\InstagramException $e) {
-            throw $e;
-        }
+        $this->_updateLoginState($response);
+        $this->_sendLoginFlow(true, $appRefreshInterval);
  
         return $response;
     }
@@ -987,7 +1011,8 @@ class Instagram implements ExperimentsInterface
         // This check is just protection against accidental bugs. It makes sure
         // that we always call this function with a *successful* login response!
         if (!$response instanceof Response\LoginResponse
-            || !$response->isOk()) {
+            || !$response->isOk()
+            || !$response->getLoggedInUser()) {
             throw new \InvalidArgumentException('Invalid login response provided to _updateLoginState().');
         }
 

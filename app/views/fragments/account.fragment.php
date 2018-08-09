@@ -115,6 +115,17 @@
                                                    disabled>
                                         </div>
 
+                                        <div>
+                                            <div class="js-not-received-security-code">
+                                                <?= __("Didn't get a security code?") ?>
+                                                <a class="resend-btn" href='javascript:void(0)'>
+                                                    <?= __("Resend it") ?>
+                                                    <span class="timer" data-text="<?= __("after %s seconds", "{seconds}") ?>"></span>
+                                                </a>
+                                            </div>
+                                            <div class="resend-result color-danger fz-12"></div>
+                                        </div>
+
                                         <p class="backup-note">
                                             <?= 
                                                 __("You should receive the 6 digit security code sent by Instagram.");
