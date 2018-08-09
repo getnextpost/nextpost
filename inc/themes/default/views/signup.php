@@ -28,6 +28,13 @@
             <h1 class="title"><?= __("Sign up to <br> managing Instagram!") ?></h1>
 
             <form action="<?= APPURL."/signup" ?>" method="POST" autocomplete="off">
+                <?php if($Integrations->get("data.facebook.app_id") && $Integrations->get("data.facebook.app_secret")): ?>
+                    <a class="fbloginbtn" href="javascript:void(0)" style="margin-bottom: 20px">
+                        <span class="mdi mdi-facebook-box"></span>
+                        <?= __("Signup with Facebook") ?>
+                    </a>
+                <?php endif; ?>
+            
                 <input type="hidden" name="action" value="signup">
                 <?php if ($Package->isAvailable()): ?>
                     <input type="hidden" name="package" value="<?= $Package->isAvailable() ? $Package->get("id") : "" ?>">
@@ -132,6 +139,10 @@
         <script type="text/javascript" charset="utf-8">
             $(function(){
                 NPTheme.Signup();
+
+                <?php if($Integrations->get("data.facebook.app_id") && $Integrations->get("data.facebook.app_secret")): ?>
+                    NPTheme.FacebookLogin('<?= htmlchars($Integrations->get("data.facebook.app_id")) ?>', '<?= APPURL."/login" ?>');
+                <?php endif; ?>
             })
         </script>
 

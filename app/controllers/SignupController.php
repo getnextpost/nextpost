@@ -24,11 +24,13 @@ class SignupController extends Controller
             $recaptcha_enabled = true;
         }
 
+        $Integrations = Controller::model("GeneralData", "integrations");
         $Package = Controller::model("Package", Input::get("package"));
 
         $this->setVariable("TimeZones", getTimezones())
              ->setVariable("Package", $Package)
-             ->setVariable("recaptcha_enabled", $recaptcha_enabled);
+             ->setVariable("recaptcha_enabled", $recaptcha_enabled)
+             ->setVariable("Integrations", $Integrations);
 
         if (Input::post("action") == "signup") {
             $this->signup();
