@@ -4,8 +4,10 @@ namespace InstagramAPI\Request;
 
 use GuzzleHttp\Psr7\LimitStream;
 use GuzzleHttp\Psr7\Stream;
+use function GuzzleHttp\Psr7\stream_for;
 use InstagramAPI\Constants;
 use InstagramAPI\Exception\CheckpointRequiredException;
+use InstagramAPI\Exception\ConsentRequiredException;
 use InstagramAPI\Exception\FeedbackRequiredException;
 use InstagramAPI\Exception\InstagramException;
 use InstagramAPI\Exception\LoginRequiredException;
@@ -23,7 +25,6 @@ use InstagramAPI\Response;
 use InstagramAPI\Signatures;
 use InstagramAPI\Utils;
 use Winbox\Args;
-use function GuzzleHttp\Psr7\stream_for;
 
 /**
  * Collection of various INTERNAL library functions.
@@ -194,6 +195,8 @@ class Internal extends RequestCollection
         // Available external metadata parameters:
         /** @var string Caption to use for the media. */
         $captionText = isset($externalMetadata['caption']) ? $externalMetadata['caption'] : '';
+        /** @var string Accesibility caption to use for the media. */
+        $altText = isset($externalMetadata['custom_accessibility_caption']) ? $externalMetadata['custom_accessibility_caption'] : null;
         /** @var Response\Model\Location|null A Location object describing where
          * the media was taken. */
         $location = (isset($externalMetadata['location'])) ? $externalMetadata['location'] : null;
@@ -215,8 +218,16 @@ class Internal extends RequestCollection
         $storyMentions = (isset($externalMetadata['story_mentions']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_mentions'] : null;
         /** @var array Story poll to use for the media. ONLY STORY MEDIA! */
         $storyPoll = (isset($externalMetadata['story_polls']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_polls'] : null;
+        /** @var array Story slider to use for the media. ONLY STORY MEDIA! */
+        $storySlider = (isset($externalMetadata['story_sliders']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_sliders'] : null;
+        /** @var array Story question to use for the media. ONLY STORY MEDIA */
+        $storyQuestion = (isset($externalMetadata['story_questions']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_questions'] : null;
+        /** @var array Story countdown to use for the media. ONLY STORY MEDIA */
+        $storyCountdown = (isset($externalMetadata['story_countdowns']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_countdowns'] : null;
         /** @var array Attached media used to share media to story feed. ONLY STORY MEDIA! */
         $attachedMedia = (isset($externalMetadata['attached_media']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['attached_media'] : null;
+        /** @var array Product Tags to use for the media. ONLY FOR TIMELINE PHOTOS! */
+        $productTags = (isset($externalMetadata['product_tags']) && $targetFeed == Constants::FEED_TIMELINE) ? $externalMetadata['product_tags'] : null;
 
         // Fix very bad external user-metadata values.
         if (!is_string($captionText)) {
@@ -233,14 +244,13 @@ class Internal extends RequestCollection
 
         // Build the request...
         $request = $this->ig->request($endpoint)
-            ->addPost('supported_capabilities_new', json_encode(Constants::SUPPORTED_CAPABILITIES))
             ->addPost('_csrftoken', $this->ig->client->getToken())
             ->addPost('_uid', $this->ig->account_id)
             ->addPost('_uuid', $this->ig->uuid)
             ->addPost('edits',
                 [
-                    'crop_original_size'    => [$photoWidth, $photoHeight],
-                    'crop_zoom'             => 1,
+                    'crop_original_size'    => [(float) $photoWidth, (float) $photoHeight],
+                    'crop_zoom'             => 1.0,
                     'crop_center'           => [0.0, -0.0],
                 ])
             ->addPost('device',
@@ -258,19 +268,33 @@ class Internal extends RequestCollection
 
         switch ($targetFeed) {
             case Constants::FEED_TIMELINE:
+                $date = date('Y:m:d H:i:s');
                 $request
+                    ->addParam('timezone_offset', date('Z'))
+                    ->addPost('date_time_original', $date)
+                    ->addPost('date_time_digitalized', $date)
                     ->addPost('caption', $captionText)
                     ->addPost('source_type', '4')
                     ->addPost('media_folder', 'Camera')
                     ->addPost('upload_id', $uploadId);
 
                 if ($usertags !== null) {
-                    $usertags = ['in' => $usertags]; // Wrap in container array.
                     Utils::throwIfInvalidUsertags($usertags);
                     $request->addPost('usertags', json_encode($usertags));
                 }
+                if ($productTags !== null) {
+                    Utils::throwIfInvalidProductTags($productTags);
+                    $request->addPost('product_tags', json_encode($productTags));
+                }
+                if ($altText !== null) {
+                    $request->addPost('custom_accessibility_caption', $altText);
+                }
                 break;
             case Constants::FEED_STORY:
+                if ($internalMetadata->isBestieMedia()) {
+                    $request->addPost('audience', 'besties');
+                }
+
                 $request
                     ->addPost('client_shared_at', (string) time())
                     ->addPost('source_type', '3')
@@ -279,7 +303,7 @@ class Internal extends RequestCollection
                     ->addPost('upload_id', $uploadId);
 
                 if (is_string($link) && Utils::hasValidWebURLSyntax($link)) {
-                    $story_cta = '[{"links":[{"webUri":'.json_encode($link).'}]}]';
+                    $story_cta = '[{"links":[{"linkType": 1, "webUri":'.json_encode($link).', "androidClass": "", "package": "", "deeplinkUri": "", "callToActionTitle": "", "redirectUri": null, "leadGenFormId": "", "igUserId": "", "appInstallObjectiveInvalidationBehavior": null}]}]';
                     $request->addPost('story_cta', $story_cta);
                 }
                 if ($hashtags !== null && $captionText !== '') {
@@ -308,6 +332,24 @@ class Internal extends RequestCollection
                         ->addPost('story_polls', json_encode($storyPoll))
                         ->addPost('internal_features', 'polling_sticker')
                         ->addPost('mas_opt_in', 'NOT_PROMPTED');
+                }
+                if ($storySlider !== null) {
+                    Utils::throwIfInvalidStorySlider($storySlider);
+                    $request
+                        ->addPost('story_sliders', json_encode($storySlider))
+                        ->addPost('story_sticker_ids', 'emoji_slider_'.$storySlider[0]['emoji']);
+                }
+                if ($storyQuestion !== null) {
+                    Utils::throwIfInvalidStoryQuestion($storyQuestion);
+                    $request
+                        ->addPost('story_questions', json_encode($storyQuestion))
+                        ->addPost('story_sticker_ids', 'question_sticker_ama');
+                }
+                if ($storyCountdown !== null) {
+                    Utils::throwIfInvalidStoryCountdown($storyCountdown);
+                    $request
+                        ->addPost('story_countdowns', json_encode($storyCountdown))
+                        ->addPost('story_sticker_ids', 'countdown_sticker_time');
                 }
                 if ($attachedMedia !== null) {
                     Utils::throwIfInvalidAttachedMedia($attachedMedia);
@@ -437,6 +479,7 @@ class Internal extends RequestCollection
         if ($targetFeed !== Constants::FEED_TIMELINE
             && $targetFeed !== Constants::FEED_STORY
             && $targetFeed !== Constants::FEED_DIRECT_STORY
+            && $targetFeed !== Constants::FEED_TV
         ) {
             throw new \InvalidArgumentException(sprintf('Bad target feed "%s".', $targetFeed));
         }
@@ -579,6 +622,9 @@ class Internal extends RequestCollection
         case Constants::FEED_STORY:
             $endpoint = 'media/configure_to_story/';
             break;
+        case Constants::FEED_TV:
+            $endpoint = 'media/configure_to_igtv/';
+            break;
         default:
             throw new \InvalidArgumentException(sprintf('Bad target feed "%s".', $targetFeed));
         }
@@ -606,7 +652,17 @@ class Internal extends RequestCollection
         /** @var array Story poll to use for the media. ONLY STORY MEDIA! */
         $storyPoll = (isset($externalMetadata['story_polls']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_polls'] : null;
         /** @var array Attached media used to share media to story feed. ONLY STORY MEDIA! */
+        $storySlider = (isset($externalMetadata['story_sliders']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_sliders'] : null;
+        /** @var array Story question to use for the media. ONLY STORY MEDIA */
+        $storyQuestion = (isset($externalMetadata['story_questions']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_questions'] : null;
+        /** @var array Story countdown to use for the media. ONLY STORY MEDIA */
+        $storyCountdown = (isset($externalMetadata['story_countdowns']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['story_countdowns'] : null;
+        /** @var array Attached media used to share media to story feed. ONLY STORY MEDIA! */
         $attachedMedia = (isset($externalMetadata['attached_media']) && $targetFeed == Constants::FEED_STORY) ? $externalMetadata['attached_media'] : null;
+        /** @var array Title of the media uploaded to your channel. ONLY TV MEDIA! */
+        $title = (isset($externalMetadata['title']) && $targetFeed == Constants::FEED_TV) ? $externalMetadata['title'] : null;
+        /** @var bool Whether or not a preview should be posted to your feed. ONLY TV MEDIA! */
+        $shareToFeed = (isset($externalMetadata['share_to_feed']) && $targetFeed == Constants::FEED_TV) ? $externalMetadata['share_to_feed'] : false;
 
         // Fix very bad external user-metadata values.
         if (!is_string($captionText)) {
@@ -624,7 +680,7 @@ class Internal extends RequestCollection
             ->addPost('upload_id', $uploadId)
             ->addPost('poster_frame_index', 0)
             ->addPost('length', round($videoDetails->getDuration(), 1))
-            ->addPost('audio_muted', false)
+            ->addPost('audio_muted', $videoDetails->getAudioCodec() === null)
             ->addPost('filter_type', 0)
             ->addPost('source_type', 4)
             ->addPost('device',
@@ -648,6 +704,10 @@ class Internal extends RequestCollection
                 $request->addPost('caption', $captionText);
                 break;
             case Constants::FEED_STORY:
+                if ($internalMetadata->isBestieMedia()) {
+                    $request->addPost('audience', 'besties');
+                }
+
                 $request
                     ->addPost('configure_mode', 1) // 1 - REEL_SHARE
                     ->addPost('story_media_creation_date', time() - mt_rand(10, 20))
@@ -655,7 +715,7 @@ class Internal extends RequestCollection
                     ->addPost('client_timestamp', time());
 
                 if (is_string($link) && Utils::hasValidWebURLSyntax($link)) {
-                    $story_cta = '[{"links":[{"webUri":'.json_encode($link).'}]}]';
+                    $story_cta = '[{"links":[{"linkType": 1, "webUri":'.json_encode($link).', "androidClass": "", "package": "", "deeplinkUri": "", "callToActionTitle": "", "redirectUri": null, "leadGenFormId": "", "igUserId": "", "appInstallObjectiveInvalidationBehavior": null}]}]';
                     $request->addPost('story_cta', $story_cta);
                 }
                 if ($hashtags !== null && $captionText !== '') {
@@ -685,6 +745,24 @@ class Internal extends RequestCollection
                         ->addPost('internal_features', 'polling_sticker')
                         ->addPost('mas_opt_in', 'NOT_PROMPTED');
                 }
+                if ($storySlider !== null) {
+                    Utils::throwIfInvalidStorySlider($storySlider);
+                    $request
+                        ->addPost('story_sliders', json_encode($storySlider))
+                        ->addPost('story_sticker_ids', 'emoji_slider_'.$storySlider[0]['emoji']);
+                }
+                if ($storyQuestion !== null) {
+                    Utils::throwIfInvalidStoryQuestion($storyQuestion);
+                    $request
+                        ->addPost('story_questions', json_encode($storyQuestion))
+                        ->addPost('story_sticker_ids', 'question_sticker_ama');
+                }
+                if ($storyCountdown !== null) {
+                    Utils::throwIfInvalidStoryCountdown($storyCountdown);
+                    $request
+                        ->addPost('story_countdowns', json_encode($storyCountdown))
+                        ->addPost('story_sticker_ids', 'countdown_sticker_time');
+                }
                 if ($attachedMedia !== null) {
                     Utils::throwIfInvalidAttachedMedia($attachedMedia);
                     $request
@@ -700,6 +778,20 @@ class Internal extends RequestCollection
                     ->addPost('story_media_creation_date', time() - mt_rand(10, 20))
                     ->addPost('client_shared_at', time() - mt_rand(3, 10))
                     ->addPost('client_timestamp', time());
+                break;
+            case Constants::FEED_TV:
+                if ($title === null) {
+                    throw new \InvalidArgumentException('You must provide a title for the media.');
+                }
+                if ($shareToFeed) {
+                    if ($internalMetadata->getVideoDetails()->getDurationInMsec() < 60000) {
+                        throw new \InvalidArgumentException('Your media must be at least a minute long to preview to feed.');
+                    }
+                    $request->addPost('igtv_share_preview_to_feed', '1');
+                }
+                $request
+                    ->addPost('title', $title)
+                    ->addPost('caption', $captionText);
                 break;
         }
 
@@ -804,7 +896,6 @@ class Internal extends RequestCollection
                     ],
                 ];
 
-                // This usertag per-file EXTERNAL metadata is only supported for PHOTOS!
                 if (isset($item['usertags'])) {
                     // NOTE: These usertags were validated in Timeline::uploadAlbum.
                     $photoConfig['usertags'] = json_encode(['in' => $item['usertags']]);
@@ -837,6 +928,11 @@ class Internal extends RequestCollection
                         'trim_type'       => 0,
                     ],
                 ];
+
+                if (isset($item['usertags'])) {
+                    // NOTE: These usertags were validated in Timeline::uploadAlbum.
+                    $videoConfig['usertags'] = json_encode(['in' => $item['usertags']]);
+                }
 
                 $childrenMetadata[] = $videoConfig;
                 break;
@@ -966,14 +1062,13 @@ class Internal extends RequestCollection
      *
      * @throws \InstagramAPI\Exception\InstagramException
      *
-     * @return \InstagramAPI\Response\GenericResponse
+     * @return \InstagramAPI\Response\LauncherSyncResponse
      */
     public function sendLauncherSync(
         $prelogin)
     {
         $request = $this->ig->request('launcher/sync/')
-            ->addPost('_csrftoken', $this->ig->client->getToken())
-            ->addPost('configs', 'ig_android_felix_release_players,ig_user_mismatch_soft_error,ig_android_os_version_blocking_config,ig_android_carrier_signals_killswitch,fizz_ig_android,ig_mi_block_expired_events,ig_android_killswitch_perm_direct_ssim,ig_fbns_blocked');
+            ->addPost('configs', Constants::LAUNCHER_CONFIGS);
         if ($prelogin) {
             $request
                 ->setNeedsAuth(false)
@@ -986,7 +1081,7 @@ class Internal extends RequestCollection
                 ->addPost('_csrftoken', $this->ig->client->getToken());
         }
 
-        return $request->getResponse(new Response\GenericResponse());
+        return $request->getResponse(new Response\LauncherSyncResponse());
     }
 
     /**
@@ -1001,6 +1096,23 @@ class Internal extends RequestCollection
         return $this->ig->request('attribution/log_attribution/')
             ->setNeedsAuth(false)
             ->addPost('adid', $this->ig->advertising_id)
+            ->getResponse(new Response\GenericResponse());
+    }
+
+    /**
+     * TODO.
+     *
+     * @throws \InstagramAPI\Exception\InstagramException
+     *
+     * @return \InstagramAPI\Response\GenericResponse
+     */
+    public function logResurrectAttribution()
+    {
+        return $this->ig->request('attribution/log_resurrect_attribution/')
+            ->addPost('adid', $this->ig->advertising_id)
+            ->addPost('_uuid', $this->ig->uuid)
+            ->addPost('_uid', $this->ig->account_id)
+            ->addPost('_csrftoken', $this->ig->client->getToken())
             ->getResponse(new Response\GenericResponse());
     }
 
@@ -1253,6 +1365,7 @@ class Internal extends RequestCollection
      *                                        If NULL, we automatically use the
      *                                        user's profile ID from each Item
      *                                        object as the source ID.
+     * @param string                $module   Module where the story was found.
      *
      * @throws \InvalidArgumentException
      * @throws \InstagramAPI\Exception\InstagramException
@@ -1265,7 +1378,8 @@ class Internal extends RequestCollection
      */
     public function markStoryMediaSeen(
         array $items,
-        $sourceId = null)
+        $sourceId = null,
+        $module = 'feed_timeline')
     {
         // Build the list of seen media, with human randomization of seen-time.
         $reels = [];
@@ -1311,8 +1425,13 @@ class Internal extends RequestCollection
             ->addPost('_uuid', $this->ig->uuid)
             ->addPost('_uid', $this->ig->account_id)
             ->addPost('_csrftoken', $this->ig->client->getToken())
+            ->addPost('container_module', $module)
             ->addPost('reels', $reels)
+            ->addPost('reel_media_skipped', [])
             ->addPost('live_vods', [])
+            ->addPost('live_vods_skipped', [])
+            ->addPost('nuxes', [])
+            ->addPost('nuxes_skipped', [])
             ->addParam('reel', 1)
             ->addParam('live_vod', 0)
             ->getResponse(new Response\MediaSeenResponse());
@@ -1334,10 +1453,18 @@ class Internal extends RequestCollection
         callable $configurator)
     {
         $attempt = 0;
+        $lastError = null;
         while (true) {
             // Check for max retry-limit, and throw if we exceeded it.
             if (++$attempt > self::MAX_CONFIGURE_RETRIES) {
-                throw new \RuntimeException('All configuration retries have failed.');
+                if ($lastError === null) {
+                    throw new \RuntimeException('All configuration retries have failed.');
+                }
+
+                throw new \RuntimeException(sprintf(
+                    'All configuration retries have failed. Last error: %s',
+                    $lastError
+                ));
             }
 
             $result = null;
@@ -1351,13 +1478,17 @@ class Internal extends RequestCollection
                 throw $e;
             } catch (FeedbackRequiredException $e) {
                 throw $e;
+            } catch (ConsentRequiredException $e) {
+                throw $e;
             } catch (CheckpointRequiredException $e) {
                 throw $e;
             } catch (InstagramException $e) {
                 if ($e->hasResponse()) {
                     $result = $e->getResponse();
                 }
+                $lastError = $e;
             } catch (\Exception $e) {
+                $lastError = $e;
                 // Ignore everything else.
             }
 
@@ -1469,6 +1600,8 @@ class Internal extends RequestCollection
                 } catch (LoginRequiredException $e) {
                     throw $e;
                 } catch (FeedbackRequiredException $e) {
+                    throw $e;
+                } catch (ConsentRequiredException $e) {
                     throw $e;
                 } catch (CheckpointRequiredException $e) {
                     throw $e;
@@ -1763,6 +1896,8 @@ class Internal extends RequestCollection
                     throw $e;
                 } catch (FeedbackRequiredException $e) {
                     throw $e;
+                } catch (ConsentRequiredException $e) {
+                    throw $e;
                 } catch (\Exception $e) {
                     // Ignore everything else.
                 }
@@ -2022,6 +2157,9 @@ class Internal extends RequestCollection
                     0
                 );
                 break;
+            case Constants::FEED_TV:
+                $minDuration = 150;
+                break;
             default:
                 $minDuration = 31536000; // 1 year.
         }
@@ -2047,6 +2185,9 @@ class Internal extends RequestCollection
                 $result = $this->ig->isExperimentEnabled(
                     'ig_android_reel_raven_video_segmented_upload_universe',
                     'segment_enabled_story_raven');
+                break;
+            case Constants::FEED_TV:
+                $result = true;
                 break;
             default:
                 $result = $this->ig->isExperimentEnabled(
@@ -2096,6 +2237,9 @@ class Internal extends RequestCollection
                     'ig_android_upload_reliability_universe',
                     'is_enabled_fbupload_story_share');
                 break;
+            case Constants::FEED_TV:
+                $result = true;
+                break;
             default:
                 $result = $this->ig->isExperimentEnabled(
                     'ig_android_upload_reliability_universe',
@@ -2136,7 +2280,7 @@ class Internal extends RequestCollection
         $result = [
             'upload_id'         => (string) $internalMetadata->getUploadId(),
             'retry_context'     => json_encode($this->_getRetryContext()),
-            'image_compression' => '{"lib_name":"jt","lib_version":"1.3.0","quality":"87"}',
+            'image_compression' => '{"lib_name":"moz","lib_version":"3.1.m","quality":"87"}',
             'xsharing_user_ids' => json_encode([]),
             'media_type'        => $internalMetadata->getVideoDetails() !== null
                 ? (string) Response\Model\Item::VIDEO
@@ -2194,7 +2338,34 @@ class Internal extends RequestCollection
             case Constants::FEED_DIRECT_STORY:
                 $result['for_direct_story'] = '1';
                 break;
+            case Constants::FEED_TV:
+                $result['is_igtv_video'] = '1';
+                break;
             default:
+        }
+
+        return $result;
+    }
+
+    /**
+     * Find the segments after ffmpeg processing.
+     *
+     * @param string $outputDirectory The directory to look in.
+     * @param string $prefix          The filename prefix.
+     *
+     * @return array
+     */
+    protected function _findSegments(
+        $outputDirectory,
+        $prefix)
+    {
+        // Video segments will be uploaded before the audio one.
+        $result = glob("{$outputDirectory}/{$prefix}.video.*.mp4");
+
+        // Audio always goes into one segment, so we can use is_file() here.
+        $audioTrack = "{$outputDirectory}/{$prefix}.audio.mp4";
+        if (is_file($audioTrack)) {
+            $result[] = $audioTrack;
         }
 
         return $result;
@@ -2234,8 +2405,6 @@ class Internal extends RequestCollection
         }
 
         $prefix = sha1($videoDetails->getFilename().uniqid('', true));
-        // Video segments will be uploaded before the audio one, hence the number.
-        $pattern = "{$outputDirectory}/{$prefix}_{0video,1audio}.*.mp4";
 
         try {
             // Split the video stream into a multiple segments by time.
@@ -2244,7 +2413,7 @@ class Internal extends RequestCollection
                 Args::escape($videoDetails->getFilename()),
                 $this->_getTargetSegmentDuration($targetFeed),
                 Args::escape(sprintf(
-                    '%s%s%s_0video.%%03d.mp4',
+                    '%s%s%s.video.%%03d.mp4',
                     $outputDirectory,
                     DIRECTORY_SEPARATOR,
                     $prefix
@@ -2257,7 +2426,7 @@ class Internal extends RequestCollection
                     '-i %s -c:a copy -vn -dn -sn -f mp4 %s',
                     Args::escape($videoDetails->getFilename()),
                     Args::escape(sprintf(
-                        '%s%s%s_1audio.000.mp4',
+                        '%s%s%s.audio.mp4',
                         $outputDirectory,
                         DIRECTORY_SEPARATOR,
                         $prefix
@@ -2266,7 +2435,7 @@ class Internal extends RequestCollection
             }
         } catch (\RuntimeException $e) {
             // Find and remove all segments (if any).
-            $files = glob($pattern, GLOB_BRACE);
+            $files = $this->_findSegments($outputDirectory, $prefix);
             foreach ($files as $file) {
                 @unlink($file);
             }
@@ -2275,7 +2444,10 @@ class Internal extends RequestCollection
         }
 
         // Collect segments.
-        $files = glob($pattern, GLOB_BRACE);
+        $files = $this->_findSegments($outputDirectory, $prefix);
+        if (empty($files)) {
+            throw new \RuntimeException('Something went wrong while splitting the video into segments.');
+        }
         $result = [];
 
         try {
@@ -2322,6 +2494,9 @@ class Internal extends RequestCollection
                     'target_segment_duration_story_raven',
                     2
                 );
+                break;
+            case Constants::FEED_TV:
+                $duration = 100;
                 break;
             default:
                 throw new \InvalidArgumentException("Unsupported feed {$targetFeed}.");
